@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Hero - Sapphire font picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&family=VT323&family=DotGothic16&family=Jersey+10&family=Jersey+25&family=Tiny5&family=Pixelify+Sans&family=Inter:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f2a4a;--grid:#143760;--onbg:#dff0ff;--panel:#e8f1fb;--panel-2:#d9e7f6;--text:#0b1d33;--line:#102f55;--accent:#2f7fd6;--accent-d:#1b5aa6;--onaccent:#ffffff;--gold:#f4c542;--ongold:#352700;--muted:#4f6a88;--rule:#c7d7ea;--good:#1b7f56;--bad:#b3261e;--chartbg:#f7fbff;
+    --px:'Press Start 2P','Courier New',monospace;
+    --body:Inter,system-ui,'Segoe UI',Arial,sans-serif;
+    --ps:1; --bs:1; --ls:0em; --ws:0em; --lh:1.5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--onbg);font-family:var(--body);font-size:calc(15px*var(--bs));line-height:1.4;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:16px 16px}
+  .wrap{max-width:1020px;margin:0 auto;padding:16px}
+  h1,h2,h3,.px{font-family:var(--px);font-weight:400}
+  header.top{display:flex;align-items:center;gap:14px;padding:10px 0 16px}
+  .logo{width:42px;height:42px;background:var(--accent);border:4px solid var(--line);display:grid;place-items:center;
+    font-family:var(--px);font-size:calc(14px*var(--ps));color:var(--onaccent);box-shadow:3px 3px 0 var(--line)}
+  header h1{font-size:calc(20px*var(--ps));margin:0;color:var(--onbg);}
+  header .sub{font-size:12px;opacity:.8;margin-left:auto}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  nav a{font-family:var(--px);font-size:calc(10px*var(--ps));padding:10px 12px;background:var(--panel);color:var(--text);
+    border:4px solid var(--line);text-decoration:none;box-shadow:3px 3px 0 var(--line)}
+  nav a.on{background:var(--accent);color:var(--onaccent)}
+  /* stepped-corner pixel panel */
+  .panel{background:var(--panel);color:var(--text);border:4px solid var(--line);box-shadow:4px 4px 0 var(--line);
+    margin-bottom:20px;padding:14px 16px;
+    clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+  .panel h2{margin:0 0 12px;font-size:calc(12px*var(--ps));line-height:1.5;color:var(--accent-d);text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:780px){.grid{grid-template-columns:1fr}}
+  .stat{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed var(--rule);padding:8px 0}
+  .stat b{font-family:var(--px);font-size:calc(12px*var(--ps));font-weight:400}
+  .tag{display:inline-block;font-family:var(--px);font-size:calc(9px*var(--ps));padding:4px 7px;background:var(--gold);color:var(--ongold);border:3px solid var(--line);margin:0 4px 6px 0}
+  .tag.main{background:var(--accent);color:var(--onaccent)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th{font-family:var(--px);font-weight:400;text-align:left;font-size:calc(8px*var(--ps));line-height:1.5;color:var(--muted);text-transform:uppercase;padding:6px;border-bottom:3px solid var(--line)}
+  td{padding:8px 6px;border-bottom:2px solid var(--rule)}
+  td.n,th.n{text-align:right}
+  td.n{font-weight:600}
+  .up{color:var(--good);font-weight:700}.dn{color:var(--bad);font-weight:700}.eq{color:var(--muted)}
+  .block{border:3px solid var(--line);background:var(--panel-2);padding:10px 12px;margin-bottom:14px}
+  .block .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-family:var(--px);font-size:calc(9px*var(--ps));line-height:1.6}
+  .btn{font-family:var(--px);font-size:calc(10px*var(--ps));padding:10px 12px;background:var(--accent);color:var(--onaccent);border:4px solid var(--line);box-shadow:3px 3px 0 var(--line);cursor:pointer}
+  .btn:active{transform:translate(3px,3px);box-shadow:none}
+  .btn.alt{background:var(--panel);color:var(--text)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .he{direction:rtl;text-align:right}
+  .badges{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+  .badge{aspect-ratio:1;border:3px solid var(--line);display:grid;place-items:center;font-family:var(--px);font-size:calc(9px*var(--ps));background:var(--rule);color:var(--muted)}
+  .badge.got{background:var(--gold);color:var(--ongold)}
+  .bar{height:16px;background:var(--rule);border:3px solid var(--line)}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  svg text{font-family:var(--px);font-size:calc(8px*var(--ps));fill:var(--text)}
+  .note{font-size:13px;color:var(--muted)}
+  h1,h2,h3,.px,nav a,.tag,th,.btn,.badge,.hd,.stat b,.logo,svg text{letter-spacing:var(--ls);word-spacing:var(--ws)}
+  h2,.hd,th{line-height:var(--lh)}  .picker{position:sticky;top:0;z-index:10;background:#000;color:#eee;border-bottom:4px solid var(--line);
+    padding:8px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font:13px Inter,sans-serif}
+  .picker label{display:flex;gap:6px;align-items:center}
+  .picker select{font:13px Inter,sans-serif;padding:4px}
+  .picker .hint{opacity:.7}</style>
+</head>
+<body>
+<div class="picker">
+  <label>Heading font <select id="hf"></select></label>
+  <label>Body font <select id="bf"></select></label>
+  <label><input type="checkbox" id="same"> Same font everywhere</label>
+  <span class="hint" id="hint"></span>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">GH</div>
+    <h1>GYM HERO</h1>
+    <span class="sub">Sapphire &middot; Press Start 2P</span>
+  </header>
+  <nav>
+    <a class="on" href="#">Dashboard</a><a href="#">Sessions</a><a href="#">Exercises</a><a href="#">Progress</a><a href="#">Garmin</a>
+  </nav>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>This week</h2>
+      <div class="stat"><span>Sessions</span><b>2 / 2</b></div>
+      <div class="stat"><span>Total volume</span><b>6,420 kg</b></div>
+      <div class="stat"><span>Avg heart rate</span><b>128 bpm</b></div>
+      <div class="stat"><span>Streak</span><b>6 weeks</b></div>
+      <p><span class="tag main">Synced</span><span class="tag">Last sync 18:42</span></p>
+      <button class="btn">Sync now</button>
+    </section>
+
+    <section class="panel">
+      <h2>Milestones</h2>
+      <div class="badges">
+        <div class="badge got">1</div><div class="badge got">2</div><div class="badge got">3</div><div class="badge">4</div>
+        <div class="badge">5</div><div class="badge">6</div><div class="badge">7</div><div class="badge">8</div>
+      </div>
+      <p style="margin:14px 0 6px">Next: bench press 60 kg &times; 5</p>
+      <div class="bar"><i style="width:78%"></i></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Thursday strength &middot; 24 Oct</h2>
+    <p><span class="tag main">Garmin 52 min</span><span class="tag">410 kcal</span><span class="tag">HR 131 avg</span></p>
+
+    <div class="block">
+      <div class="hd"><span>BLOCK 1 &middot; STRAIGHT SETS</span><span class="tag">Rest 90s</span></div>
+      <table>
+        <tr><th>Exercise</th><th>Set</th><th class="n">kg</th><th class="n">Reps</th><th class="n">vs last</th></tr>
+        <tr><td>Back squat</td><td>1</td><td class="n">70</td><td class="n">8</td><td class="n up">&#9650; +2.5 kg</td></tr>
+        <tr><td></td><td>2</td><td class="n">70</td><td class="n">8</td><td class="n up">&#9650; +2.5 kg</td></tr>
+        <tr><td></td><td>3</td><td class="n">70</td><td class="n">7</td><td class="n up">&#9650; +2.5 kg</td></tr>
+        <tr><td>Bench press</td><td>1</td><td class="n">55</td><td class="n">8</td><td class="n eq">=</td></tr>
+        <tr><td></td><td>2</td><td class="n">55</td><td class="n">8</td><td class="n eq">=</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="hd"><span>BLOCK 2 &middot; SUPERSET &middot; 6:00 &middot; 3 ROUNDS</span><span class="tag">Rest 60s</span></div>
+      <table>
+        <tr><th>Round</th><th>A: Row</th><th>B: Push-up</th></tr>
+        <tr><td>1</td><td>40 kg &times; 10</td><td>BW &times; 15</td></tr>
+        <tr><td>2</td><td>40 kg &times; 10</td><td>BW &times; 14</td></tr>
+        <tr><td>3</td><td>40 kg &times; 9</td><td>BW &times; 12 <span class="dn">&#9660;</span></td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <div class="hd"><span>BLOCK 3 &middot; FINISHER (TIMED)</span></div>
+      <table>
+        <tr><th>Exercise</th><th>Set</th><th class="n">Time</th></tr>
+        <tr><td>Plank</td><td>1</td><td class="n">00:45</td></tr>
+        <tr><td></td><td>2</td><td class="n">00:45</td></tr>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button class="btn">+ Add set</button><button class="btn alt">+ Superset</button><button class="btn alt">Import plan image</button>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Back squat &middot; max kg</h2>
+      <svg viewBox="0 0 320 170" width="100%" role="img" aria-label="Back squat weight over time">
+        <rect x="0" y="0" width="320" height="170" fill="var(--chartbg)" stroke="var(--line)" stroke-width="3"/>
+        <g stroke="var(--rule)" stroke-width="2"><line x1="34" y1="40" x2="310" y2="40"/><line x1="34" y1="80" x2="310" y2="80"/><line x1="34" y1="120" x2="310" y2="120"/></g>
+        <polyline fill="none" stroke="var(--accent)" stroke-width="4" points="40,130 90,122 140,114 190,114 240,98 290,82"/>
+        <g fill="var(--gold)" stroke="var(--line)" stroke-width="2">
+          <rect x="36" y="126" width="8" height="8"/><rect x="86" y="118" width="8" height="8"/><rect x="136" y="110" width="8" height="8"/>
+          <rect x="186" y="110" width="8" height="8"/><rect x="236" y="94" width="8" height="8"/><rect x="286" y="78" width="8" height="8"/>
+        </g>
+        <text x="6" y="44">80</text><text x="6" y="84">70</text><text x="6" y="124">60</text>
+        <text x="36" y="160">SEP</text><text x="140" y="160">OCT</text><text x="262" y="160">NOW</text>
+      </svg>
+      <p><span class="tag main">PR 70 kg &times; 8</span></p>
+    </section>
+
+    <section class="panel">
+      <h2>Compare sessions</h2>
+      <table>
+        <tr><th>Metric</th><th class="n">17 Oct</th><th class="n">24 Oct</th></tr>
+        <tr><td>Volume</td><td class="n">3,060</td><td class="n">3,210 <span class="up">&#9650;</span></td></tr>
+        <tr><td>Sets</td><td class="n">14</td><td class="n">16 <span class="up">&#9650;</span></td></tr>
+        <tr><td>Avg rest</td><td class="n">82s</td><td class="n">75s</td></tr>
+        <tr><td>Duration</td><td class="n">55 min</td><td class="n">52 min</td></tr>
+        <tr><td>Avg HR</td><td class="n">126</td><td class="n">131</td></tr>
+      </table>
+      <p class="note">Tables use a clean font for numbers; the pixel font is only for labels and headings.</p>
+    </section>
+  </div>
+</div>
+<script>
+const heads={'Press Start 2P':1,'Silkscreen':1.3,'VT323':1.7,'DotGothic16':1.15,'Jersey 10':1.8,'Jersey 25':1.5,'Tiny5':1.3,'Pixelify Sans':1.2};
+const bodies={'Inter':1,'Space Grotesk':1,'Rubik':1,'IBM Plex Mono':0.95};
+const tune={'Press Start 2P':['0em','0em',1.5],'Silkscreen':['0.05em','0em',1.5],'VT323':['0.12em','0.15em',1.35],'DotGothic16':['0.06em','0.05em',1.5],'Jersey 10':['0.1em','0.1em',1.3],'Jersey 25':['0.08em','0.1em',1.35],'Tiny5':['0.08em','0.05em',1.5],'Pixelify Sans':['0.03em','0em',1.5]};
+const root=document.documentElement.style;
+const hf=document.getElementById('hf'),bf=document.getElementById('bf'),same=document.getElementById('same'),hint=document.getElementById('hint');
+Object.keys(heads).forEach(f=>hf.add(new Option(f,f)));
+Object.keys(bodies).forEach(f=>bf.add(new Option(f,f)));
+let st={h:'Jersey 25',b:'Inter',same:false};
+try{const x=JSON.parse(localStorage.getItem('gh-font-v2'));if(x&&heads[x.h]&&bodies[x.b])st=x}catch(e){}
+function apply(){
+  hf.value=st.h;bf.value=st.b;same.checked=st.same;bf.disabled=st.same;
+  const hs=heads[st.h];
+  root.setProperty('--px',`'${st.h}','Courier New',monospace`);
+  root.setProperty('--ps',hs);const t=tune[st.h];root.setProperty('--ls',t[0]);root.setProperty('--ws',t[1]);root.setProperty('--lh',t[2]);
+  if(st.same){root.setProperty('--body',`'${st.h}','Courier New',monospace`);root.setProperty('--bs',hs)}
+  else{root.setProperty('--body',`'${st.b}',system-ui,sans-serif`);root.setProperty('--bs',bodies[st.b])}
+  hint.textContent=st.same?'Hebrew text falls back to a system font in pixel fonts.':'';
+  try{localStorage.setItem('gh-font-v2',JSON.stringify(st))}catch(e){}
+}
+hf.onchange=()=>{st.h=hf.value;apply()};
+bf.onchange=()=>{st.b=bf.value;apply()};
+same.onchange=()=>{st.same=same.checked;apply()};
+apply();
+</script></body>
+</html>
+
+
+
+
+

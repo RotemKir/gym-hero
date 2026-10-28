@@ -24,10 +24,10 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 
 ### Phase 0 — Decisions & setup
 - [x] **0a. App name & visual theme** — Gym Hero, Sapphire, Jersey 25 + Inter, no Hebrew in UI.
-- [ ] **0a-2. Create git repo**
+- [x] **0a-2. Create git repo**
   - [x] Create `C:\Users\rotem\source\repos\gym-hero` with README, .gitignore (.env, DB, uploads), `docs/` (plan, design brief, ui-draft.html)
   - [x] `git init` and initial commit
-  - [ ] Create private repo on personal GitHub and push (`gh` is not installed: install it or create the repo in the browser; confirm with the user first)
+  - [x] Create private repo on personal GitHub and push (https://github.com/RotemKir/gym-hero)
 - [ ] **0b. Decide tech stack**
   - [ ] Compare options (Python FastAPI+SQLite+React / TS full-stack / HTMX) against Garmin client + FIT parsing, vision parsing, charting, simplicity
   - [ ] Write short decision record in `docs/`

@@ -28,9 +28,9 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [x] Create `C:\Users\rotem\source\repos\gym-hero` with README, .gitignore (.env, DB, uploads), `docs/` (plan, design brief, ui-draft.html)
   - [x] `git init` and initial commit
   - [x] Create private repo on personal GitHub and push (https://github.com/RotemKir/gym-hero)
-- [ ] **0b. Decide tech stack**
-  - [ ] Compare options (Python FastAPI+SQLite+React / TS full-stack / HTMX) against Garmin client + FIT parsing, vision parsing, charting, simplicity
-  - [ ] Write short decision record in `docs/`
+- [x] **0b. Decide tech stack** — see `docs/decisions/0001-tech-stack.md`
+  - [x] Compare options (Python / TS full-stack / HTMX; SQLite / document DB / Postgres / managed DBs)
+  - [x] Write short decision record in `docs/decisions/`
 - [ ] **1. Garmin API spike**
   - [ ] Get personal API key from the Garmin developer portal
   - [ ] Authenticate and fetch recent Venu 4 activities
@@ -39,9 +39,10 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 
 ### Phase 1 — Foundation
 - [ ] **2. Project scaffold**
-  - [ ] Backend + frontend skeleton
-  - [ ] SQLite + migrations tooling
-  - [ ] Run script (single command to start the app)
+  - [ ] npm workspaces: `server/` (Fastify), `web/` (React + Vite), `shared/` (types, Zod schemas)
+  - [ ] Postgres 17 + Drizzle ORM + migrations tooling
+  - [ ] Dockerfile (multi-stage) and `docker-compose.yml` (`app` + `db`, healthcheck, volume); `.env.example`
+  - [ ] Run: `docker compose up` starts everything; `npm run dev` for hot-reload development (DB in Docker)
   - [ ] Lint/test setup
   - [ ] Apply design tokens (Sapphire palette, fonts) as the base theme
 - [ ] **3. Database schema & models**
@@ -70,7 +71,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [ ] Workout label (Monday functional / Thursday strength)
 - [ ] **9. Manual set logging**
   - [ ] Add/edit/delete sets: weight (kg), reps or duration, set time, rest
-  - [ ] Mobile-friendly fast entry
+  - [ ] Fast keyboard-friendly entry (desktop first)
   - [ ] Reorder exercises
 - [ ] **9b. Superset blocks**
   - [ ] Group 2 exercises into a block with time limit and rounds
@@ -78,11 +79,6 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [ ] Superset-aware rest/time display
 - [ ] **10. Previous-session hints while logging**
   - [ ] Show last time's weight/reps for the same exercise
-- [ ] **11. Planned workout image import**
-  - [ ] Upload image
-  - [ ] Parse with a vision model; translate Hebrew exercise names to English library exercises (create entry if none)
-  - [ ] Review/edit screen before saving
-  - [ ] Save as normal pre-filled sets (no planned/done state); user deletes sets not performed
 
 ### Phase 4 — Analytics
 - [ ] **12. Per-exercise progression charts**
@@ -98,12 +94,18 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 ### Phase 5 — Extras
 - [ ] **16. Other activities view**
   - [ ] Running/walking/cycling views using the generic activity model
-- [ ] **17. Data export/backup**
+- [ ] **17. Data export/backup** (optional; no backup needed for now)
   - [ ] Export DB/JSON/CSV
+- [ ] **18. Planned workout image import (deferred spike — start only once the full app is running; manual entry is used until then)**
+  - [ ] Spike: evaluate vision-model parsing (Anthropic API key in `.env`) on a real trainer plan image
+  - [ ] Upload image
+  - [ ] Parse with a vision model; translate Hebrew exercise names to English library exercises (create entry if none)
+  - [ ] Review/edit screen before saving
+  - [ ] Save as normal pre-filled sets (no planned/done state); user deletes sets not performed
 
 ## Critical dependencies
 Task 1 outcome may change tasks 5–6 (JSON vs FIT parsing). Task 0b gates everything after it.
 
 ## Verification
-Per task: unit tests for logic (sync idempotency, e1RM/volume calcs, comparison deltas), plus manual run of the app: sync real Venu 4 data, log a full session by hand, import a sample Hebrew plan image, confirm charts and comparisons match hand-calculated values.
+Per task: unit tests for logic (sync idempotency, e1RM/volume calcs, comparison deltas), plus manual run of the app: sync real Venu 4 data, log a full session by hand, confirm charts and comparisons match hand-calculated values.
 

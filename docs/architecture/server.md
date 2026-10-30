@@ -1,0 +1,78 @@
+# Architecture - Server
+
+Part of [architecture](../architecture.md). Garmin API facts: [decision 0002](../decisions/0002-garmin-api-findings.md).
+
+## Layers
+```mermaid
+flowchart LR
+    req(["HTTP request"]) --> routes
+    subgraph server["server/src"]
+        routes["routes<br/>validate with Zod, no logic"]
+        services["services<br/>business logic, transactions"]
+        repos["repositories<br/>all SQL (Drizzle)"]
+        garmin["garmin client<br/>URLs, auth, payload mapping"]
+        config["config<br/>.env parsed once"]
+    end
+    shared["shared/<br/>schemas + pure calcs"]
+    pg[("Postgres")]
+    gapi[("Garmin API")]
+
+    routes --> services
+    services --> repos
+    services --> garmin
+    repos --> pg
+    garmin --> gapi
+    routes -.-> shared
+    services -.-> shared
+    config -. "injected" .-> services
+```
+
+- **routes**: HTTP only. Parse and validate input with Zod, call one service, shape the response. No business logic, no SQL.
+- **services**: business logic and transactions (sync, session logging, comparisons). Receive dependencies (db, garmin client, clock) as arguments so tests can pass fakes.
+- **repositories**: all SQL/Drizzle queries. Nothing outside this layer touches the DB.
+- **garmin client**: the only code that knows Garmin URLs, auth and payload shapes. It returns our own `Activity` type; the Garmin payload is mapped in one place and also kept raw in `raw_json`.
+- **pure logic** (e1RM, volume, deltas) lives in `shared/` with no I/O, so it is trivially unit-testable and usable by both sides.
+- **config**: `.env` is parsed once at startup by a Zod schema; the app fails fast if a value is missing. Nothing else reads `process.env`.
+
+## API conventions
+- REST + JSON under `/api`, plural nouns (`/api/sessions`, `/api/exercises`, `/api/activities`), actions as sub-resources (`POST /api/sync`).
+- **No version prefix** (`/api/...`, not `/api/v1/...`): the web app is the only client and ships in the same container as the API, and the shared Zod schemas turn a breaking change into a build error. If an external client (script, phone shortcut) is ever added, introduce `/api/v1` before it is written and move the existing routes under it.
+- Errors: `{ "error": { "code": "...", "message": "..." } }` with the right status; Zod failures return 400 with field details.
+- No pagination until a list needs it; list endpoints that can grow take `limit`/`offset`.
+
+## Garmin sync
+```mermaid
+sequenceDiagram
+    actor U as You
+    participant W as Web (React)
+    participant R as POST /api/sync
+    participant S as Sync service
+    participant G as Garmin client
+    participant A as Garmin API
+    participant D as Postgres
+
+    U->>W: Click "Sync now"
+    W->>R: POST /api/sync
+    R->>S: run()
+    S->>G: fetchActivities(start, limit)
+    G->>A: POST token (ApiKey) if no valid cached token
+    A-->>G: JWT, valid 24 h
+    loop each page until empty
+        G->>A: GET activities/search?start&limit (Bearer)
+        A-->>G: activity list (JSON)
+        G-->>S: Activity[] (mapped, plus raw_json)
+        S->>D: upsert by garmin_id
+    end
+    S->>D: record run in sync_state
+    S-->>R: counts (new, updated)
+    R-->>W: 200 sync result
+    W-->>U: status shown
+```
+
+- Server-side only; the key never reaches the browser. Token fetched on demand, cached in memory until shortly before expiry, refetched on 401.
+- Sync pages through the activity list with `start`/`limit`, upserts by `garmin_id`, records the run in `sync_state`. Re-running is always safe.
+- Sync runs on demand ("Sync now") and optionally on server start. No background scheduler in v1.
+
+## Testing seams
+- Services take injected dependencies; the Garmin client is replaced by a fake that serves the saved samples in `docs/samples/garmin/`.
+- Repository and API tests run against a real Postgres (throwaway test database/container), never mocks.

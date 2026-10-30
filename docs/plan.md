@@ -43,7 +43,12 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [ ] Postgres 17 + Drizzle ORM + migrations tooling
   - [ ] Dockerfile (multi-stage) and `docker-compose.yml` (`app` + `db`, healthcheck, volume); `.env.example`
   - [ ] Run: `docker compose up` starts everything; `npm run dev` for hot-reload development (DB in Docker)
-  - [ ] Lint/test setup
+  - [ ] Lint/test setup (ESLint, Prettier, Vitest with coverage thresholds per `docs/development-rules.md`)
+  - [ ] Reproducible builds: `.nvmrc`, `engines`, `.npmrc` save-exact, committed lockfile, `npm ci` in Docker, exact Docker image tags
+  - [ ] Git hooks: husky + lint-staged + commitlint
+  - [ ] GitHub Actions CI (lint, typecheck, tests + coverage, `npm audit`); merge PRs only when green (no branch protection on a private free repo)
+  - [ ] Pre-push hook runs the full checks
+  - [ ] `.env.example` plus `!.env.example` exception in `.gitignore`
   - [ ] Apply design tokens (Sapphire palette, fonts) as the base theme
 - [ ] **3. Database schema & models**
   - [ ] Tables per data model with migrations

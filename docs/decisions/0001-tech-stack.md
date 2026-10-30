@@ -29,7 +29,7 @@ Gym Hero is a single-user, local, no-auth web app. It pulls Garmin Venu 4 data (
 - **HTMX / server-rendered**: simplest, but fast set entry and charts are clumsier.
 - **Document database (MongoDB)**: workouts look like documents, but the main features query across sessions, and a second service is needed anyway. JSONB covers the flexible parts.
 - **SQLite**: simplest to run and back up, but weaker types and tooling; rejected once Docker was accepted.
-- **Managed/hosted Postgres** (Neon, Supabase, Aiven free tiers; DigitalOcean about $15/month, RDS about $12/month): not needed for a PC-only app, adds latency, an internet dependency and another credential. Keep plain Postgres features and a single `DATABASE_URL` so moving to Neon later is a config change.
+- **Managed/hosted Postgres** (Neon, Supabase, Aiven free tiers; DigitalOcean about $15/month, RDS about $12/month): not needed for a PC-only app, adds latency, an internet dependency and another credential. Keep plain Postgres features and a single `DATABASE_URL` so moving to Neon later is a config change. (Amended by [0003](0003-database-connection-config.md): the server now builds the URL from `POSTGRES_*` variables.)
 
 ## Environment check (2026-10-28)
 Installed: Node 24.22.1 (LTS) with npm 11.19.1, Git 2.56.0.3, GitHub CLI 2.103.3, Docker 29.1.3 with Compose v5.0.1 (Docker Desktop 4.57.0, update to 4.97.0 pending). Docker Desktop must be running before `docker compose up`.

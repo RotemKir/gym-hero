@@ -1,0 +1,1 @@
+-- Baseline: intentionally empty; task 3 adds the tables.

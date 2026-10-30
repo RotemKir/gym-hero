@@ -6,7 +6,7 @@ Single-user local fitness tracker (Garmin Venu 4 sync + manual strength logging)
 - `docs/plan.md` - requirements and task checklist; source of truth for progress. Tick items when done.
 - `docs/development-rules.md` - git workflow, code, testing, secrets, definition of done. Read before starting any task.
 - `docs/architecture.md` - overview; links to `docs/architecture/` (server, data model, web) for the area you touch.
-- `docs/decisions/` - accepted decisions (tech stack, Garmin API findings).
+- `docs/decisions/` - accepted decisions.
 - `docs/design-brief.md` - visual theme.
 
 ## Non-negotiable

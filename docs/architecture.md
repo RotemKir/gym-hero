@@ -1,6 +1,6 @@
 # Gym Hero - Architecture
 
-Status: draft for review. Stack choices are in `decisions/0001-tech-stack.md`; Garmin API facts in `decisions/0002-garmin-api-findings.md`.
+Status: draft for review. Stack choices are in `decisions/0001-tech-stack.md`; Garmin API facts in `decisions/0002-garmin-api-findings.md`; database connection config in `decisions/0003-database-connection-config.md`.
 
 Details by area (read only the one you need):
 - [Server](architecture/server.md): layers, API conventions, Garmin sync, testing seams
@@ -42,7 +42,7 @@ One `app` container serves the API under `/api` and the built SPA as static file
 
 - **`.env` is never mounted or copied into an image.** Compose passes it with `env_file: .env` on the `app` service (values become environment variables); `.env` is listed in `.dockerignore`. Natively, the server loads it with Node's `--env-file` flag.
 - **Config is parsed once at startup** by a Zod schema (see [server layers](architecture/server.md#layers)) and the app fails fast on missing values.
-- **`DATABASE_URL`** differs by mode: `localhost:5432` natively, `db:5432` inside compose. `.env` holds only the database user, password and name; Compose and the dev script each build the URL for their mode, so there is one source of truth.
+- **`POSTGRES_HOST`** differs by mode: `localhost` (default) natively, `db` inside compose. `.env` holds the database user, password and name once; the server builds the connection URL from them in `config.ts`, so there is one source of truth.
 - **State:** Postgres data lives in a named Docker volume; the Garmin access token is cached in memory only.
 - `.env.example` (committed, no values) documents every variable.
 

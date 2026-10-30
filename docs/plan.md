@@ -40,7 +40,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 ### Phase 1 — Foundation
 - [ ] **2. Project scaffold** — split into sub-tasks 2a-2g. They are strictly sequential: **one branch and one PR each**, started in a fresh session ("start task 2b") only after the previous PR is squash-merged. No feature code: only a health endpoint and a placeholder page to prove the wiring. Use exact versions (look up current stable versions and Docker tags when implementing). Read first for every sub-task: `docs/development-rules.md` and the architecture file for the area (`docs/architecture.md`, `architecture/server.md`, `architecture/web.md`). A sub-task is done only when every DoD box is verified and reported; tick its boxes in its own PR. Tick the parent box after 2g.
 
-  - [ ] **2a. Workspaces and app skeletons** — branch `chore/task-2a-workspaces`, PR `chore: add npm workspaces and app skeletons`. Depends on: nothing.
+  - [x] **2a. Workspaces and app skeletons** — branch `chore/task-2a-workspaces`, PR `chore: add npm workspaces and app skeletons`. Depends on: nothing.
     - Scope
       - [x] Root: `package.json` (private, `workspaces: [shared, server, web]`, `engines.node: ">=24 <25"`), `.nvmrc` = `24`, `.npmrc` `save-exact=true`, `tsconfig.base.json` (strict), committed `package-lock.json`
       - [x] `shared/`: `healthResponseSchema` (Zod) and its inferred type; imports nothing from the other packages
@@ -54,29 +54,29 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] `npm run dev`: the placeholder page shows the health payload fetched via the proxy; editing the page hot-reloads
       - [x] `curl localhost:<PORT>/api/health` returns the schema-valid body; invalid/missing config exits with a clear Zod error
       - [x] `web` imports nothing from `server`; `shared` imports nothing from the others (grep)
-      - [ ] PR merged (squash), `main` still builds, local branch deleted
+      - [x] PR merged (squash), `main` still builds, local branch deleted
 
   - [ ] **2b. Postgres, Drizzle and migration tooling** — branch `chore/task-2b-drizzle`, PR `build(server): add Postgres, Drizzle and migration tooling`. Depends on: 2a merged.
     - Scope
-      - [ ] `docker-compose.yml` with only the `db` service (exact `postgres:17.x` tag, healthcheck, named volume, port 5432 published to localhost); credentials from `.env` variables
-      - [ ] `.env.example` (no values, documents every variable) plus `!.env.example` exception in `.gitignore` (the `*.env` rule currently matches it)
-      - [ ] `server/`: Drizzle ORM + drizzle-kit, `drizzle.config.ts`, `src/db/client.ts`, `src/db/migrate.ts`; `DATABASE_URL` added to the config schema (the dev script builds it from the `.env` DB user/password/name for `localhost:5432`)
-      - [ ] Scripts `db:up`, `db:generate`, `db:migrate`; schema stays empty (task 3 owns tables), one baseline migration generated and committed
-      - [ ] `gym_hero_test` database creation documented/scripted for 2d
+      - [x] `docker-compose.yml` with only the `db` service (exact `postgres:17.x` tag, healthcheck, named volume, port 5432 published to localhost); credentials from `.env` variables
+      - [x] `.env.example` (no values, documents every variable) plus `!.env.example` exception in `.gitignore` (the `*.env` rule currently matches it)
+      - [x] `server/`: Drizzle ORM + drizzle-kit, `drizzle.config.ts`, `src/db/client.ts`, `src/db/migrate.ts`; `POSTGRES_HOST` (default `localhost`), `POSTGRES_PORT` (default `5432`), `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` added to the config schema; the connection URL is built from them in `config.ts`
+      - [x] Scripts `db:up`, `db:generate`, `db:migrate`; schema stays empty (task 3 owns tables), one baseline migration generated and committed
+      - [x] `gym_hero_test` database creation documented/scripted for 2d
     - DoD
-      - [ ] `npm run db:up` starts Postgres; `docker compose ps` shows it `healthy`
-      - [ ] `npm run db:migrate` applies the migration; the Drizzle migrations table exists (checked via `docker compose exec db psql`)
-      - [ ] Re-running `db:migrate` is a no-op without error
-      - [ ] `npm run dev` starts the server connected to the DB; missing/invalid `DATABASE_URL` fails fast
-      - [ ] `.env.example` is tracked and `.env` is not (`git ls-files`, `git check-ignore`)
-      - [ ] Typecheck and build still pass
+      - [x] `npm run db:up` starts Postgres; `docker compose ps` shows it `healthy`
+      - [x] `npm run db:migrate` applies the migration; the Drizzle migrations table exists (checked via `docker compose exec db psql`)
+      - [x] Re-running `db:migrate` is a no-op without error
+      - [x] `npm run dev` starts the server connected to the DB; missing/invalid `POSTGRES_*` values fail fast
+      - [x] `.env.example` is tracked and `.env` is not (`git ls-files`, `git check-ignore`)
+      - [x] Typecheck and build still pass
       - [ ] PR merged (squash), local branch deleted
 
   - [ ] **2c. Dockerfile and full compose** — branch `chore/task-2c-docker`, PR `build: add Dockerfile and app service to docker-compose`. Depends on: 2b merged.
     - Scope
       - [ ] Multi-stage `Dockerfile` (`npm ci` deps, build shared/web/server, runtime), exact `node:24.x.y-alpine` tag, non-root user
       - [ ] Fastify serves `web/dist` as static files with SPA fallback for non-`/api` routes
-      - [ ] `docker-compose.yml`: add `app` (`depends_on` db healthy, `env_file: .env`, `DATABASE_URL` with host `db`); migrations run on app start before listening
+      - [ ] `docker-compose.yml`: add `app` (`depends_on` db healthy, `env_file: .env`, `POSTGRES_HOST=db`); migrations run on app start before listening
       - [ ] `.dockerignore` (`.env`, `node_modules`, `.git`, `dist`)
       - [ ] Run modes: `docker compose up` starts everything; `npm run dev` for hot reload (DB in Docker)
     - DoD

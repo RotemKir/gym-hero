@@ -1,20 +1,13 @@
-import { z } from 'zod';
 import { buildApp } from './app.ts';
-import { parseConfig } from './config.ts';
-
-function loadConfig() {
-  try {
-    return parseConfig(process.env);
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      console.error(`Invalid configuration:\n${z.prettifyError(error)}`);
-      process.exit(1);
-    }
-    throw error;
-  }
-}
+import { buildDatabaseUrl, loadConfig } from './config.ts';
+import { createDatabase, pingDatabase } from './db/client.ts';
 
 const config = loadConfig();
-const app = buildApp();
+const { db, close } = createDatabase(buildDatabaseUrl(config));
+// Fail fast if Postgres is unreachable instead of at the first request.
+await pingDatabase(db);
+
+const app = buildApp(db);
+app.addHook('onClose', close);
 
 await app.listen({ port: config.PORT, host: '0.0.0.0' });

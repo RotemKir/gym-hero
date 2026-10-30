@@ -38,18 +38,107 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [x] Decide whether FIT files are needed — no (only adds an HR time series)
 
 ### Phase 1 — Foundation
-- [ ] **2. Project scaffold**
-  - [ ] npm workspaces: `server/` (Fastify), `web/` (React + Vite), `shared/` (types, Zod schemas)
-  - [ ] Postgres 17 + Drizzle ORM + migrations tooling
-  - [ ] Dockerfile (multi-stage) and `docker-compose.yml` (`app` + `db`, healthcheck, volume); `.env.example`
-  - [ ] Run: `docker compose up` starts everything; `npm run dev` for hot-reload development (DB in Docker)
-  - [ ] Lint/test setup (ESLint, Prettier, Vitest with coverage thresholds per `docs/development-rules.md`)
-  - [ ] Reproducible builds: `.nvmrc`, `engines`, `.npmrc` save-exact, committed lockfile, `npm ci` in Docker, exact Docker image tags
-  - [ ] Git hooks: husky + lint-staged + commitlint
-  - [ ] GitHub Actions CI (lint, typecheck, tests + coverage, `npm audit`); merge PRs only when green (no branch protection on a private free repo)
-  - [ ] Pre-push hook runs the full checks
-  - [ ] `.env.example` plus `!.env.example` exception in `.gitignore`
-  - [ ] Apply design tokens (Sapphire palette, fonts) as the base theme
+- [ ] **2. Project scaffold** — split into sub-tasks 2a-2g. They are strictly sequential: **one branch and one PR each**, started in a fresh session ("start task 2b") only after the previous PR is squash-merged. No feature code: only a health endpoint and a placeholder page to prove the wiring. Use exact versions (look up current stable versions and Docker tags when implementing). Read first for every sub-task: `docs/development-rules.md` and the architecture file for the area (`docs/architecture.md`, `architecture/server.md`, `architecture/web.md`). A sub-task is done only when every DoD box is verified and reported; tick its boxes in its own PR. Tick the parent box after 2g.
+
+  - [ ] **2a. Workspaces and app skeletons** — branch `chore/task-2a-workspaces`, PR `chore: add npm workspaces and app skeletons`. Depends on: nothing.
+    - Scope
+      - [ ] Root: `package.json` (private, `workspaces: [shared, server, web]`, `engines.node: ">=24 <25"`), `.nvmrc` = `24`, `.npmrc` `save-exact=true`, `tsconfig.base.json` (strict), committed `package-lock.json`
+      - [ ] `shared/`: `healthResponseSchema` (Zod) and its inferred type; imports nothing from the other packages
+      - [ ] `server/`: Fastify app factory (`src/app.ts`), entry (`src/main.ts`), `src/config.ts` (Zod-parsed env, fail fast: `PORT`, `NODE_ENV`), `GET /api/health` validated by the shared schema
+      - [ ] `web/`: React + Vite + TS, React Router, TanStack Query; one placeholder page calling `/api/health` through a typed fetch wrapper (`src/api/`) that validates with the shared schema; Vite dev proxy `/api` to Fastify
+      - [ ] Root scripts: `dev`, `build`, `typecheck`, `start`
+    - DoD
+      - [ ] `npm ci` completes with no errors or unexplained peer warnings
+      - [ ] `npm run typecheck` passes in all three workspaces (strict, no `any`)
+      - [ ] `npm run build` produces `shared`, `server` and `web/dist` outputs
+      - [ ] `npm run dev`: the placeholder page shows the health payload fetched via the proxy; editing the page hot-reloads
+      - [ ] `curl localhost:<PORT>/api/health` returns the schema-valid body; invalid/missing config exits with a clear Zod error
+      - [ ] `web` imports nothing from `server`; `shared` imports nothing from the others (grep)
+      - [ ] PR merged (squash), `main` still builds, local branch deleted
+
+  - [ ] **2b. Postgres, Drizzle and migration tooling** — branch `chore/task-2b-drizzle`, PR `build(server): add Postgres, Drizzle and migration tooling`. Depends on: 2a merged.
+    - Scope
+      - [ ] `docker-compose.yml` with only the `db` service (exact `postgres:17.x` tag, healthcheck, named volume, port 5432 published to localhost); credentials from `.env` variables
+      - [ ] `.env.example` (no values, documents every variable) plus `!.env.example` exception in `.gitignore` (the `*.env` rule currently matches it)
+      - [ ] `server/`: Drizzle ORM + drizzle-kit, `drizzle.config.ts`, `src/db/client.ts`, `src/db/migrate.ts`; `DATABASE_URL` added to the config schema (the dev script builds it from the `.env` DB user/password/name for `localhost:5432`)
+      - [ ] Scripts `db:up`, `db:generate`, `db:migrate`; schema stays empty (task 3 owns tables), one baseline migration generated and committed
+      - [ ] `gym_hero_test` database creation documented/scripted for 2d
+    - DoD
+      - [ ] `npm run db:up` starts Postgres; `docker compose ps` shows it `healthy`
+      - [ ] `npm run db:migrate` applies the migration; the Drizzle migrations table exists (checked via `docker compose exec db psql`)
+      - [ ] Re-running `db:migrate` is a no-op without error
+      - [ ] `npm run dev` starts the server connected to the DB; missing/invalid `DATABASE_URL` fails fast
+      - [ ] `.env.example` is tracked and `.env` is not (`git ls-files`, `git check-ignore`)
+      - [ ] Typecheck and build still pass
+      - [ ] PR merged (squash), local branch deleted
+
+  - [ ] **2c. Dockerfile and full compose** — branch `chore/task-2c-docker`, PR `build: add Dockerfile and app service to docker-compose`. Depends on: 2b merged.
+    - Scope
+      - [ ] Multi-stage `Dockerfile` (`npm ci` deps, build shared/web/server, runtime), exact `node:24.x.y-alpine` tag, non-root user
+      - [ ] Fastify serves `web/dist` as static files with SPA fallback for non-`/api` routes
+      - [ ] `docker-compose.yml`: add `app` (`depends_on` db healthy, `env_file: .env`, `DATABASE_URL` with host `db`); migrations run on app start before listening
+      - [ ] `.dockerignore` (`.env`, `node_modules`, `.git`, `dist`)
+      - [ ] Run modes: `docker compose up` starts everything; `npm run dev` for hot reload (DB in Docker)
+    - DoD
+      - [ ] `docker compose up --build` from a clean state starts `db` (healthy) then `app` with no manual steps
+      - [ ] `/` serves the React page, `/api/health` returns the valid payload, a deep link such as `/some/route` serves the SPA, an unknown `/api/x` returns the JSON error shape
+      - [ ] Data survives `docker compose down` + `up`; removed only by `down -v`
+      - [ ] The image has no `.env` (`docker run --rm <image> ls -a /app`), runs as non-root, and every image tag is exact (no `latest`/bare majors)
+      - [ ] `npm run dev` (DB only in Docker) still works
+      - [ ] Decision flagged in the PR: migrations auto-run on app start (single user, single instance)
+      - [ ] PR merged (squash), local branch deleted
+
+  - [ ] **2d. Lint, format and tests with coverage** — branch `chore/task-2d-lint-test`, PR `build: add ESLint, Prettier and Vitest with coverage thresholds`. Depends on: 2c merged (needs the compose DB).
+    - Scope
+      - [ ] ESLint flat config (typescript-eslint strict, no `any`, react-hooks), Prettier, `.editorconfig`; scripts `lint`, `format`, `format:check`
+      - [ ] Vitest per workspace; `npm run test`, `npm run test:coverage` (v8) with the thresholds from `docs/development-rules.md` enforced by the tool
+      - [ ] Integration test setup: global setup creates/migrates `gym_hero_test`; each test starts from a known state (separate test DB in the same compose Postgres, flagged in the PR)
+      - [ ] Initial tests: shared schema, config parsing (valid and each missing value), health route via `app.inject`, one DB integration test on the real test Postgres, web fetch wrapper response validation
+      - [ ] Root `check` script = format:check + lint + typecheck + test:coverage (reused by the pre-push hook and CI)
+    - DoD
+      - [ ] `lint` and `format:check` pass; an `any` or badly formatted file makes them fail (demonstrated, reverted)
+      - [ ] `npm run test` passes 100%, no skipped tests
+      - [ ] `test:coverage` passes, and fails when a threshold is raised above actual coverage on purpose (demonstrated, reverted)
+      - [ ] Integration tests use real Postgres, not mocks, and are repeatable (two runs in a row)
+      - [ ] `npm run check` passes end to end; `npm audit --audit-level=moderate` is clean
+      - [ ] PR merged (squash), local branch deleted
+
+  - [ ] **2e. Git hooks** — branch `chore/task-2e-git-hooks`, PR `chore: add husky, lint-staged and commitlint hooks`. Depends on: 2d merged (`check` script).
+    - Scope
+      - [ ] husky + lint-staged + commitlint (`@commitlint/config-conventional`), installed through the `prepare` script
+      - [ ] pre-commit: lint-staged on staged files, plus typecheck and tests when code/config/dependencies are staged (docs-only commits skip them)
+      - [ ] commit-msg: commitlint
+      - [ ] pre-push: full `npm run check`
+    - DoD
+      - [ ] A non-conventional commit message is rejected; a conventional one is accepted
+      - [ ] A lint/format error in a staged file blocks the commit (or is auto-fixed by lint-staged); a docs-only commit succeeds without running tests
+      - [ ] A commit touching code runs typecheck and tests; a failing test blocks it
+      - [ ] `git push` runs the full `check`; a deliberate failure blocks the push (demonstrated on a throwaway change, reverted)
+      - [ ] A fresh clone plus `npm ci` has the hooks installed (temp clone); `--no-verify` never used
+      - [ ] PR merged (squash), local branch deleted
+
+  - [ ] **2f. GitHub Actions CI** — branch `chore/task-2f-ci`, PR `ci: add GitHub Actions workflow`. Depends on: 2e merged. The branch must be pushed (ask first); this PR's own CI run is the first gate.
+    - Scope
+      - [ ] `.github/workflows/ci.yml` on pull requests and pushes to `main`: Node from `.nvmrc`, Postgres 17 service container (same exact tag as compose), `npm ci`, format:check, lint, typecheck, test with coverage, `npm audit --audit-level=moderate`
+      - [ ] Actions pinned to exact versions; no secrets; tests never call the real Garmin API
+      - [ ] Merge PRs only when green (no branch protection on a private free repo)
+    - DoD
+      - [ ] The workflow runs on the PR and is green (`gh pr checks`)
+      - [ ] Each stage is a visible step; a deliberate failing test or lint error turns the run red (demonstrated on a throwaway commit, reverted)
+      - [ ] CI Postgres tag and Node version match compose and `.nvmrc`
+      - [ ] PR merged (squash) only after its own CI run is green, local branch deleted
+
+  - [ ] **2g. Design tokens, docs and wrap-up** — branch `feature/task-2g-theme-and-docs`, PR `feat(web): apply Sapphire theme tokens and document setup`. Depends on: 2f merged.
+    - Scope
+      - [ ] `web/src/ui/tokens.css` with the full palette and type scale from `docs/design-brief.md`; Jersey 25 and Inter via self-hosted Fontsource packages (no CDN; flagged in the PR); base styles (background grid, tabular numerals, heading spacing); placeholder page inside a themed panel (UI primitives come with the features that need them)
+      - [ ] Update `README.md`: prerequisites, `.env` setup, `npm run dev`, `docker compose up`, `npm run check`
+      - [ ] Tick all Task 2 boxes in this file, including the parent; add a decision record only if a choice deviates from `0001`
+    - DoD
+      - [ ] Placeholder shows the Sapphire palette, Jersey 25 headings and Inter body text, correct at about 375px and on desktop; no hard-coded colours/fonts outside `tokens.css` (grep)
+      - [ ] No fonts load from external hosts (grep for `fonts.googleapis`, network tab)
+      - [ ] A fresh clone can follow `README.md` alone to run both modes
+      - [ ] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
+      - [ ] PR merged (squash), local branch deleted
 - [ ] **3. Database schema & models**
   - [ ] Tables per data model with migrations
   - [ ] Basic model tests
@@ -109,7 +198,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [ ] Save as normal pre-filled sets (no planned/done state); user deletes sets not performed
 
 ## Critical dependencies
-Task 1 outcome may change tasks 5–6 (JSON vs FIT parsing). Task 0b gates everything after it.
+Task 1 outcome may change tasks 5–6 (JSON vs FIT parsing). Task 0b gates everything after it. Sub-tasks 2a-2g are strictly sequential, one PR each.
 
 ## Verification
 Per task: unit tests for logic (sync idempotency, e1RM/volume calcs, comparison deltas), plus manual run of the app: sync real Venu 4 data, log a full session by hand, confirm charts and comparisons match hand-calculated values.

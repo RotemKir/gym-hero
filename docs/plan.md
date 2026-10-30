@@ -31,11 +31,11 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 - [x] **0b. Decide tech stack** — see `docs/decisions/0001-tech-stack.md`
   - [x] Compare options (Python / TS full-stack / HTMX; SQLite / document DB / Postgres / managed DBs)
   - [x] Write short decision record in `docs/decisions/`
-- [ ] **1. Garmin API spike**
-  - [ ] Get personal API key from the Garmin developer portal
-  - [ ] Authenticate and fetch recent Venu 4 activities
-  - [ ] Document what the JSON contains for a strength activity; save sample payloads
-  - [ ] Decide whether FIT files are needed
+- [x] **1. Garmin API spike** — see `docs/decisions/0002-garmin-api-findings.md`
+  - [x] Get personal API key from Garmin Connect (no portal approval needed)
+  - [x] Authenticate and fetch recent Venu 4 activities
+  - [x] Document what the JSON contains for a strength activity; save sample payloads (`docs/samples/garmin/`)
+  - [x] Decide whether FIT files are needed — no (only adds an HR time series)
 
 ### Phase 1 — Foundation
 - [ ] **2. Project scaffold**

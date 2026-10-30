@@ -1,0 +1,90 @@
+{
+  "activityId": 24896201687,
+  "activityUUID": {
+    "uuid": "2c02bbdf-6180-4d72-8d0e-665ff32a712c"
+  },
+  "activityName": "Strength",
+  "userProfileId": 0,
+  "isMultiSportParent": false,
+  "activityTypeDTO": {
+    "typeId": 13,
+    "typeKey": "strength_training",
+    "parentTypeId": 29
+  },
+  "eventTypeDTO": {
+    "typeId": 9,
+    "typeKey": "uncategorized"
+  },
+  "accessControlRuleDTO": {
+    "typeId": 2,
+    "typeKey": "private"
+  },
+  "timeZoneUnitDTO": {
+    "timeZone": "Europe/Athens"
+  },
+  "metadataDTO": {
+    "isOriginal": true,
+    "fileFormat": {
+      "formatId": 7,
+      "formatKey": "fit"
+    },
+    "lastUpdateDate": "2026-10-29T18:00:46.0",
+    "uploadedDate": "2026-10-29T18:00:46.0",
+    "videoUrl": null,
+    "userInfoDto": {
+      "userProfilePk": 0,
+      "displayname": "redacted",
+      "fullname": "redacted",
+      "profileImageUrlLarge": null,
+      "profileImageUrlMedium": null,
+      "profileImageUrlSmall": null,
+      "userPro": false
+    },
+    "childIds": [],
+    "childActivityTypes": [],
+    "sensors": null,
+    "activityImages": [],
+    "manufacturer": "GARMIN",
+    "lapCount": 1,
+    "hasRunPowerWindData": null,
+    "calendarEventInfo": null,
+    "hasMultiDayActivities": false,
+    "personalRecord": false,
+    "gcj02": false,
+    "runPowerWindDataEnabled": null,
+    "autoCalcCalories": false,
+    "favorite": false,
+    "manualActivity": false,
+    "elevationCorrected": false,
+    "trimmed": false
+  },
+  "summaryDTO": {
+    "startTimeLocal": "2026-10-29T19:00:59.0",
+    "startTimeGMT": "2026-10-29T17:00:59.0",
+    "distance": 0,
+    "duration": 3574.181,
+    "movingDuration": 3574.181,
+    "elapsedDuration": 3574.181,
+    "averageSpeed": 0,
+    "averageMovingSpeed": 0,
+    "calories": 497,
+    "bmrCalories": 83,
+    "averageHR": 139,
+    "maxHR": 179,
+    "minHR": 89,
+    "trainingEffect": 3.799999952316284,
+    "anaerobicTrainingEffect": 3,
+    "aerobicTrainingEffectMessage": "IMPROVING_AEROBIC_FITNESS_2",
+    "anaerobicTrainingEffectMessage": "IMPROVING_ANAEROBIC_BASE_2",
+    "totalExerciseReps": 13,
+    "activeSets": 1,
+    "waterEstimated": 917,
+    "trainingEffectLabel": "ANAEROBIC_CAPACITY",
+    "activityTrainingLoad": 201.0184783935547,
+    "minActivityLapDuration": 3574.181,
+    "moderateIntensityMinutes": 19,
+    "vigorousIntensityMinutes": 35,
+    "steps": 26,
+    "differenceBodyBattery": -8
+  }
+}

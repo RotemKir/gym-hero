@@ -1,0 +1,94 @@
+{
+  "messageCounts": {
+    "fileIdMesgs": 1,
+    "fileCreatorMesgs": 1,
+    "activityMesgs": 1,
+    "sessionMesgs": 1,
+    "timeInZoneMesgs": 2,
+    "setMesgs": 1,
+    "timestampCorrelationMesgs": 1,
+    "eventMesgs": 2,
+    "deviceInfoMesgs": 8,
+    "deviceSettingsMesgs": 1,
+    "userProfileMesgs": 1,
+    "sportMesgs": 1,
+    "trainingSettingsMesgs": 1,
+    "zonesTargetMesgs": 1,
+    "recordMesgs": 1805,
+    "batteryMesgs": 12
+  },
+  "session": {
+    "timestamp": "2026-10-29T17:00:59.000Z",
+    "startTime": "2026-10-29T17:00:59.000Z",
+    "totalElapsedTime": 3574.181,
+    "totalTimerTime": 3574.181,
+    "totalDistance": 0,
+    "totalCycles": 13,
+    "activeTime": 3574.181,
+    "sportProfileName": "Strength",
+    "enhancedAvgSpeed": 0,
+    "trainingLoadPeak": 201.0184783935547,
+    "messageIndex": 0,
+    "totalCalories": 497,
+    "firstLapIndex": 0,
+    "numLaps": 1,
+    "metabolicCalories": 83,
+    "event": "session",
+    "eventType": "stop",
+    "sport": "training",
+    "subSport": "strengthTraining",
+    "avgHeartRate": 139,
+    "maxHeartRate": 179,
+    "totalTrainingEffect": 3.8,
+    "trigger": "activityEnd",
+    "totalAnaerobicTrainingEffect": 3,
+    "totalReps": 13
+  },
+  "set": [
+    {
+      "timestamp": "2026-10-29T17:00:59.000Z",
+      "duration": 3574.181,
+      "startTime": "2026-10-29T17:00:59.000Z",
+      "repetitions": 13,
+      "category": [
+        "cardio",
+        "unknown",
+        "unknown"
+      ],
+      "categorySubtype": [
+        6,
+        null,
+        null
+      ],
+      "messageIndex": 0,
+      "setType": "active"
+    }
+  ],
+  "recordSample": [
+    {
+      "timestamp": "2026-10-29T17:00:59.000Z",
+      "distance": 0,
+      "heartRate": 112
+    },
+    {
+      "timestamp": "2026-10-29T17:01:00.000Z",
+      "distance": 0,
+      "heartRate": 112
+    },
+    {
+      "timestamp": "2026-10-29T17:01:02.000Z",
+      "distance": 0,
+      "heartRate": 111
+    },
+    {
+      "timestamp": "2026-10-29T17:01:03.000Z",
+      "distance": 0,
+      "heartRate": 109
+    },
+    {
+      "timestamp": "2026-10-29T17:01:04.000Z",
+      "distance": 0,
+      "heartRate": 106
+    }
+  ]
+}

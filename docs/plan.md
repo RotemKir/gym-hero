@@ -42,18 +42,18 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 
   - [ ] **2a. Workspaces and app skeletons** — branch `chore/task-2a-workspaces`, PR `chore: add npm workspaces and app skeletons`. Depends on: nothing.
     - Scope
-      - [ ] Root: `package.json` (private, `workspaces: [shared, server, web]`, `engines.node: ">=24 <25"`), `.nvmrc` = `24`, `.npmrc` `save-exact=true`, `tsconfig.base.json` (strict), committed `package-lock.json`
-      - [ ] `shared/`: `healthResponseSchema` (Zod) and its inferred type; imports nothing from the other packages
-      - [ ] `server/`: Fastify app factory (`src/app.ts`), entry (`src/main.ts`), `src/config.ts` (Zod-parsed env, fail fast: `PORT`, `NODE_ENV`), `GET /api/health` validated by the shared schema
-      - [ ] `web/`: React + Vite + TS, React Router, TanStack Query; one placeholder page calling `/api/health` through a typed fetch wrapper (`src/api/`) that validates with the shared schema; Vite dev proxy `/api` to Fastify
-      - [ ] Root scripts: `dev`, `build`, `typecheck`, `start`
+      - [x] Root: `package.json` (private, `workspaces: [shared, server, web]`, `engines.node: ">=24 <25"`), `.nvmrc` = `24`, `.npmrc` `save-exact=true`, `tsconfig.base.json` (strict), committed `package-lock.json`
+      - [x] `shared/`: `healthResponseSchema` (Zod) and its inferred type; imports nothing from the other packages
+      - [x] `server/`: Fastify app factory (`src/app.ts`), entry (`src/main.ts`), `src/config.ts` (Zod-parsed env, fail fast: `PORT`, `NODE_ENV`), `GET /api/health` validated by the shared schema
+      - [x] `web/`: React + Vite + TS, React Router, TanStack Query; one placeholder page calling `/api/health` through a typed fetch wrapper (`src/api/`) that validates with the shared schema; Vite dev proxy `/api` to Fastify
+      - [x] Root scripts: `dev`, `build`, `typecheck`, `start`
     - DoD
-      - [ ] `npm ci` completes with no errors or unexplained peer warnings
-      - [ ] `npm run typecheck` passes in all three workspaces (strict, no `any`)
-      - [ ] `npm run build` produces `shared`, `server` and `web/dist` outputs
-      - [ ] `npm run dev`: the placeholder page shows the health payload fetched via the proxy; editing the page hot-reloads
-      - [ ] `curl localhost:<PORT>/api/health` returns the schema-valid body; invalid/missing config exits with a clear Zod error
-      - [ ] `web` imports nothing from `server`; `shared` imports nothing from the others (grep)
+      - [x] `npm ci` completes with no errors or unexplained peer warnings
+      - [x] `npm run typecheck` passes in all three workspaces (strict, no `any`)
+      - [x] `npm run build` produces `shared`, `server` and `web/dist` outputs
+      - [x] `npm run dev`: the placeholder page shows the health payload fetched via the proxy; editing the page hot-reloads
+      - [x] `curl localhost:<PORT>/api/health` returns the schema-valid body; invalid/missing config exits with a clear Zod error
+      - [x] `web` imports nothing from `server`; `shared` imports nothing from the others (grep)
       - [ ] PR merged (squash), `main` still builds, local branch deleted
 
   - [ ] **2b. Postgres, Drizzle and migration tooling** — branch `chore/task-2b-drizzle`, PR `build(server): add Postgres, Drizzle and migration tooling`. Depends on: 2a merged.

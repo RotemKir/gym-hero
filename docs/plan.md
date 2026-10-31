@@ -38,7 +38,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [x] Decide whether FIT files are needed — no (only adds an HR time series)
 
 ### Phase 1 — Foundation
-- [ ] **2. Project scaffold** — split into sub-tasks 2a-2g. They are strictly sequential: **one branch and one PR each**, started in a fresh session ("start task 2b") only after the previous PR is squash-merged. No feature code: only a health endpoint and a placeholder page to prove the wiring. Use exact versions (look up current stable versions and Docker tags when implementing). Read first for every sub-task: `docs/development-rules.md` and the architecture file for the area (`docs/architecture.md`, `architecture/server.md`, `architecture/web.md`). A sub-task is done only when every DoD box is verified and reported; tick its boxes in its own PR. Tick the parent box after 2g.
+- [ ] **2. Project scaffold** — split into sub-tasks 2a-2h. They are strictly sequential: **one branch and one PR each**, started in a fresh session ("start task 2b") only after the previous PR is squash-merged. No feature code: only a health endpoint and a placeholder page to prove the wiring. Use exact versions (look up current stable versions and Docker tags when implementing). Read first for every sub-task: `docs/development-rules.md` and the architecture file for the area (`docs/architecture.md`, `architecture/server.md`, `architecture/web.md`). A sub-task is done only when every DoD box is verified and reported; tick its boxes in its own PR. Tick the parent box after 2h.
 
   - [x] **2a. Workspaces and app skeletons** — branch `chore/task-2a-workspaces`, PR `chore: add npm workspaces and app skeletons`. Depends on: nothing.
     - Scope
@@ -56,7 +56,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] `web` imports nothing from `server`; `shared` imports nothing from the others (grep)
       - [x] PR merged (squash), `main` still builds, local branch deleted
 
-  - [ ] **2b. Postgres, Drizzle and migration tooling** — branch `chore/task-2b-drizzle`, PR `build(server): add Postgres, Drizzle and migration tooling`. Depends on: 2a merged.
+  - [x] **2b. Postgres, Drizzle and migration tooling** — branch `chore/task-2b-drizzle`, PR `build(server): add Postgres, Drizzle and migration tooling`. Depends on: 2a merged.
     - Scope
       - [x] `docker-compose.yml` with only the `db` service (exact `postgres:17.x` tag, healthcheck, named volume, port 5432 published to localhost); credentials from `.env` variables
       - [x] `.env.example` (no values, documents every variable) plus `!.env.example` exception in `.gitignore` (the `*.env` rule currently matches it)
@@ -70,22 +70,22 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] `npm run dev` starts the server connected to the DB; missing/invalid `POSTGRES_*` values fail fast
       - [x] `.env.example` is tracked and `.env` is not (`git ls-files`, `git check-ignore`)
       - [x] Typecheck and build still pass
-      - [ ] PR merged (squash), local branch deleted
+      - [x] PR merged (squash), local branch deleted
 
   - [ ] **2c. Dockerfile and full compose** — branch `chore/task-2c-docker`, PR `build: add Dockerfile and app service to docker-compose`. Depends on: 2b merged.
     - Scope
-      - [ ] Multi-stage `Dockerfile` (`npm ci` deps, build shared/web/server, runtime), exact `node:24.x.y-alpine` tag, non-root user
-      - [ ] Fastify serves `web/dist` as static files with SPA fallback for non-`/api` routes
-      - [ ] `docker-compose.yml`: add `app` (`depends_on` db healthy, `env_file: .env`, `POSTGRES_HOST=db`); migrations run on app start before listening
-      - [ ] `.dockerignore` (`.env`, `node_modules`, `.git`, `dist`)
-      - [ ] Run modes: `docker compose up` starts everything; `npm run dev` for hot reload (DB in Docker)
+      - [x] Multi-stage `Dockerfile` (`npm ci` deps, build shared/web/server, runtime), exact `node:24.x.y-alpine` tag, non-root user
+      - [x] Fastify serves `web/dist` as static files with SPA fallback for non-`/api` routes
+      - [x] `docker-compose.yml`: add `app` (`depends_on` db healthy, `env_file: .env`, `POSTGRES_HOST=db`); migrations run on app start before listening
+      - [x] `.dockerignore` (`.env`, `node_modules`, `.git`, `dist`)
+      - [x] Run modes: `docker compose up` starts everything; `npm run dev` for hot reload (DB in Docker)
     - DoD
-      - [ ] `docker compose up --build` from a clean state starts `db` (healthy) then `app` with no manual steps
-      - [ ] `/` serves the React page, `/api/health` returns the valid payload, a deep link such as `/some/route` serves the SPA, an unknown `/api/x` returns the JSON error shape
-      - [ ] Data survives `docker compose down` + `up`; removed only by `down -v`
-      - [ ] The image has no `.env` (`docker run --rm <image> ls -a /app`), runs as non-root, and every image tag is exact (no `latest`/bare majors)
-      - [ ] `npm run dev` (DB only in Docker) still works
-      - [ ] Decision flagged in the PR: migrations auto-run on app start (single user, single instance)
+      - [x] `docker compose up --build` from a clean state starts `db` (healthy) then `app` with no manual steps
+      - [x] `/` serves the React page, `/api/health` returns the valid payload, a deep link such as `/some/route` serves the SPA, an unknown `/api/x` returns the JSON error shape
+      - [x] Data survives `docker compose down` + `up`; removed only by `down -v`
+      - [x] The image has no `.env` (`docker run --rm <image> ls -a /app`), runs as non-root, and every image tag is exact (no `latest`/bare majors)
+      - [x] `npm run dev` (DB only in Docker) still works
+      - [x] Decision flagged in the PR: migrations auto-run on app start (single user, single instance)
       - [ ] PR merged (squash), local branch deleted
 
   - [ ] **2d. Lint, format and tests with coverage** — branch `chore/task-2d-lint-test`, PR `build: add ESLint, Prettier and Vitest with coverage thresholds`. Depends on: 2c merged (needs the compose DB).
@@ -132,12 +132,33 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
     - Scope
       - [ ] `web/src/ui/tokens.css` with the full palette and type scale from `docs/design-brief.md`; Jersey 25 and Inter via self-hosted Fontsource packages (no CDN; flagged in the PR); base styles (background grid, tabular numerals, heading spacing); placeholder page inside a themed panel (UI primitives come with the features that need them)
       - [ ] Update `README.md`: prerequisites, `.env` setup, `npm run dev`, `docker compose up`, `npm run check`
-      - [ ] Tick all Task 2 boxes in this file, including the parent; add a decision record only if a choice deviates from `0001`
+      - [ ] Tick the 2g boxes in this file; add a decision record only if a choice deviates from `0001`
     - DoD
       - [ ] Placeholder shows the Sapphire palette, Jersey 25 headings and Inter body text, correct at about 375px and on desktop; no hard-coded colours/fonts outside `tokens.css` (grep)
       - [ ] No fonts load from external hosts (grep for `fonts.googleapis`, network tab)
       - [ ] A fresh clone can follow `README.md` alone to run both modes
       - [ ] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
+      - [ ] PR merged (squash), local branch deleted
+
+  - [ ] **2h. Versioning** — branch `feature/task-2h-versioning`, PR `feat: add per-PR versioning and visible build info`. Depends on: 2g merged (needs commitlint from 2e, CI from 2f and the themed UI from 2g). All versioning lives in this one PR.
+    - Scope
+      - [ ] Policy in `docs/development-rules.md`: SemVer, `0.x` until the first stable release; **every PR bumps the version**, driven by the PR title (a Conventional Commit): `feat` minor, `!` or `BREAKING CHANGE` major (minor while on `0.x`), every other type patch; the bump is part of the PR's own diff so `main` keeps one commit per PR (no bot commits to `main`); tags `vX.Y.Z` on `main` only
+      - [ ] Single source of truth: `version` in the root `package.json` (workspace packages stay private and unversioned)
+      - [ ] Bump script (`npm run version:bump`, a small script; any helper dependency is justified in the PR): reads the PR title (or the branch's commit types), computes the next version, rewrites `package.json`, `package-lock.json` and the README version line; run before opening the PR and again after a title change or rebase
+      - [ ] CI check (in the 2f workflow): fails the PR when its version does not equal the version on `main` plus the bump implied by the PR title
+      - [ ] Tag workflow on pushes to `main`: tags the squash commit `vX.Y.Z` from `package.json` (tag only, no commit); actions pinned to exact versions; no secrets beyond the default `GITHUB_TOKEN`; no changelog or GitHub release unless asked later
+      - [ ] README shows the current version on a marked line that the bump script rewrites; no GitHub badge, which does not work on a private repo
+      - [ ] Build info: `Dockerfile` build args `APP_VERSION` and `GIT_COMMIT` become runtime env vars; `docker-compose.yml` passes them; `config.ts` parses them (default `dev` / `unknown` for native runs); the image is tagged with the version
+      - [ ] `healthResponseSchema` in `shared/` gains `version` and `commit`; `/api/health` returns them; the web page shows `v<version> (<short commit>)` in a small footer, in the themed style
+      - [ ] Update `README.md` and `docs/architecture/server.md`; add a decision record for the per-PR versioning scheme (bump inside the PR, tag after merge)
+    - DoD
+      - [ ] The bump script gives the right version for each PR type (`feat`, `fix`, `docs`, breaking) and is idempotent when rerun on the same PR; unit-tested
+      - [ ] This PR's own bump updates `package.json`, `package-lock.json` and the README line together; CI fails on a deliberately wrong version (demonstrated on a throwaway commit, reverted)
+      - [ ] After merge the tag workflow creates the matching `vX.Y.Z` tag on the squash commit (verified with `git ls-remote --tags`)
+      - [ ] `docker compose build` with the build args: `/api/health` and the footer show the version and commit; `npm run dev` shows `dev` / `unknown`
+      - [ ] Tests cover the config parsing (valid, defaults) and the extended health schema; all existing tests still pass
+      - [ ] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
+      - [ ] All Task 2 boxes in this file ticked, including the parent
       - [ ] PR merged (squash), local branch deleted
 - [ ] **3. Database schema & models**
   - [ ] Tables per data model with migrations
@@ -198,7 +219,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [ ] Save as normal pre-filled sets (no planned/done state); user deletes sets not performed
 
 ## Critical dependencies
-Task 1 outcome may change tasks 5–6 (JSON vs FIT parsing). Task 0b gates everything after it. Sub-tasks 2a-2g are strictly sequential, one PR each.
+Task 1 outcome may change tasks 5–6 (JSON vs FIT parsing). Task 0b gates everything after it. Sub-tasks 2a-2h are strictly sequential, one PR each.
 
 ## Verification
 Per task: unit tests for logic (sync idempotency, e1RM/volume calcs, comparison deltas), plus manual run of the app: sync real Venu 4 data, log a full session by hand, confirm charts and comparisons match hand-calculated values.

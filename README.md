@@ -14,7 +14,7 @@ npm ci
 ```
 Copy `.env.example` to a git-ignored `.env` in the repo root and fill it in, at least:
 ```
-PORT=3000
+PORT=5817
 POSTGRES_USER=gym_hero
 POSTGRES_PASSWORD=<choose one>
 POSTGRES_DB=gym_hero
@@ -35,17 +35,48 @@ npm run db:migrate
 Invalid or missing config makes the server exit with a Zod error.
 
 ## Running
+Two ways to run the app. They use different ports and databases, so they can run at the same time.
+
+### Local development
 ```
+npm run db:up
 npm run dev
 ```
-Starts the server (Node with `--watch`, running the TypeScript sources directly) and the web app (Vite with hot reload, proxying `/api` to the server). Open http://localhost:5173; the placeholder page shows the `/api/health` response (which includes a database check: `503` if Postgres is unreachable).
+- **API:** Fastify under Node with `--watch`, running the TypeScript sources directly.
+- **Web:** Vite with hot reload, proxying `/api` to the API.
+- Loads `.env.development` after `.env`, which sets the dev ports and database.
+- The UI shows a DEV banner and a `DEV -` tab title; production builds have neither.
+- On an existing Postgres volume, run `npm run db:create-databases` once to create `gym_hero_dev`.
 
-For a production-style run:
+| | Local development |
+|---|---|
+| Start command | `npm run dev` |
+| API URL | http://localhost:5818 (`PORT` in `.env.development`) |
+| Web URL | http://localhost:5819 (`WEB_PORT`; fails instead of moving if the port is taken) |
+| Database name | `gym_hero_dev` (`POSTGRES_DB` in `.env.development`) |
+| Postgres host | `localhost:5432` (Postgres runs in Docker, started by `npm run db:up`) |
+| Migrations | applied when the server starts |
+| Hot reload | yes (server and web) |
+| Data | kept in the `db-data` Docker volume, separate database from the Docker app |
+
+### Docker
 ```
-npm run build
-npm start
+docker compose up --build
 ```
-This serves only the API at `http://localhost:<PORT>/api/health`; serving the built web app from Fastify comes with the Docker task.
+- Fastify serves the built web app and the API from the `app` container.
+- Reads `.env` only; `.env.development` is not used.
+- Postgres data lives in the `db-data` volume and survives `docker compose down`; only `down -v` removes it.
+
+| | Docker |
+|---|---|
+| Start command | `docker compose up --build` |
+| API URL | http://localhost:5817 (`PORT` in `.env`) |
+| Web URL | http://localhost:5817 (served by the API) |
+| Database name | `gym_hero` (`POSTGRES_DB` in `.env`) |
+| Postgres host | `db:5432` inside the compose network (`POSTGRES_HOST=db`) |
+| Migrations | applied when the app container starts |
+| Hot reload | no (rebuild with `--build`) |
+| Data | kept in the `db-data` Docker volume |
 
 ## Connecting to the database
 With the container running (`npm run db:up`), any Postgres client can connect with:
@@ -54,7 +85,7 @@ With the container running (`npm run db:up`), any Postgres client can connect wi
 |---|---|
 | Host | `127.0.0.1` (not `localhost`: the port is published on IPv4 only, and some clients try IPv6 first and time out) |
 | Port | `5432` |
-| Database | `POSTGRES_DB` from `.env` (`gym_hero_test` for the test database) |
+| Database | `POSTGRES_DB` from `.env` (`gym_hero_dev` for `npm run dev`, `gym_hero_test` for the test database) |
 | User | `POSTGRES_USER` from `.env` |
 | Password | `POSTGRES_PASSWORD` from `.env` |
 | SSL | off |
@@ -72,7 +103,7 @@ Run from the repo root.
 | `npm run db:up` | Starts the Postgres container and waits until it is healthy |
 | `npm run db:generate` | Generates a Drizzle migration from `server/src/db/schema.ts` changes |
 | `npm run db:migrate` | Applies pending migrations (re-running is a no-op) |
-| `npm run db:create-test` | Creates the `gym_hero_test` database in an existing Postgres volume (new volumes get it automatically) |
+| `npm run db:create-databases` | Creates the `gym_hero_dev` and `gym_hero_test` databases in an existing Postgres volume (new volumes get them automatically) |
 | `npm start` | Runs the built server (`server/dist/main.js`) |
 
 Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.

@@ -5,12 +5,17 @@ export default defineConfig(({ command, mode }) => {
   if (command === 'build') {
     return { plugins: [react()] };
   }
-  const { PORT } = { ...loadEnv(mode, '..', ''), ...process.env };
-  if (!PORT) {
-    throw new Error('PORT is not set in .env or the environment; the dev proxy needs it');
+  const { PORT, WEB_PORT } = { ...loadEnv(mode, '..', ''), ...process.env };
+  if (!PORT || !WEB_PORT) {
+    throw new Error('PORT and WEB_PORT must be set in .env, .env.development or the environment');
   }
   return {
     plugins: [react()],
-    server: { proxy: { '/api': `http://localhost:${PORT}` } },
+    // strictPort: fail instead of silently moving to another port when it is taken.
+    server: {
+      port: Number(WEB_PORT),
+      strictPort: true,
+      proxy: { '/api': `http://localhost:${PORT}` },
+    },
   };
 });

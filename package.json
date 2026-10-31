@@ -18,7 +18,7 @@
     "db:up": "docker compose up -d --wait db",
     "db:generate": "npm run db:generate -w server",
     "db:migrate": "npm run db:migrate -w server",
-    "db:create-test": "docker compose exec -T db sh /docker-entrypoint-initdb.d/01-create-test-db.sh"
+    "db:create-databases": "docker compose exec -T db sh /docker-entrypoint-initdb.d/01-create-databases.sh"
   },
   "devDependencies": {
     "concurrently": "10.0.6",
@@ -27,6 +27,8 @@
   "overrides": {
     "@esbuild-kit/core-utils": {
       "esbuild": "0.28.2"
-    }
+    },
+    "glob": "14.0.3",
+    "minimatch": "11.0.3"
   }
 }

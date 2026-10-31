@@ -3,14 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --conditions=development --env-file-if-exists=../.env --watch src/main.ts",
+    "dev": "node --conditions=development --env-file-if-exists=../.env --env-file-if-exists=../.env.development --watch src/main.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=../.env dist/main.js",
     "typecheck": "tsc --noEmit",
     "db:generate": "node --env-file-if-exists=../.env ../node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrate": "node --conditions=development --env-file-if-exists=../.env src/db/run-migrations.ts"
+    "db:migrate": "node --conditions=development --env-file-if-exists=../.env --env-file-if-exists=../.env.development src/db/run-migrations.ts"
   },
   "dependencies": {
+    "@fastify/static": "10.1.8",
     "@gym-hero/shared": "*",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.7",

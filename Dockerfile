@@ -1,0 +1,38 @@
+FROM node:24.22.2-alpine3.24 AS deps
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+COPY shared/package.json shared/
+COPY server/package.json server/
+COPY web/package.json web/
+RUN --mount=type=cache,target=/root/.npm npm ci
+
+FROM deps AS build
+COPY tsconfig.base.json ./
+COPY shared shared
+COPY server server
+COPY web web
+RUN npm run build
+
+FROM node:24.22.2-alpine3.24 AS prod-deps
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+COPY shared/package.json shared/
+COPY server/package.json server/
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --workspace shared --workspace server --include-workspace-root=false
+
+FROM node:24.22.2-alpine3.24 AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=prod-deps --chown=node:node /app/node_modules node_modules
+COPY --chown=node:node package.json ./
+COPY --from=build --chown=node:node /app/shared/package.json shared/package.json
+COPY --from=build --chown=node:node /app/shared/dist shared/dist
+COPY --from=build --chown=node:node /app/server/package.json server/package.json
+COPY --from=build --chown=node:node /app/server/dist server/dist
+COPY --from=build --chown=node:node /app/server/drizzle server/drizzle
+COPY --from=build --chown=node:node /app/web/dist web/dist
+USER node
+# PORT comes from .env at run time; busybox wget exits non-zero on the 503 the endpoint returns when the DB is down.
+HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \
+  CMD wget -q -O /dev/null "http://127.0.0.1:$PORT/api/health" || exit 1
+CMD ["node", "server/dist/main.js"]

@@ -1,0 +1,6 @@
+npx lint-staged
+
+# Docs-only commits (*.md, docs/) skip typecheck and tests.
+if git diff --cached --name-only --diff-filter=ACMRD | grep -qvE '(\.md$|^docs/)'; then
+  npm run typecheck && npm run test
+fi

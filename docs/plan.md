@@ -88,7 +88,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] Decision flagged in the PR: migrations auto-run on app start (single user, single instance)
       - [x] PR merged (squash), local branch deleted
 
-  - [ ] **2d. Lint, format and tests with coverage** — branch `chore/task-2d-lint-test`, PR `build: add oxlint, oxfmt and Vitest with coverage thresholds`. Depends on: 2c merged (needs the compose DB).
+  - [x] **2d. Lint, format and tests with coverage** — branch `chore/task-2d-lint-test`, PR `build: add oxlint, oxfmt and Vitest with coverage thresholds`. Depends on: 2c merged (needs the compose DB).
     - Scope
       - [x] oxlint (no `any`, react-hooks) and oxfmt instead of ESLint/Prettier (typescript-eslint does not support TypeScript 7, see [decision 0004](decisions/0004-oxlint-oxfmt.md)), `.editorconfig`; scripts `lint`, `format`, `format:check`
       - [x] Vitest per workspace; `npm run test`, `npm run test:coverage` (v8) with the thresholds from `docs/development-rules.md` enforced by the tool
@@ -101,18 +101,18 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] `test:coverage` passes, and fails when a threshold is raised above actual coverage on purpose (demonstrated, reverted)
       - [x] Integration tests use real Postgres, not mocks, and are repeatable (two runs in a row)
       - [x] `npm run check` passes end to end; `npm audit --audit-level=moderate` is clean
-      - [ ] PR merged (squash), local branch deleted
+      - [x] PR merged (squash), local branch deleted
 
   - [ ] **2e. Git hooks** — branch `chore/task-2e-git-hooks`, PR `chore: add husky, lint-staged and commitlint hooks`. Depends on: 2d merged (`check` script).
     - Scope
-      - [ ] husky + lint-staged + commitlint (`@commitlint/config-conventional`), installed through the `prepare` script
-      - [ ] pre-commit: lint-staged on staged files, plus typecheck and tests when code/config/dependencies are staged (docs-only commits skip them)
-      - [ ] commit-msg: commitlint
-      - [ ] pre-push: full `npm run check`
+      - [x] husky + lint-staged + commitlint (`@commitlint/config-conventional`), installed through the `prepare` script
+      - [x] pre-commit: lint-staged on staged files, plus typecheck and tests when code/config/dependencies are staged (docs-only commits skip them)
+      - [x] commit-msg: commitlint
+      - [x] pre-push: full `npm run check`
     - DoD
-      - [ ] A non-conventional commit message is rejected; a conventional one is accepted
-      - [ ] A lint/format error in a staged file blocks the commit (or is auto-fixed by lint-staged); a docs-only commit succeeds without running tests
-      - [ ] A commit touching code runs typecheck and tests; a failing test blocks it
+      - [x] A non-conventional commit message is rejected; a conventional one is accepted
+      - [x] A lint/format error in a staged file blocks the commit (or is auto-fixed by lint-staged); a docs-only commit succeeds without running tests
+      - [x] A commit touching code runs typecheck and tests; a failing test blocks it
       - [ ] `git push` runs the full `check`; a deliberate failure blocks the push (demonstrated on a throwaway change, reverted)
       - [ ] A fresh clone plus `npm ci` has the hooks installed (temp clone); `--no-verify` never used
       - [ ] PR merged (squash), local branch deleted

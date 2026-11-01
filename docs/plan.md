@@ -72,7 +72,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] Typecheck and build still pass
       - [x] PR merged (squash), local branch deleted
 
-  - [ ] **2c. Dockerfile and full compose** — branch `chore/task-2c-docker`, PR `build: add Dockerfile and app service to docker-compose`. Depends on: 2b merged.
+  - [x] **2c. Dockerfile and full compose** — branch `chore/task-2c-docker`, PR `build: add Dockerfile and app service to docker-compose`. Depends on: 2b merged.
     - Scope
       - [x] Multi-stage `Dockerfile` (`npm ci` deps, build shared/web/server, runtime), exact `node:24.x.y-alpine` tag, non-root user
       - [x] Fastify serves `web/dist` as static files with SPA fallback for non-`/api` routes
@@ -86,21 +86,21 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] The image has no `.env` (`docker run --rm <image> ls -a /app`), runs as non-root, and every image tag is exact (no `latest`/bare majors)
       - [x] `npm run dev` (DB only in Docker) still works
       - [x] Decision flagged in the PR: migrations auto-run on app start (single user, single instance)
-      - [ ] PR merged (squash), local branch deleted
+      - [x] PR merged (squash), local branch deleted
 
-  - [ ] **2d. Lint, format and tests with coverage** — branch `chore/task-2d-lint-test`, PR `build: add ESLint, Prettier and Vitest with coverage thresholds`. Depends on: 2c merged (needs the compose DB).
+  - [ ] **2d. Lint, format and tests with coverage** — branch `chore/task-2d-lint-test`, PR `build: add oxlint, oxfmt and Vitest with coverage thresholds`. Depends on: 2c merged (needs the compose DB).
     - Scope
-      - [ ] ESLint flat config (typescript-eslint strict, no `any`, react-hooks), Prettier, `.editorconfig`; scripts `lint`, `format`, `format:check`
-      - [ ] Vitest per workspace; `npm run test`, `npm run test:coverage` (v8) with the thresholds from `docs/development-rules.md` enforced by the tool
-      - [ ] Integration test setup: global setup creates/migrates `gym_hero_test`; each test starts from a known state (separate test DB in the same compose Postgres, flagged in the PR)
-      - [ ] Initial tests: shared schema, config parsing (valid and each missing value), health route via `app.inject`, one DB integration test on the real test Postgres, web fetch wrapper response validation
-      - [ ] Root `check` script = format:check + lint + typecheck + test:coverage (reused by the pre-push hook and CI)
+      - [x] oxlint (no `any`, react-hooks) and oxfmt instead of ESLint/Prettier (typescript-eslint does not support TypeScript 7, see [decision 0004](decisions/0004-oxlint-oxfmt.md)), `.editorconfig`; scripts `lint`, `format`, `format:check`
+      - [x] Vitest per workspace; `npm run test`, `npm run test:coverage` (v8) with the thresholds from `docs/development-rules.md` enforced by the tool
+      - [x] Integration test setup: global setup creates/migrates `gym_hero_test`; each test starts from a known state (no tables yet, so the per-test reset helper arrives with the first table in task 3; separate test DB in the same compose Postgres, flagged in the PR)
+      - [x] Initial tests: shared schema, config parsing (valid and each missing value), health route via `app.inject`, one DB integration test on the real test Postgres, web fetch wrapper response validation
+      - [x] Root `check` script = format:check + lint + typecheck + test:coverage (reused by the pre-push hook and CI)
     - DoD
-      - [ ] `lint` and `format:check` pass; an `any` or badly formatted file makes them fail (demonstrated, reverted)
-      - [ ] `npm run test` passes 100%, no skipped tests
-      - [ ] `test:coverage` passes, and fails when a threshold is raised above actual coverage on purpose (demonstrated, reverted)
-      - [ ] Integration tests use real Postgres, not mocks, and are repeatable (two runs in a row)
-      - [ ] `npm run check` passes end to end; `npm audit --audit-level=moderate` is clean
+      - [x] `lint` and `format:check` pass; an `any` or badly formatted file makes them fail (demonstrated, reverted)
+      - [x] `npm run test` passes 100%, no skipped tests
+      - [x] `test:coverage` passes, and fails when a threshold is raised above actual coverage on purpose (demonstrated, reverted)
+      - [x] Integration tests use real Postgres, not mocks, and are repeatable (two runs in a row)
+      - [x] `npm run check` passes end to end; `npm audit --audit-level=moderate` is clean
       - [ ] PR merged (squash), local branch deleted
 
   - [ ] **2e. Git hooks** — branch `chore/task-2e-git-hooks`, PR `chore: add husky, lint-staged and commitlint hooks`. Depends on: 2d merged (`check` script).

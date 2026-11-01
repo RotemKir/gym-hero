@@ -18,7 +18,7 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
 
 ## Code
 - TypeScript `strict`, no `any` (use `unknown` and narrow); no `@ts-ignore` without a comment explaining why.
-- ESLint + Prettier enforced by an npm script and CI-style check; formatting is never debated in review.
+- oxlint + oxfmt ([decision 0004](decisions/0004-oxlint-oxfmt.md)) enforced by an npm script and CI-style check; formatting is never debated in review.
 - Validate every external input (HTTP, env, Garmin payloads) with Zod at the boundary; trust types inside.
 - Respect the layering in `architecture/server.md`: no SQL outside repositories, no business logic in routes, no `server` imports in `web`.
 - Prefer small pure functions; put domain calculations in `shared/` with tests.
@@ -27,6 +27,7 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
 - Keep dependencies few; add one only when it clearly saves more than it costs, and say why in the PR.
 
 ## Testing
+- **Layout:** tests are co-located with the code as `*.test.ts`; integration tests (real Postgres) use `*.integration.test.ts`. Shared test helpers live in `server/test/`.
 - **Unit tests (Vitest)** for all logic: e1RM, volume, comparison deltas, Garmin payload mapping, sync upsert decisions.
 - **Integration tests** for the API and repositories against a real Postgres (separate test database, migrated before the run). Each test starts from a known state.
 - **UI:** component tests only for components with real logic (set-entry form, charts' data prep); no end-to-end suite in v1. UI is verified by running the app.

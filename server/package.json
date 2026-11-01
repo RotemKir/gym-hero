@@ -7,8 +7,10 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=../.env dist/main.js",
     "typecheck": "tsc --noEmit",
+    "test": "node --env-file-if-exists=../.env ../node_modules/vitest/vitest.mjs run",
     "db:generate": "node --env-file-if-exists=../.env ../node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrate": "node --conditions=development --env-file-if-exists=../.env --env-file-if-exists=../.env.development src/db/run-migrations.ts"
+    "db:migrate": "node --conditions=development --env-file-if-exists=../.env --env-file-if-exists=../.env.development src/db/run-migrations.ts",
+    "test:coverage": "node --env-file-if-exists=../.env ../node_modules/vitest/vitest.mjs run --coverage"
   },
   "dependencies": {
     "@fastify/static": "10.1.8",
@@ -21,6 +23,8 @@
   "devDependencies": {
     "@types/node": "24.19.2",
     "@types/pg": "8.23.1",
-    "drizzle-kit": "0.31.11"
+    "@vitest/coverage-v8": "5.0.5",
+    "drizzle-kit": "0.31.11",
+    "vitest": "5.0.5"
   }
 }

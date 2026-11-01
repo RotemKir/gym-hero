@@ -1,0 +1,80 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildDatabaseUrl, loadConfig, parseConfig, parseDatabaseConfig } from './config.ts';
+
+const validEnv = {
+  PORT: '3000',
+  POSTGRES_USER: 'user',
+  POSTGRES_PASSWORD: 'secret',
+  POSTGRES_DB: 'gym',
+};
+
+describe('parseConfig', () => {
+  it('parses a valid environment and applies defaults', () => {
+    expect(parseConfig(validEnv)).toEqual({
+      NODE_ENV: 'development',
+      PORT: 3000,
+      POSTGRES_HOST: 'localhost',
+      POSTGRES_PORT: 5432,
+      POSTGRES_USER: 'user',
+      POSTGRES_PASSWORD: 'secret',
+      POSTGRES_DB: 'gym',
+    });
+  });
+
+  it.each(['PORT', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'])(
+    'rejects a missing %s',
+    (name) => {
+      const env: Record<string, string | undefined> = { ...validEnv };
+      delete env[name];
+      expect(() => parseConfig(env)).toThrow(name);
+    },
+  );
+
+  it.each([
+    ['PORT', 'abc'],
+    ['PORT', '0'],
+    ['PORT', '70000'],
+    ['POSTGRES_PORT', 'abc'],
+    ['POSTGRES_PORT', '1.5'],
+    ['NODE_ENV', 'staging'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(() => parseConfig({ ...validEnv, [name]: value })).toThrow(name);
+  });
+});
+
+describe('buildDatabaseUrl', () => {
+  it('builds a URL and URL-encodes the credentials', () => {
+    const config = parseDatabaseConfig({
+      ...validEnv,
+      POSTGRES_USER: 'a@b',
+      POSTGRES_PASSWORD: 'p:/ss',
+      POSTGRES_HOST: 'db',
+      POSTGRES_PORT: '5433',
+    });
+    expect(buildDatabaseUrl(config)).toBe('postgres://a%40b:p%3A%2Fss@db:5433/gym');
+  });
+});
+
+describe('loadConfig', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it('returns the config from process.env', () => {
+    for (const [name, value] of Object.entries(validEnv)) vi.stubEnv(name, value);
+    expect(loadConfig().PORT).toBe(3000);
+  });
+
+  it('logs the problem and exits when the configuration is invalid', () => {
+    for (const [name, value] of Object.entries(validEnv)) vi.stubEnv(name, value);
+    vi.stubEnv('PORT', 'abc');
+    const exit = vi.spyOn(process, 'exit').mockImplementation(() => {
+      throw new Error('exit called');
+    });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => loadConfig()).toThrow('exit called');
+    expect(exit).toHaveBeenCalledWith(1);
+    expect(String(log.mock.calls[0]?.[0])).toContain('PORT');
+  });
+});

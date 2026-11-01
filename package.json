@@ -18,10 +18,19 @@
     "db:up": "docker compose up -d --wait db",
     "db:generate": "npm run db:generate -w server",
     "db:migrate": "npm run db:migrate -w server",
-    "db:create-databases": "docker compose exec -T db sh /docker-entrypoint-initdb.d/01-create-databases.sh"
+    "db:create-databases": "docker compose exec -T db sh /docker-entrypoint-initdb.d/01-create-databases.sh",
+    "lint": "oxlint --type-aware",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "npm run test --workspaces",
+    "test:coverage": "npm run test:coverage --workspaces",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage"
   },
   "devDependencies": {
     "concurrently": "10.0.6",
+    "oxfmt": "0.75.0",
+    "oxlint": "1.90.0",
+    "oxlint-tsgolint": "7.0.2005",
     "typescript": "7.0.2"
   },
   "overrides": {

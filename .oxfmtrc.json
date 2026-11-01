@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "singleQuote": true,
+  "ignorePatterns": [
+    "**/dist/",
+    "**/coverage/",
+    "node_modules/",
+    "server/drizzle/",
+    "package-lock.json",
+    "docs/",
+    ".claude/",
+    "*.md",
+    "**/package.json",
+    "docker-compose.yml"
+  ]
+}

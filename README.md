@@ -100,6 +100,9 @@ Run from the repo root.
 | `npm run dev` | Server and web together with hot reload |
 | `npm run build` | Builds `shared`, then `server` (to `server/dist`), then `web` (to `web/dist`) |
 | `npm run typecheck` | `tsc --noEmit` in all three workspaces |
+| `npm run lint`, `npm run format`, `npm run format:check` | Runs oxlint, then oxfmt in write mode or check-only mode |
+| `npm run test`, `npm run test:coverage` | Runs Vitest in all workspaces. The second also enforces the coverage thresholds. Both need the DB from `npm run db:up` |
+| `npm run check` | Format check, lint, typecheck and tests with coverage: the same gate as the pre-push hook and CI |
 | `npm run db:up` | Starts the Postgres container and waits until it is healthy |
 | `npm run db:generate` | Generates a Drizzle migration from `server/src/db/schema.ts` changes |
 | `npm run db:migrate` | Applies pending migrations (re-running is a no-op) |
@@ -107,6 +110,11 @@ Run from the repo root.
 | `npm start` | Runs the built server (`server/dist/main.js`) |
 
 Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.
+
+## Styling
+- Design tokens (Sapphire palette, type scale, border step) live in `web/src/ui/tokens.css`.
+- Base styles live in `web/src/ui/base.css`.
+- Jersey 25 and Inter are self-hosted through Fontsource packages, so the app loads nothing from external hosts.
 
 ## Layout
 - `shared/` - Zod schemas and pure logic, imports nothing from the other packages
@@ -116,4 +124,5 @@ Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.
 ## Docs
 - `docs/plan.md` - requirements and task checklist. **Source of truth for progress**: tick items off as they are done.
 - `docs/design-brief.md` - visual theme (palette, fonts, components).
+- `docs/style-guide.html` - wordmark, favicon, panel borders and layout decisions. Open it in a browser after `npm ci`, because the fonts come from `node_modules`.
 - `docs/ui-draft.html` - UI draft, open in a browser.

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Hero - Style guide</title>
+<style>
+  /* Local reference page: open in a browser after `npm ci` (fonts come from node_modules, no CDN). Mirrors web/src/ui/tokens.css and base.css. */
+  @font-face { font-family: 'Jersey 25'; src: url('../node_modules/@fontsource/jersey-25/files/jersey-25-latin-400-normal.woff2'); }
+  :root {
+    --bg: #0f2a4a; --grid: #143760; --onbg: #dff0ff;
+    --panel: #e8f1fb; --text: #0b1d33; --line: #102f55;
+    --accent: #2f7fd6; --accent-d: #1b5aa6; --onaccent: #ffffff; --line-light: #9cc9f5;
+    --gold: #f4c542; --muted: #4f6a88;
+    --font-pixel: 'Jersey 25', 'Courier New', monospace;
+    --step: 3px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px; background-color: var(--bg); color: var(--onbg);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px; font: 15px/1.4 Inter, system-ui, sans-serif;
+  }
+  main { max-width: 64rem; }
+  h1, h2, h3 { font-family: var(--font-pixel); font-weight: 400; letter-spacing: .08em; word-spacing: .1em; line-height: 1.35; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  h2 { font-size: 24px; margin: 32px 0 6px; }
+  p.note { margin: 0 0 12px; opacity: .88; max-width: 46rem; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .row { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
+  .row figure { margin: 0; text-align: center; font-size: 12px; }
+  .row img { display: block; margin: 0 auto 4px; image-rendering: pixelated; }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sw { width: 92px; font-size: 12px; }
+  .sw i { display: block; height: 40px; border: 2px solid var(--line); margin-bottom: 4px; }
+
+  /* Panel border C: three stepped-corner rings (navy, light blue, deep blue) around the body. */
+  .panel, .panel-mid, .panel-inner {
+    padding: var(--step);
+    clip-path: polygon(0 var(--step), var(--step) var(--step), var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step), 100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step)));
+  }
+  .panel { background: var(--line); display: inline-block; }
+  .panel-mid { background: var(--line-light); }
+  .panel-inner { background: var(--accent-d); }
+  .panel-body { padding: 1rem; background: var(--panel); color: var(--text); }
+  .panel-body-accent { background: var(--accent); color: var(--onaccent); }
+  .panel-body h3 { margin: 0 0 .5rem; font-size: 24px; color: var(--accent-d); }
+  .panel-body pre { margin: 0; font: 24px/1.35 var(--font-pixel); letter-spacing: .08em; }
+
+  .wordmark { display: block; white-space: nowrap; color: var(--onaccent); font: 400 48px/1.2 var(--font-pixel); letter-spacing: .08em; word-spacing: .1em; text-shadow: 3px 3px 0 var(--line); }
+
+  .layout { display: grid; gap: 1.25rem; }
+  .layout .panel { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Gym Hero - Style guide</h1>
+  <p class="note">Decisions for the visual identity. Palette and type scale are in <code>design-brief.md</code> and implemented in <code>web/src/ui/tokens.css</code> and <code>base.css</code>.</p>
+
+  <h2>Wordmark</h2>
+  <p class="note">Plain "Gym Hero" in Jersey 25 at 48px, white on the accent blue with a 3px hard navy shadow (bottom-right). It sits alone in its own full-width panel at the top of the page, left-aligned. The plain H is deliberate, because a drawn logo mark added too much noise.</p>
+  <div class="panel"><div class="panel-mid"><div class="panel-inner"><div class="panel-body panel-body-accent" style="padding:.65rem .95rem"><span class="wordmark">Gym Hero</span></div></div></div></div>
+
+  <h2>Favicon</h2>
+  <p class="note">White pixel H with the same hard navy shadow on the accent blue, navy border. Files: <code>web/public/favicon.svg</code> and the 180px <code>apple-touch-icon.png</code>. The SVG hard-codes the hex values because a favicon cannot read CSS variables (the only colours allowed outside <code>tokens.css</code>).</p>
+  <div class="row">
+    <figure><img src="../web/public/favicon.svg" width="16" height="16" alt="">16px</figure>
+    <figure><img src="../web/public/favicon.svg" width="32" height="32" alt="">32px</figure>
+    <figure><img src="../web/public/favicon.svg" width="64" height="64" alt="">64px</figure>
+    <figure><img src="../web/public/apple-touch-icon.png" width="180" height="180" alt="">180px touch icon</figure>
+  </div>
+
+  <h2>Panel border</h2>
+  <p class="note">Every box has three 3px rings with stepped corners: navy <code>--line</code> outside, light blue <code>--line-light</code> in the middle, deep blue <code>--accent-d</code> inside, then the body. No drop shadow. Built by <code>web/src/ui/Panel.tsx</code>. The logo panel uses the accent body, content panels the pale <code>--panel</code> body.</p>
+  <div class="panel"><div class="panel-mid"><div class="panel-inner"><div class="panel-body"><h3>Server status</h3><pre>{"status":"ok"}</pre></div></div></div></div>
+
+  <h2>Layout</h2>
+  <p class="note">A single column at every width. The logo panel comes first and spans the full page width, with the wordmark left-aligned. Content panels stack below it at the same width. The page fills the window with 1rem of padding, and it is left-aligned, not centred.</p>
+  <div class="layout">
+    <div class="panel"><div class="panel-mid"><div class="panel-inner"><div class="panel-body panel-body-accent" style="padding:.65rem .95rem"><span class="wordmark">Gym Hero</span></div></div></div></div>
+    <div class="panel"><div class="panel-mid"><div class="panel-inner"><div class="panel-body"><h3>Server status</h3><pre>{"status":"ok","database":"ok"}</pre></div></div></div></div>
+  </div>
+
+  <h2>Type</h2>
+  <p class="note">Jersey 25 for the wordmark, headings, labels and data placeholders (letter-spacing .08em, word-spacing .1em, line-height 1.35); Inter with tabular numerals for body text and numbers.</p>
+
+  <h2>Palette additions</h2>
+  <p class="note">The Sapphire palette from the design brief plus <code>--line-light</code>, used only for the middle ring of panel borders.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:var(--line)"></i>--line #102f55</div>
+    <div class="sw"><i style="background:var(--line-light)"></i>--line-light #9cc9f5</div>
+    <div class="sw"><i style="background:var(--accent-d)"></i>--accent-d #1b5aa6</div>
+    <div class="sw"><i style="background:var(--accent)"></i>--accent #2f7fd6</div>
+    <div class="sw"><i style="background:var(--panel)"></i>--panel #e8f1fb</div>
+  </div>
+</main>
+</body>
+</html>

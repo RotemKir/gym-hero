@@ -1,0 +1,44 @@
+/* Design tokens from docs/design-brief.md. The only place colours and fonts are defined. */
+@import '@fontsource/jersey-25/latin-400.css';
+@import '@fontsource-variable/inter/wght.css';
+
+:root {
+  --bg: #0f2a4a;
+  --grid: #143760;
+  --onbg: #dff0ff;
+  --panel: #e8f1fb;
+  --panel-2: #d9e7f6;
+  --text: #0b1d33;
+  --line: #102f55;
+  --accent: #2f7fd6;
+  --accent-d: #1b5aa6;
+  --onaccent: #ffffff;
+  --gold: #f4c542;
+  --ongold: #352700;
+  --muted: #4f6a88;
+  --rule: #c7d7ea;
+  --chartbg: #f7fbff;
+  --line-light: #9cc9f5; /* middle ring of panel borders */
+  --good: #1b7f56;
+  --bad: #b3261e;
+
+  --font-pixel: 'Jersey 25', 'Courier New', monospace;
+  --font-body: 'Inter Variable', Inter, system-ui, 'Segoe UI', Arial, sans-serif;
+
+  /* Jersey 25 sizes are the draft's 8-12px base scaled by 1.5. */
+  --text-label: 1.125rem; /* 9px x 1.5 ≈ 13.5px: tags, table headers, chart labels */
+  --text-button: 1.25rem; /* 10px x 1.5 = 15px */
+  --text-heading: 1.5rem; /* 12px x 1.5 = 18px: panel headings */
+  --text-title: 1.875rem; /* 20px x 1.5 = 30px: page title */
+  --text-wordmark: 3rem; /* 48px: header wordmark */
+  --text-body: 0.9375rem; /* 15px */
+  --text-note: 0.8125rem; /* 13px */
+
+  --pixel-letter-spacing: 0.08em;
+  --pixel-word-spacing: 0.1em;
+  --pixel-line-height: 1.35;
+
+  --border-step: 3px; /* width of each border ring and size of the stepped corners */
+  --space-page: 1rem;
+  --space-panel: 1rem;
+}

@@ -130,12 +130,13 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 
   - [ ] **2g. Design tokens, docs and wrap-up** — branch `feature/task-2g-theme-and-docs`, PR `feat(web): apply Sapphire theme tokens and document setup`. Depends on: 2f merged.
     - Scope
-      - [ ] `web/src/ui/tokens.css` with the full palette and type scale from `docs/design-brief.md`; Jersey 25 and Inter via self-hosted Fontsource packages (no CDN; flagged in the PR); base styles (background grid, tabular numerals, heading spacing); placeholder page inside a themed panel (UI primitives come with the features that need them)
-      - [ ] Update `README.md`: prerequisites, `.env` setup, `npm run dev`, `docker compose up`, `npm run check`
-      - [ ] Tick the 2g boxes in this file; add a decision record only if a choice deviates from `0001`
+      - [x] `web/src/ui/tokens.css` with the full palette and type scale from `docs/design-brief.md`; Jersey 25 and Inter via self-hosted Fontsource packages (no CDN; flagged in the PR); base styles (background grid, tabular numerals, heading spacing); placeholder page inside a themed panel (UI primitives come with the features that need them)
+      - [x] Wordmark, favicon, stepped three-ring panel borders and single-column layout (full-width logo panel, content below), recorded in `docs/style-guide.html`. Favicon and touch icon are in `web/public`
+      - [x] Update `README.md`: prerequisites, `.env` setup, `npm run dev`, `docker compose up`, `npm run check`
+      - [x] Tick the 2g boxes in this file; add a decision record only if a choice deviates from `0001`
     - DoD
-      - [ ] Placeholder shows the Sapphire palette, Jersey 25 headings and Inter body text, correct at about 375px and on desktop; no hard-coded colours/fonts outside `tokens.css` (grep)
-      - [ ] No fonts load from external hosts (grep for `fonts.googleapis`, network tab)
+      - [x] Placeholder shows the Sapphire palette, Jersey 25 headings and Inter body text, correct at about 375px and on desktop; no hard-coded colours/fonts outside `tokens.css` (grep)
+      - [x] No fonts load from external hosts (grep for `fonts.googleapis`, network tab)
       - [ ] A fresh clone can follow `README.md` alone to run both modes
       - [ ] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
       - [ ] PR merged (squash), local branch deleted

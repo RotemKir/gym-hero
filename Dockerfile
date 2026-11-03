@@ -4,6 +4,7 @@ COPY package.json package-lock.json .npmrc ./
 COPY shared/package.json shared/
 COPY server/package.json server/
 COPY web/package.json web/
+COPY scripts/package.json scripts/
 RUN --mount=type=cache,target=/root/.npm npm ci
 
 FROM deps AS build
@@ -32,6 +33,9 @@ COPY --from=build --chown=node:node /app/server/package.json server/package.json
 COPY --from=build --chown=node:node /app/server/dist server/dist
 COPY --from=build --chown=node:node /app/server/drizzle server/drizzle
 COPY --from=build --chown=node:node /app/web/dist web/dist
+ARG APP_VERSION=dev
+ARG GIT_COMMIT=unknown
+ENV APP_VERSION=$APP_VERSION GIT_COMMIT=$GIT_COMMIT
 USER node
 # PORT comes from .env at run time; busybox wget exits non-zero on the 503 the endpoint returns when the DB is down.
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=5 \

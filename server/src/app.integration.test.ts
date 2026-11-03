@@ -22,7 +22,19 @@ describe('GET /api/health', () => {
     const app = buildApp(connection.db);
     const response = await app.inject('/api/health');
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ status: 'ok', database: 'ok' });
+    expect(response.json()).toEqual({
+      status: 'ok',
+      database: 'ok',
+      version: 'dev',
+      commit: 'unknown',
+    });
+    await app.close();
+  });
+
+  it('reports the build info it was given', async () => {
+    const app = buildApp(connection.db, { buildInfo: { version: '1.2.3', commit: 'abc1234' } });
+    const response = await app.inject('/api/health');
+    expect(response.json()).toMatchObject({ version: '1.2.3', commit: 'abc1234' });
     await app.close();
   });
 

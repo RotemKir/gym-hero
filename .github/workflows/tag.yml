@@ -1,0 +1,25 @@
+name: Tag
+
+on:
+  push:
+    branches: [main]
+
+# The default GITHUB_TOKEN is the only credential, and it only needs to push a tag.
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Tag the squash commit with the package version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v${version}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null; then
+            echo "${tag} already exists, nothing to do."
+            exit 0
+          fi
+          git tag "${tag}" "${GITHUB_SHA}"
+          git push origin "${tag}"

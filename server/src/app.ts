@@ -6,9 +6,18 @@ import { pingDatabase, type Database } from './db/client.ts';
 export interface AppOptions {
   // Built SPA to serve; absent in `npm run dev`, where Vite serves it.
   webRoot?: string;
+  buildInfo?: BuildInfo;
 }
 
-export function buildApp(db: Database, { webRoot }: AppOptions = {}): FastifyInstance {
+export interface BuildInfo {
+  version: string;
+  commit: string;
+}
+
+export function buildApp(
+  db: Database,
+  { webRoot, buildInfo = { version: 'dev', commit: 'unknown' } }: AppOptions = {},
+): FastifyInstance {
   const app = Fastify({ logger: true });
 
   app.get('/api/health', async (request, reply) => {
@@ -20,7 +29,7 @@ export function buildApp(db: Database, { webRoot }: AppOptions = {}): FastifyIns
         .code(503)
         .send({ error: { code: 'database_unavailable', message: 'Database is not reachable' } });
     }
-    return healthResponseSchema.parse({ status: 'ok', database: 'ok' });
+    return healthResponseSchema.parse({ status: 'ok', database: 'ok', ...buildInfo });
   });
 
   if (webRoot) {

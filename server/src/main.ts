@@ -13,7 +13,10 @@ await pingDatabase(db);
 await runMigrations(db);
 
 const webRoot = fileURLToPath(new URL('../../web/dist', import.meta.url));
-const app = buildApp(db, { webRoot: existsSync(webRoot) ? webRoot : undefined });
+const app = buildApp(db, {
+  webRoot: existsSync(webRoot) ? webRoot : undefined,
+  buildInfo: { version: config.APP_VERSION, commit: config.GIT_COMMIT },
+});
 app.addHook('onClose', close);
 
 await app.listen({ port: config.PORT, host: '0.0.0.0' });

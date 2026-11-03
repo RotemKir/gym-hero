@@ -12,7 +12,7 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
    - Coverage is checked and must not drop below the thresholds in the Testing section.
    - `npm audit` reports no vulnerabilities at or above `moderate`, and `npm install` / `npm ci` runs clean with no errors or peer-dependency warnings left unexplained. Fix by upgrading; if a fix is impossible, record the exception in the PR.
    Commits that change only docs or other non-code files (`*.md`, `docs/samples`) skip these checks.
-5. **Rebase, then squash.** Keep the branch up to date by rebasing it onto `main` (`git fetch && git rebase origin/main`), never by merging `main` into it; after a rebase push with `git push --force-with-lease`, only ever on your own feature branch. Open a PR to `main` with `gh pr create`, summarising what changed and how it was verified; the task's checklist items are ticked in `plan.md` in the same branch. Merge with **squash** only (merge commits are disabled on the repo), and the squash commit title is the PR title, which must be a conventional commit. The result is a linear `main` with one conventional commit per PR. `main` always builds and passes tests.
+5. **Rebase, then squash.** Run the version bump (see Versioning) before opening the PR and after every rebase. Keep the branch up to date by rebasing it onto `main` (`git fetch && git rebase origin/main`), never by merging `main` into it; after a rebase push with `git push --force-with-lease`, only ever on your own feature branch. Open a PR to `main` with `gh pr create`, summarising what changed and how it was verified; the task's checklist items are ticked in `plan.md` in the same branch. Merge with **squash** only (merge commits are disabled on the repo), and the squash commit title is the PR title, which must be a conventional commit. The result is a linear `main` with one conventional commit per PR. `main` always builds and passes tests.
 6. After the merge GitHub deletes the remote branch; delete the local one (`git switch main && git pull --ff-only && git branch -d <branch>`).
 7. Decisions that change architecture or the stack get a new numbered record in `docs/decisions/` (never rewrite old ones; supersede them).
 
@@ -34,6 +34,15 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
 - **Coverage (Vitest, v8):** run with `npm run test:coverage`. Thresholds, enforced by the tool: `shared/` and `server/src/services` 90% lines/branches; the rest of `server/` 80%; `web/` has no threshold. Coverage is reviewed for meaning, not just the number: every branch of calculations and sync logic is exercised.
 - A bug fix starts with a failing test that reproduces it.
 - Tests use the saved Garmin samples or fakes; they never call the real Garmin API.
+
+## Versioning
+- [SemVer](https://semver.org), staying on `0.x` until the first stable release. The single source of truth is `version` in the root `package.json`. Workspace packages stay private and unversioned.
+- **Every PR bumps the version**, driven by the PR title (a Conventional Commit). `feat` is a minor bump, `!` or `BREAKING CHANGE` is a major bump (a minor bump while on `0.x`), and every other type is a patch.
+- The bump is part of the PR's own diff, so `main` keeps one commit per PR and there are no bot commits.
+- Run `npm run version:bump -- --title "<PR title>"` before opening the PR. Run it again after a title change or a rebase. It is idempotent.
+- CI fails the PR when its version is not the version on `main` plus the bump the title implies.
+- A workflow tags the squash commit `vX.Y.Z` on `main` after the merge. Tags are never created by hand or on branches.
+- Details and rationale: [decision 0005](decisions/0005-per-pr-versioning.md).
 
 ## Reproducible builds
 - **Node:** `.nvmrc` (`24`) and `engines.node` in `package.json`; the Dockerfile base image and CI use the same major version.

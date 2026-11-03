@@ -20,6 +20,9 @@ const configSchema = databaseConfigSchema.extend({
     .int()
     .min(1)
     .max(65535),
+  // Set by the Docker build. Native runs keep the defaults.
+  APP_VERSION: z.string().min(1).default('dev'),
+  GIT_COMMIT: z.string().min(1).default('unknown'),
 });
 
 export type Config = z.infer<typeof configSchema>;

@@ -11,6 +11,8 @@ const validEnv = {
 describe('parseConfig', () => {
   it('parses a valid environment and applies defaults', () => {
     expect(parseConfig(validEnv)).toEqual({
+      APP_VERSION: 'dev',
+      GIT_COMMIT: 'unknown',
       NODE_ENV: 'development',
       PORT: 3000,
       POSTGRES_HOST: 'localhost',
@@ -19,6 +21,15 @@ describe('parseConfig', () => {
       POSTGRES_PASSWORD: 'secret',
       POSTGRES_DB: 'gym',
     });
+  });
+
+  it('reads the build info set by the Docker build', () => {
+    expect(parseConfig({ ...validEnv, APP_VERSION: '0.2.0', GIT_COMMIT: 'abc1234' })).toMatchObject(
+      {
+        APP_VERSION: '0.2.0',
+        GIT_COMMIT: 'abc1234',
+      },
+    );
   });
 
   it.each(['PORT', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'])(

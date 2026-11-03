@@ -3,6 +3,8 @@ import { z } from 'zod';
 export const healthResponseSchema = z.object({
   status: z.literal('ok'),
   database: z.literal('ok'),
+  version: z.string().min(1),
+  commit: z.string().min(1),
 });
 
 export type HealthResponse = z.infer<typeof healthResponseSchema>;

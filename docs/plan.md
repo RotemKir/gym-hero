@@ -143,20 +143,20 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 
   - [ ] **2h. Versioning** — branch `feature/task-2h-versioning`, PR `feat: add per-PR versioning and visible build info`. Depends on: 2g merged (needs commitlint from 2e, CI from 2f and the themed UI from 2g). All versioning lives in this one PR.
     - Scope
-      - [ ] Policy in `docs/development-rules.md`: SemVer, `0.x` until the first stable release; **every PR bumps the version**, driven by the PR title (a Conventional Commit): `feat` minor, `!` or `BREAKING CHANGE` major (minor while on `0.x`), every other type patch; the bump is part of the PR's own diff so `main` keeps one commit per PR (no bot commits to `main`); tags `vX.Y.Z` on `main` only
-      - [ ] Single source of truth: `version` in the root `package.json` (workspace packages stay private and unversioned)
-      - [ ] Bump script (`npm run version:bump`, a small script; any helper dependency is justified in the PR): reads the PR title (or the branch's commit types), computes the next version, rewrites `package.json`, `package-lock.json` and the README version line; run before opening the PR and again after a title change or rebase
-      - [ ] CI check (in the 2f workflow): fails the PR when its version does not equal the version on `main` plus the bump implied by the PR title
-      - [ ] Tag workflow on pushes to `main`: tags the squash commit `vX.Y.Z` from `package.json` (tag only, no commit); actions pinned to exact versions; no secrets beyond the default `GITHUB_TOKEN`; no changelog or GitHub release unless asked later
-      - [ ] README shows the current version on a marked line that the bump script rewrites; no GitHub badge, which does not work on a private repo
-      - [ ] Build info: `Dockerfile` build args `APP_VERSION` and `GIT_COMMIT` become runtime env vars; `docker-compose.yml` passes them; `config.ts` parses them (default `dev` / `unknown` for native runs); the image is tagged with the version
-      - [ ] `healthResponseSchema` in `shared/` gains `version` and `commit`; `/api/health` returns them; the web page shows `v<version> (<short commit>)` in a small footer, in the themed style
-      - [ ] Update `README.md` and `docs/architecture/server.md`; add a decision record for the per-PR versioning scheme (bump inside the PR, tag after merge)
+      - [x] Policy in `docs/development-rules.md`: SemVer, `0.x` until the first stable release; **every PR bumps the version**, driven by the PR title (a Conventional Commit): `feat` minor, `!` or `BREAKING CHANGE` major (minor while on `0.x`), every other type patch; the bump is part of the PR's own diff so `main` keeps one commit per PR (no bot commits to `main`); tags `vX.Y.Z` on `main` only
+      - [x] Single source of truth: `version` in the root `package.json` (workspace packages stay private and unversioned)
+      - [x] Bump script (`npm run version:bump`, a small script; any helper dependency is justified in the PR): reads the PR title (or the branch's commit types), computes the next version, rewrites `package.json`, `package-lock.json` and the README version line; run before opening the PR and again after a title change or rebase
+      - [x] CI check (in the 2f workflow): fails the PR when its version does not equal the version on `main` plus the bump implied by the PR title
+      - [x] Tag workflow on pushes to `main`: tags the squash commit `vX.Y.Z` from `package.json` (tag only, no commit); actions pinned to exact versions; no secrets beyond the default `GITHUB_TOKEN`; no changelog or GitHub release unless asked later
+      - [x] README shows the current version on a marked line that the bump script rewrites; no GitHub badge, which does not work on a private repo
+      - [x] Build info: `Dockerfile` build args `APP_VERSION` and `GIT_COMMIT` become runtime env vars; `docker-compose.yml` passes them; `config.ts` parses them (default `dev` / `unknown` for native runs); the image is tagged with the version
+      - [x] `healthResponseSchema` in `shared/` gains `version` and `commit`; `/api/health` returns them; the web page shows `v<version> (<short commit>)` in a small footer, in the themed style
+      - [x] Update `README.md` and `docs/architecture/server.md`; add a decision record for the per-PR versioning scheme (bump inside the PR, tag after merge)
     - DoD
-      - [ ] The bump script gives the right version for each PR type (`feat`, `fix`, `docs`, breaking) and is idempotent when rerun on the same PR; unit-tested
+      - [x] The bump script gives the right version for each PR type (`feat`, `fix`, `docs`, breaking) and is idempotent when rerun on the same PR; unit-tested
       - [ ] This PR's own bump updates `package.json`, `package-lock.json` and the README line together; CI fails on a deliberately wrong version (demonstrated on a throwaway commit, reverted)
       - [ ] After merge the tag workflow creates the matching `vX.Y.Z` tag on the squash commit (verified with `git ls-remote --tags`)
-      - [ ] `docker compose build` with the build args: `/api/health` and the footer show the version and commit; `npm run dev` shows `dev` / `unknown`
+      - [x] `docker compose build` with the build args: `/api/health` and the footer show the version and commit; `npm run dev` shows `dev` / `unknown`
       - [ ] Tests cover the config parsing (valid, defaults) and the extended health schema; all existing tests still pass
       - [ ] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
       - [ ] All Task 2 boxes in this file ticked, including the parent

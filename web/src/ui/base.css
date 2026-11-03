@@ -48,8 +48,17 @@ pre {
   line-height: var(--pixel-line-height);
 }
 
+/* The dev banner and the page share this column, so the page takes the remaining height. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 .page {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   gap: 1.25rem;
   margin: 0;
   padding: var(--space-page);
@@ -105,6 +114,16 @@ pre {
 
 .panel-body h2 {
   color: var(--accent-d);
+}
+
+.build-info {
+  /* Pushes the footer to the bottom of the viewport when the content is short. */
+  margin-top: auto;
+  text-align: center;
+  color: var(--accent-d);
+  font-family: var(--font-pixel);
+  font-size: var(--text-label);
+  letter-spacing: var(--pixel-letter-spacing);
 }
 
 .dev-banner {

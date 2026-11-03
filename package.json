@@ -1,11 +1,13 @@
 {
   "name": "gym-hero",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "workspaces": [
     "shared",
     "server",
-    "web"
+    "web",
+    "scripts"
   ],
   "engines": {
     "node": ">=24 <25"
@@ -25,6 +27,9 @@
     "test": "npm run test --workspaces",
     "test:coverage": "npm run test:coverage --workspaces",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
+    "version:bump": "node scripts/src/version-bump.ts",
+    "version:check": "node scripts/src/version-bump.ts --check",
+    "compose": "node scripts/src/compose.ts",
     "prepare": "husky"
   },
   "devDependencies": {

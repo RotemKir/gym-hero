@@ -4,6 +4,8 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
+Current version: `0.1.0` <!-- version -->
+
 ## Prerequisites
 - Node.js 24 (`nvm use` reads `.nvmrc`)
 - Docker (runs Postgres)
@@ -61,15 +63,16 @@ npm run dev
 
 ### Docker
 ```
-docker compose up --build
+npm run compose -- up --build
 ```
+- `npm run compose` passes the version and commit to the build, then runs `docker compose` with your arguments. Plain `docker compose up --build` works too, but the footer then shows `dev (unknown)`.
 - Fastify serves the built web app and the API from the `app` container.
 - Reads `.env` only; `.env.development` is not used.
 - Postgres data lives in the `db-data` volume and survives `docker compose down`; only `down -v` removes it.
 
 | | Docker |
 |---|---|
-| Start command | `docker compose up --build` |
+| Start command | `npm run compose -- up --build` |
 | API URL | http://localhost:5817 (`PORT` in `.env`) |
 | Web URL | http://localhost:5817 (served by the API) |
 | Database name | `gym_hero` (`POSTGRES_DB` in `.env`) |
@@ -103,6 +106,9 @@ Run from the repo root.
 | `npm run lint`, `npm run format`, `npm run format:check` | Runs oxlint, then oxfmt in write mode or check-only mode |
 | `npm run test`, `npm run test:coverage` | Runs Vitest in all workspaces. The second also enforces the coverage thresholds. Both need the DB from `npm run db:up` |
 | `npm run check` | Format check, lint, typecheck and tests with coverage: the same gate as the pre-push hook and CI |
+| `npm run version:bump -- --title "<PR title>"` | Sets the version in `package.json`, `package-lock.json` and this README to the version on `origin/main` plus the bump the title implies. Without `--title` it uses the branch's commits. Rerun after a title change or a rebase |
+| `npm run version:check -- --title "<PR title>"` | Fails when the version is not the expected one. CI runs it on every PR |
+| `npm run compose -- <args>` | `docker compose` with `APP_VERSION` and `GIT_COMMIT` set from `package.json` and git |
 | `npm run db:up` | Starts the Postgres container and waits until it is healthy |
 | `npm run db:generate` | Generates a Drizzle migration from `server/src/db/schema.ts` changes |
 | `npm run db:migrate` | Applies pending migrations (re-running is a no-op) |
@@ -110,6 +116,9 @@ Run from the repo root.
 | `npm start` | Runs the built server (`server/dist/main.js`) |
 
 Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.
+
+## Versioning
+Every PR bumps the version, and the PR title decides how. `feat` is a minor bump, `!` or `BREAKING CHANGE` is a major bump (minor while on `0.x`), and every other type is a patch. A workflow tags the squash commit `vX.Y.Z` after the merge. The version shows in the page footer and in `/api/health`. See [decision 0005](docs/decisions/0005-per-pr-versioning.md).
 
 ## Styling
 - Design tokens (Sapphire palette, type scale, border step) live in `web/src/ui/tokens.css`.
@@ -120,6 +129,7 @@ Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.
 - `shared/` - Zod schemas and pure logic, imports nothing from the other packages
 - `server/` - Fastify API
 - `web/` - React app (never imports `server`)
+- `scripts/` - Versioning and Docker helper scripts
 
 ## Docs
 - `docs/plan.md` - requirements and task checklist. **Source of truth for progress**: tick items off as they are done.

@@ -103,7 +103,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] `npm run check` passes end to end; `npm audit --audit-level=moderate` is clean
       - [x] PR merged (squash), local branch deleted
 
-  - [ ] **2e. Git hooks** — branch `chore/task-2e-git-hooks`, PR `chore: add husky, lint-staged and commitlint hooks`. Depends on: 2d merged (`check` script).
+  - [x] **2e. Git hooks** — branch `chore/task-2e-git-hooks`, PR `chore: add husky, lint-staged and commitlint hooks`. Depends on: 2d merged (`check` script).
     - Scope
       - [x] husky + lint-staged + commitlint (`@commitlint/config-conventional`), installed through the `prepare` script
       - [x] pre-commit: lint-staged on staged files, plus typecheck and tests when code/config/dependencies are staged (docs-only commits skip them)
@@ -113,20 +113,20 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] A non-conventional commit message is rejected; a conventional one is accepted
       - [x] A lint/format error in a staged file blocks the commit (or is auto-fixed by lint-staged); a docs-only commit succeeds without running tests
       - [x] A commit touching code runs typecheck and tests; a failing test blocks it
-      - [ ] `git push` runs the full `check`; a deliberate failure blocks the push (demonstrated on a throwaway change, reverted)
-      - [ ] A fresh clone plus `npm ci` has the hooks installed (temp clone); `--no-verify` never used
-      - [ ] PR merged (squash), local branch deleted
+      - [x] `git push` runs the full `check`; a deliberate failure blocks the push (demonstrated on a throwaway change, reverted)
+      - [x] A fresh clone plus `npm ci` has the hooks installed (temp clone); `--no-verify` never used
+      - [x] PR merged (squash), local branch deleted
 
-  - [ ] **2f. GitHub Actions CI** — branch `chore/task-2f-ci`, PR `ci: add GitHub Actions workflow`. Depends on: 2e merged. The branch must be pushed (ask first); this PR's own CI run is the first gate.
+  - [x] **2f. GitHub Actions CI** — branch `chore/task-2f-ci`, PR `ci: add GitHub Actions workflow`. Depends on: 2e merged. The branch must be pushed (ask first); this PR's own CI run is the first gate.
     - Scope
-      - [ ] `.github/workflows/ci.yml` on pull requests and pushes to `main`: Node from `.nvmrc`, Postgres 17 service container (same exact tag as compose), `npm ci`, format:check, lint, typecheck, test with coverage, `npm audit --audit-level=moderate`
-      - [ ] Actions pinned to exact versions; no secrets; tests never call the real Garmin API
-      - [ ] Merge PRs only when green (no branch protection on a private free repo)
+      - [x] `.github/workflows/ci.yml` on pull requests and pushes to `main`: Node from `.nvmrc`, Postgres 17 service container (same exact tag as compose), `npm ci`, format:check, lint, typecheck, test with coverage, `npm audit --audit-level=moderate`
+      - [x] Actions pinned to exact versions; no secrets; tests never call the real Garmin API
+      - [x] Merge PRs only when green (no branch protection on a private free repo)
     - DoD
-      - [ ] The workflow runs on the PR and is green (`gh pr checks`)
-      - [ ] Each stage is a visible step; a deliberate failing test or lint error turns the run red (demonstrated on a throwaway commit, reverted)
-      - [ ] CI Postgres tag and Node version match compose and `.nvmrc`
-      - [ ] PR merged (squash) only after its own CI run is green, local branch deleted
+      - [x] The workflow runs on the PR and is green (`gh pr checks`)
+      - [x] Each stage is a visible step; a deliberate failing test or lint error turns the run red (demonstrated on a throwaway commit, reverted)
+      - [x] CI Postgres tag and Node version match compose and `.nvmrc`
+      - [x] PR merged (squash) only after its own CI run is green, local branch deleted
 
   - [ ] **2g. Design tokens, docs and wrap-up** — branch `feature/task-2g-theme-and-docs`, PR `feat(web): apply Sapphire theme tokens and document setup`. Depends on: 2f merged.
     - Scope

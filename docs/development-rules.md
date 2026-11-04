@@ -14,6 +14,7 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
    Commits that change only docs or other non-code files (`*.md`, `docs/samples`) skip these checks.
 5. **Rebase, then squash.** Run the version bump (see Versioning) before opening the PR and after every rebase. Keep the branch up to date by rebasing it onto `main` (`git fetch && git rebase origin/main`), never by merging `main` into it; after a rebase push with `git push --force-with-lease`, only ever on your own feature branch. Open a PR to `main` with `gh pr create`, summarising what changed and how it was verified; the task's checklist items are ticked in `plan.md` in the same branch. Merge with **squash** only (merge commits are disabled on the repo), and the squash commit title is the PR title, which must be a conventional commit. The result is a linear `main` with one conventional commit per PR. `main` always builds and passes tests.
 6. After the merge GitHub deletes the remote branch; delete the local one (`git switch main && git pull --ff-only && git branch -d <branch>`).
+   The `/ship` skill (`.claude/skills/ship/SKILL.md`) runs steps 3 to 6 for the current branch and asks before it merges.
 7. Decisions that change architecture or the stack get a new numbered record in `docs/decisions/` (never rewrite old ones; supersede them).
 
 ## Code

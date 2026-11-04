@@ -38,7 +38,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
   - [x] Decide whether FIT files are needed — no (only adds an HR time series)
 
 ### Phase 1 — Foundation
-- [ ] **2. Project scaffold** — split into sub-tasks 2a-2h. They are strictly sequential: **one branch and one PR each**, started in a fresh session ("start task 2b") only after the previous PR is squash-merged. No feature code: only a health endpoint and a placeholder page to prove the wiring. Use exact versions (look up current stable versions and Docker tags when implementing). Read first for every sub-task: `docs/development-rules.md` and the architecture file for the area (`docs/architecture.md`, `architecture/server.md`, `architecture/web.md`). A sub-task is done only when every DoD box is verified and reported; tick its boxes in its own PR. Tick the parent box after 2h.
+- [x] **2. Project scaffold** — split into sub-tasks 2a-2h. They are strictly sequential: **one branch and one PR each**, started in a fresh session ("start task 2b") only after the previous PR is squash-merged. No feature code: only a health endpoint and a placeholder page to prove the wiring. Use exact versions (look up current stable versions and Docker tags when implementing). Read first for every sub-task: `docs/development-rules.md` and the architecture file for the area (`docs/architecture.md`, `architecture/server.md`, `architecture/web.md`). A sub-task is done only when every DoD box is verified and reported; tick its boxes in its own PR. Tick the parent box after 2h.
 
   - [x] **2a. Workspaces and app skeletons** — branch `chore/task-2a-workspaces`, PR `chore: add npm workspaces and app skeletons`. Depends on: nothing.
     - Scope
@@ -128,7 +128,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] CI Postgres tag and Node version match compose and `.nvmrc`
       - [x] PR merged (squash) only after its own CI run is green, local branch deleted
 
-  - [ ] **2g. Design tokens, docs and wrap-up** — branch `feature/task-2g-theme-and-docs`, PR `feat(web): apply Sapphire theme tokens and document setup`. Depends on: 2f merged.
+  - [x] **2g. Design tokens, docs and wrap-up** — branch `feature/task-2g-theme-and-docs`, PR `feat(web): apply Sapphire theme tokens and document setup`. Depends on: 2f merged.
     - Scope
       - [x] `web/src/ui/tokens.css` with the full palette and type scale from `docs/design-brief.md`; Jersey 25 and Inter via self-hosted Fontsource packages (no CDN; flagged in the PR); base styles (background grid, tabular numerals, heading spacing); placeholder page inside a themed panel (UI primitives come with the features that need them)
       - [x] Wordmark, favicon, stepped three-ring panel borders and single-column layout (full-width logo panel, content below), recorded in `docs/style-guide.html`. Favicon and touch icon are in `web/public`
@@ -137,11 +137,11 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
     - DoD
       - [x] Placeholder shows the Sapphire palette, Jersey 25 headings and Inter body text, correct at about 375px and on desktop; no hard-coded colours/fonts outside `tokens.css` (grep)
       - [x] No fonts load from external hosts (grep for `fonts.googleapis`, network tab)
-      - [ ] A fresh clone can follow `README.md` alone to run both modes
-      - [ ] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
-      - [ ] PR merged (squash), local branch deleted
+      - [x] A fresh clone can follow `README.md` alone to run both modes
+      - [x] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
+      - [x] PR merged (squash), local branch deleted
 
-  - [ ] **2h. Versioning** — branch `feature/task-2h-versioning`, PR `feat: add per-PR versioning and visible build info`. Depends on: 2g merged (needs commitlint from 2e, CI from 2f and the themed UI from 2g). All versioning lives in this one PR.
+  - [x] **2h. Versioning** — branch `feature/task-2h-versioning`, PR `feat: add per-PR versioning and visible build info`. Depends on: 2g merged (needs commitlint from 2e, CI from 2f and the themed UI from 2g). All versioning lives in this one PR.
     - Scope
       - [x] Policy in `docs/development-rules.md`: SemVer, `0.x` until the first stable release; **every PR bumps the version**, driven by the PR title (a Conventional Commit): `feat` minor, `!` or `BREAKING CHANGE` major (minor while on `0.x`), every other type patch; the bump is part of the PR's own diff so `main` keeps one commit per PR (no bot commits to `main`); tags `vX.Y.Z` on `main` only
       - [x] Single source of truth: `version` in the root `package.json` (workspace packages stay private and unversioned)
@@ -154,13 +154,13 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] Update `README.md` and `docs/architecture/server.md`; add a decision record for the per-PR versioning scheme (bump inside the PR, tag after merge)
     - DoD
       - [x] The bump script gives the right version for each PR type (`feat`, `fix`, `docs`, breaking) and is idempotent when rerun on the same PR; unit-tested
-      - [ ] This PR's own bump updates `package.json`, `package-lock.json` and the README line together; CI fails on a deliberately wrong version (demonstrated on a throwaway commit, reverted)
-      - [ ] After merge the tag workflow creates the matching `vX.Y.Z` tag on the squash commit (verified with `git ls-remote --tags`)
+      - [x] This PR's own bump updates `package.json`, `package-lock.json` and the README line together; CI fails on a deliberately wrong version (demonstrated on a throwaway commit, reverted)
+      - [x] After merge the tag workflow creates the matching `vX.Y.Z` tag on the squash commit (verified with `git ls-remote --tags`)
       - [x] `docker compose build` with the build args: `/api/health` and the footer show the version and commit; `npm run dev` shows `dev` / `unknown`
-      - [ ] Tests cover the config parsing (valid, defaults) and the extended health schema; all existing tests still pass
-      - [ ] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
-      - [ ] All Task 2 boxes in this file ticked, including the parent
-      - [ ] PR merged (squash), local branch deleted
+      - [x] Tests cover the config parsing (valid, defaults) and the extended health schema; all existing tests still pass
+      - [x] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
+      - [x] All Task 2 boxes in this file ticked, including the parent
+      - [x] PR merged (squash), local branch deleted
 - [ ] **3. Database schema & models**
   - [ ] Tables per data model with migrations
   - [ ] Basic model tests

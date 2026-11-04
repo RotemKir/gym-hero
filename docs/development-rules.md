@@ -6,12 +6,12 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
 1. Work on one plan task at a time (`docs/plan.md` is the source of truth).
 2. Branch from `main`, never commit on `main`. Name: `<type>/<short-slug>`, where type is one of `feature`, `bug`, `doc`, `refactor`, `test`, `chore`. Plan tasks include the number: `feature/task-5-garmin-sync`.
 3. Commit in small logical steps using [Conventional Commits](https://www.conventionalcommits.org): `<type>(<optional scope>): <imperative summary>`, with types `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`. Body explains why when not obvious; mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Example: `feat(sync): add idempotent activity upsert`.
-4. **Pre-commit checks** (before every commit that touches code, config or dependencies):
+4. **Pre-push checks** (the pre-push hook runs the first three, and CI runs all of them):
    - Lint and typecheck pass.
    - All tests pass: 100% success, no skipped or flaky tests left behind.
    - Coverage is checked and must not drop below the thresholds in the Testing section.
    - `npm audit` reports no vulnerabilities at or above `moderate`, and `npm install` / `npm ci` runs clean with no errors or peer-dependency warnings left unexplained. Fix by upgrading; if a fix is impossible, record the exception in the PR.
-   Commits that change only docs or other non-code files (`*.md`, `docs/samples`) skip these checks.
+   The pre-commit hook only formats and lints the staged files.
 5. **Rebase, then squash.** Run the version bump (see Versioning) before opening the PR and after every rebase. Keep the branch up to date by rebasing it onto `main` (`git fetch && git rebase origin/main`), never by merging `main` into it; after a rebase push with `git push --force-with-lease`, only ever on your own feature branch. Open a PR to `main` with `gh pr create`, summarising what changed and how it was verified; the task's checklist items are ticked in `plan.md` in the same branch. Merge with **squash** only (merge commits are disabled on the repo), and the squash commit title is the PR title, which must be a conventional commit. The result is a linear `main` with one conventional commit per PR. `main` always builds and passes tests.
 6. After the merge GitHub deletes the remote branch; delete the local one (`git switch main && git pull --ff-only && git branch -d <branch>`).
    The `/ship` skill (`.claude/skills/ship/SKILL.md`) runs steps 3 to 6 for the current branch and asks before it merges.
@@ -49,11 +49,11 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
 - **Node:** `.nvmrc` (`24`) and `engines.node` in `package.json`; the Dockerfile base image and CI use the same major version.
 - **Lockfile:** `package-lock.json` is always committed. Docker and CI install with `npm ci`; `npm install` is for local dependency changes only. Use exact versions for direct dependencies (`save-exact=true` in `.npmrc`) so upgrades are deliberate.
 - **Docker:** pin every image to an exact tag (e.g. `node:24.x.y-alpine`, `postgres:17.x`), never `latest` or a bare major. Upgrade deliberately by changing the tag in a PR.
-- **Updates:** dependency and image upgrades are manual and deliberate; `npm audit` in the pre-commit checks and CI flags vulnerable versions.
+- **Updates:** dependency and image upgrades are manual and deliberate; `npm audit` in CI flags vulnerable versions.
 
 ## Automated enforcement
 Rules that a tool can enforce are enforced by a tool, set up in task 2:
-- **Git hooks (husky + lint-staged):** pre-commit runs lint/format on staged files and, for code changes, typecheck and tests; commit-msg runs commitlint (Conventional Commits). Hooks are never bypassed with `--no-verify`.
+- **Git hooks (husky + lint-staged):** pre-commit runs lint/format on staged files only. commit-msg runs commitlint (Conventional Commits). Hooks are never bypassed with `--no-verify`.
 - **GitHub Actions:** on every PR, lint, typecheck, tests with coverage thresholds (Postgres service container) and `npm audit`. The repo is private on the free GitHub plan, so branch protection is unavailable: merge a PR only when CI is green.
 - **Secret scanning:** none for now (GitHub push protection is unavailable on a private free repo; a local scanner such as gitleaks was considered and deferred). Secrets stay safe by being only in the git-ignored `.env`.
 - **Pre-push hook:** runs the full lint, typecheck, test and coverage suite before anything is pushed.

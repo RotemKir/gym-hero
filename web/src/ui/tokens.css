@@ -30,7 +30,6 @@
   --panel-title-rule-color: var(--rule);
   --table-header-rule-color: var(--line);
   --table-row-rule-color: var(--rule);
-  --vertical-divider-color: var(--rule);
   --status-synced-color: var(--good);
   --status-error-color: var(--bad);
   --status-syncing-color: var(--neutral);

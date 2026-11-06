@@ -45,7 +45,6 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--panel-title-rule-color` | `--rule` | The rule under a panel title |
 | `--table-header-rule-color` | `--line` | The rule under the table header row |
 | `--table-row-rule-color` | `--rule` | The rules between table rows |
-| `--vertical-divider-color` | `--rule` | The divider in a single-line status bar |
 | `--status-synced-color` | `--good` | Status dot for a successful run |
 | `--status-error-color` | `--bad` | Status dot and text for a failed run |
 | `--status-syncing-color` | `--neutral` | Status dot while a run is in progress |
@@ -95,8 +94,7 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Side navigation | `side-nav`, `side-nav-item`, `side-nav-item-current` | |
 | Button | `button`, `button-ring-middle`, `button-ring-inner`, `button-face` | `button` is the outer ring |
 | Button variants | `button-action`, `button-current` | The Sync button is `button-action` |
-| Status bar | `status-bar`, `status-bar-title` | Title, divider and fields on one line |
-| Vertical divider | `vertical-divider` | Hidden under 700px |
+| Status bar | `status-bar` | The status fields on one line, without a title |
 | Status field | `status-field`, `status-field-label`, `status-field-value` | |
 | Status indicator | `status-indicator`, `status-dot` | Dot modifiers: `status-dot-synced`, `status-dot-error`, `status-dot-syncing`, `status-dot-idle` |
 | Error message | `error-message` | |
@@ -109,5 +107,5 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 - Session view: blocks (straight sets, superset with time limit and rounds, timed finisher), change vs previous session with up/down markers.
 - Progress: per-exercise line chart (flat colours, thick line, square markers).
 - Compare sessions: side-by-side metrics table.
-- Garmin page: a Sync status bar and a runs table (UC-01).
+- Garmin page: a status bar with three fields and a runs table (UC-01).
 - Layout must work at phone width (logging sets at the gym).

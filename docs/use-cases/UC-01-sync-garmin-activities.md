@@ -21,9 +21,9 @@ The user presses the sync button.
 - The Garmin API key and tokens are stored locally in the git-ignored `.env` and never printed or committed.
 - There is no settings page and no connection test. A missing, expired or rejected key shows up as a clear error when a sync fails.
 - The key expiry is not stored or shown. A reminder can be a later use case.
-- The sync button is on the right of the title panel. The home page is otherwise empty. A failed sync shows its error only in the Sync status panel on the Garmin page.
-- A left navigation bar has two entries, Home and Garmin. The Garmin page has a Sync status panel and a Runs table.
-- The Sync status panel shows the status (text and a coloured circle on the right), the last sync time, the last result and the latest error at the bottom.
+- The sync button is on the right of the title panel. The home page is otherwise empty. A failed sync shows its error only in the status panel on the Garmin page.
+- A left navigation bar has two entries, Home and Garmin. The Garmin page has a status panel without a title and a Runs table.
+- The status panel shows the status (text and a coloured circle on the right), the last sync time, the last result and the latest error at the bottom.
 - The Runs table lists every run with its start, duration, status, new count and updated count.
 - Dates use the `dd/mm/yyyy` format with a 24-hour time.
 

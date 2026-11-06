@@ -21,6 +21,18 @@ const configSchema = databaseConfigSchema.extend({
     .min(1)
     .max(65535),
   // Set by the Docker build. Native runs keep the defaults.
+  // Optional so the app starts without it, and an empty `GARMIN_API_KEY=` line counts as unset.
+  // A sync then fails with a clear message.
+  GARMIN_API_KEY: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().optional(),
+  ),
+  GARMIN_API_BASE_URL: z.url().default('https://personal.connectapi.garmin.com'),
+  GARMIN_REQUEST_TIMEOUT_MS: z.coerce
+    .number({ error: 'GARMIN_REQUEST_TIMEOUT_MS must be a number of milliseconds' })
+    .int()
+    .min(1000)
+    .default(30000),
   APP_VERSION: z.string().min(1).default('dev'),
   GIT_COMMIT: z.string().min(1).default('unknown'),
 });

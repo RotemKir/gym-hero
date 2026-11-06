@@ -1,4 +1,4 @@
-/* Base element styles; everything visual comes from tokens.css. */
+/* Base element styles and page layout. Everything visual comes from tokens.css. */
 * {
   box-sizing: border-box;
 }
@@ -13,39 +13,21 @@ body {
   background-size: 24px 24px;
   color: var(--onbg);
   font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: 1.4;
+  font-size: var(--text-data);
+  letter-spacing: var(--pixel-letter-spacing);
+  word-spacing: var(--pixel-word-spacing);
+  line-height: var(--pixel-line-height);
   font-variant-numeric: tabular-nums;
+  /* Jersey 25 has no bold, and a faked one turns the text heavy. */
+  font-synthesis: none;
 }
 
 h1,
 h2,
 h3 {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-family: var(--font-pixel);
   font-weight: 400;
-  letter-spacing: var(--pixel-letter-spacing);
-  word-spacing: var(--pixel-word-spacing);
-  line-height: var(--pixel-line-height);
-}
-
-h1 {
-  font-size: var(--text-title);
-}
-
-h2,
-h3 {
-  font-size: var(--text-heading);
-}
-
-pre {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-family: var(--font-pixel);
-  font-size: var(--text-heading);
-  letter-spacing: var(--pixel-letter-spacing);
-  line-height: var(--pixel-line-height);
 }
 
 /* The dev banner and the page share this column, so the page takes the remaining height. */
@@ -57,73 +39,39 @@ pre {
 
 .page {
   display: flex;
-  flex-direction: column;
   flex: 1;
+  flex-direction: column;
   gap: 1.25rem;
-  margin: 0;
   padding: var(--space-page);
 }
 
-.panel-body-accent h1 {
-  margin: 0;
+.page-layout {
+  display: grid;
+  grid-template-columns: var(--side-nav-width) 1fr;
+  gap: 1.25rem;
+  align-items: start;
 }
 
-/* Panel border C: three stepped-corner rings (navy, light blue, deep blue) around the body. */
-.panel,
-.panel-mid,
-.panel-inner {
-  padding: var(--border-step);
-  clip-path: polygon(
-    0 var(--border-step),
-    var(--border-step) var(--border-step),
-    var(--border-step) 0,
-    calc(100% - var(--border-step)) 0,
-    calc(100% - var(--border-step)) var(--border-step),
-    100% var(--border-step),
-    100% calc(100% - var(--border-step)),
-    calc(100% - var(--border-step)) calc(100% - var(--border-step)),
-    calc(100% - var(--border-step)) 100%,
-    var(--border-step) 100%,
-    var(--border-step) calc(100% - var(--border-step)),
-    0 calc(100% - var(--border-step))
-  );
+.page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  /* Lets wide tables scroll inside their panel instead of stretching the page. */
+  min-width: 0;
 }
 
-.panel {
-  background: var(--line);
-}
-
-.panel-mid {
-  background: var(--line-light);
-}
-
-.panel-inner {
-  background: var(--accent-d);
-}
-
-.panel-body {
-  padding: var(--space-panel);
-  background: var(--panel);
-  color: var(--text);
-}
-
-.panel-body-accent {
-  background: var(--accent);
-  color: var(--onaccent);
-}
-
-.panel-body h2 {
-  color: var(--accent-d);
+@media (max-width: 700px) {
+  .page-layout {
+    display: block;
+  }
 }
 
 .build-info {
   /* Pushes the footer to the bottom of the viewport when the content is short. */
   margin-top: auto;
   text-align: center;
-  color: var(--accent-d);
-  font-family: var(--font-pixel);
-  font-size: var(--text-label);
-  letter-spacing: var(--pixel-letter-spacing);
+  color: var(--onbg);
+  font-size: var(--text-note);
 }
 
 .dev-banner {
@@ -133,22 +81,16 @@ pre {
   padding: 0.25rem 0.5rem;
   background: var(--gold);
   color: var(--ongold);
-  border-bottom: 3px solid var(--line);
+  border-bottom: var(--border-step) solid var(--line);
   text-align: center;
-  font-family: var(--font-pixel);
   font-size: var(--text-label);
-  letter-spacing: var(--pixel-letter-spacing);
 }
 
 .wordmark {
   display: block;
   white-space: nowrap;
   color: var(--onaccent);
-  font-family: var(--font-pixel);
   font-size: var(--text-wordmark);
-  font-weight: 400;
-  letter-spacing: var(--pixel-letter-spacing);
-  word-spacing: var(--pixel-word-spacing);
   line-height: 1.2;
   text-shadow: 3px 3px 0 var(--line);
 }

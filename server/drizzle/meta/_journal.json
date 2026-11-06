@@ -8,6 +8,20 @@
       "when": 1793390115943,
       "tag": "0000_baseline",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793972064732,
+      "tag": "0001_add_activity_and_sync_run",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793973720864,
+      "tag": "0002_drop_activity_body_battery_change",
+      "breakpoints": true
     }
   ]
 }

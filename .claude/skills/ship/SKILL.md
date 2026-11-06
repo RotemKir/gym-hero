@@ -1,7 +1,6 @@
 ---
 name: ship
 description: Bump the version, commit, push, open a PR, and after approval squash-merge it, clean up the local branch and, for runtime changes only, rebuild the Docker instance.
-disable-model-invocation: true
 argument-hint: "[PR title as a Conventional Commit]"
 ---
 

@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": [
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla",
+      "hwb",
+      "lab",
+      "lch",
+      "oklab",
+      "oklch"
+    ],
+    "declaration-property-value-allowed-list": {
+      "font-family": ["/^var\\(--/"]
+    },
+    "declaration-property-value-disallowed-list": {
+      "font-weight": ["/bold/", "/^[6-9]00$/"]
+    },
+    "selector-class-pattern": [
+      "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      { "message": "Class names are descriptive kebab-case (docs/design-brief.md)" }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/tokens.css"],
+      "rules": {
+        "color-no-hex": null,
+        "declaration-property-value-allowed-list": null
+      }
+    }
+  ]
+}

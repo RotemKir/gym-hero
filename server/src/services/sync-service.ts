@@ -1,0 +1,128 @@
+import type { NewActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
+import type { GarminClient } from '../garmin/garmin-client.ts';
+import { GarminError } from '../garmin/garmin-error.ts';
+import type { UpsertResult } from '../repositories/activity-repository.ts';
+
+export interface SyncStore {
+  findLastSuccess(): Promise<SyncRunRow | null>;
+  upsertActivities(rows: NewActivityRow[]): Promise<UpsertResult>;
+  saveRun(row: NewSyncRunRow): Promise<SyncRunRow>;
+  listRuns(limit: number): Promise<SyncRunRow[]>;
+}
+
+export interface SyncStatus {
+  isRunning: boolean;
+  lastSuccess: SyncRunRow | null;
+  runs: SyncRunRow[];
+}
+
+export interface SyncService {
+  // Always resolves with the saved run, including a failed one. Rejects only when the run cannot be saved.
+  run(): Promise<SyncRunRow>;
+  status(limit: number): Promise<SyncStatus>;
+}
+
+export interface SyncServiceDependencies {
+  store: SyncStore;
+  garmin: GarminClient;
+  clock: () => Date;
+  log: { error(details: unknown, message: string): void };
+}
+
+export class SyncInProgressError extends Error {
+  constructor() {
+    super('A sync is already running');
+    this.name = 'SyncInProgressError';
+  }
+}
+
+// A re-fetched day before the last run catches activities Garmin uploaded late. The upsert makes it safe.
+const OVERLAP_MS = 24 * 60 * 60 * 1000;
+const UNEXPECTED_ERROR_MESSAGE = 'Sync failed unexpectedly. Check the server log for details.';
+
+export function createSyncService({
+  store,
+  garmin,
+  clock,
+  log,
+}: SyncServiceDependencies): SyncService {
+  // One process serves a single user, so a flag is enough to stop two syncs from overlapping.
+  let running = false;
+
+  async function sync(): Promise<UpsertResult> {
+    const last = await store.findLastSuccess();
+    const since = last ? new Date(last.startedAt.getTime() - OVERLAP_MS) : null;
+    const total: UpsertResult = { newCount: 0, updatedCount: 0 };
+    // Each page is stored as it arrives, so activities stored before a failure stay stored.
+    try {
+      for await (const page of garmin.activityPages(since)) {
+        const result = await store.upsertActivities(page);
+        total.newCount += result.newCount;
+        total.updatedCount += result.updatedCount;
+      }
+    } catch (error) {
+      throw new PartialSyncError(total, error);
+    }
+    return total;
+  }
+
+  async function run(): Promise<SyncRunRow> {
+    if (running) {
+      throw new SyncInProgressError();
+    }
+    running = true;
+    try {
+      const startedAt = clock();
+      let counts: UpsertResult = { newCount: 0, updatedCount: 0 };
+      let error: string | null = null;
+      try {
+        counts = await sync();
+      } catch (cause) {
+        const failure =
+          cause instanceof PartialSyncError ? cause : new PartialSyncError(counts, cause);
+        counts = failure.counts;
+        error = describeFailure(failure.cause, log);
+      }
+      const finished = clock();
+      return await store.saveRun({
+        startedAt,
+        // A clock that moves backwards must not break the finished-after-started rule.
+        finishedAt: finished < startedAt ? startedAt : finished,
+        isSuccess: error === null,
+        error,
+        ...counts,
+      });
+    } finally {
+      running = false;
+    }
+  }
+
+  return {
+    run,
+    async status(limit) {
+      const [lastSuccess, runs] = await Promise.all([
+        store.findLastSuccess(),
+        store.listRuns(limit),
+      ]);
+      return { isRunning: running, lastSuccess, runs };
+    },
+  };
+}
+
+class PartialSyncError extends Error {
+  readonly counts: UpsertResult;
+
+  constructor(counts: UpsertResult, cause: unknown) {
+    super('Sync stopped part way', { cause });
+    this.counts = { ...counts };
+  }
+}
+
+// Garmin errors have safe messages written for the user. Anything else may hold hosts or passwords.
+function describeFailure(cause: unknown, log: SyncServiceDependencies['log']): string {
+  if (cause instanceof GarminError) {
+    return cause.message;
+  }
+  log.error(cause, 'sync failed unexpectedly');
+  return UNEXPECTED_ERROR_MESSAGE;
+}

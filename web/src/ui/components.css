@@ -1,0 +1,278 @@
+/* Component styles. Class names follow the table in docs/design-brief.md. */
+
+/* Three stepped-corner rings (navy, light blue, deep blue) shared by panels and buttons. */
+.panel,
+.panel-ring-middle,
+.panel-ring-inner,
+.button,
+.button-ring-middle,
+.button-ring-inner {
+  display: block;
+  padding: var(--border-step);
+  clip-path: polygon(
+    0 var(--border-step),
+    var(--border-step) var(--border-step),
+    var(--border-step) 0,
+    calc(100% - var(--border-step)) 0,
+    calc(100% - var(--border-step)) var(--border-step),
+    100% var(--border-step),
+    100% calc(100% - var(--border-step)),
+    calc(100% - var(--border-step)) calc(100% - var(--border-step)),
+    calc(100% - var(--border-step)) 100%,
+    var(--border-step) 100%,
+    var(--border-step) calc(100% - var(--border-step)),
+    0 calc(100% - var(--border-step))
+  );
+}
+
+.panel,
+.button {
+  background: var(--line);
+}
+
+.panel-ring-middle,
+.button-ring-middle {
+  background: var(--line-light);
+}
+
+.panel-ring-inner,
+.button-ring-inner {
+  background: var(--accent-d);
+}
+
+.panel-body {
+  padding: var(--space-panel);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.panel-title {
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: var(--border-step) solid var(--panel-title-rule-color);
+  color: var(--panel-title-color);
+  font-size: var(--text-heading);
+}
+
+/* Title panel: the wordmark on the left and page actions on the right. */
+.title-panel .panel-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--accent);
+  color: var(--onaccent);
+}
+
+.title-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Buttons: a ring border around a face. Hover lightens the face and a press moves the button. */
+.button {
+  display: inline-block;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 50ms;
+}
+
+.button-face {
+  display: block;
+  padding: 0.4rem 1rem;
+  background: var(--button-face-color);
+  color: var(--text);
+  font-size: var(--text-button);
+  transition: background 100ms;
+}
+
+.button:hover:not(:disabled, [aria-disabled='true']) .button-face {
+  background: var(--button-face-hover-color);
+}
+
+.button:active:not(:disabled, [aria-disabled='true']) {
+  transform: translate(var(--button-press-offset), var(--button-press-offset));
+}
+
+.button:active:not(:disabled, [aria-disabled='true']) .button-face {
+  background: var(--button-face-pressed-color);
+}
+
+/* An outline would be cut off by the clip-path, so keyboard focus turns the outer ring white. */
+.button:focus-visible {
+  outline: none;
+  background: var(--button-focus-ring-color);
+}
+
+.button:disabled {
+  cursor: progress;
+}
+
+.button:disabled .button-face {
+  background: var(--rule);
+  color: var(--muted);
+}
+
+.button-action .button-face {
+  padding: 0.5rem 1.5rem;
+  font-size: var(--text-action);
+}
+
+.button-current .button-face,
+.button-current:hover .button-face {
+  background: var(--button-face-current-color);
+  color: var(--onaccent);
+}
+
+/* Side navigation: one button per page, stacked on desktop and in a row on a phone. */
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.side-nav-item {
+  display: block;
+}
+
+.side-nav-item .button-face {
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .side-nav {
+    flex-direction: row;
+    margin-bottom: 1.25rem;
+  }
+}
+
+/* Status bar: title, divider and fields on one line, wrapping on a phone. */
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.status-bar-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--panel-title-color);
+  font-size: var(--text-heading);
+}
+
+.vertical-divider {
+  align-self: stretch;
+  width: var(--border-step);
+  min-height: 1.5rem;
+  background: var(--vertical-divider-color);
+}
+
+@media (max-width: 700px) {
+  .vertical-divider {
+    display: none;
+  }
+}
+
+.status-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+}
+
+.status-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-data);
+}
+
+.status-field-label {
+  color: var(--data-label-color);
+}
+
+.status-field-value {
+  color: var(--data-value-color);
+}
+
+/* Status indicator: plain text followed by a filled circle on its right. */
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--data-value-color);
+}
+
+.status-dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--status-idle-color);
+}
+
+.status-dot-synced {
+  background: var(--status-synced-color);
+}
+
+.status-dot-error {
+  background: var(--status-error-color);
+}
+
+.status-dot-syncing {
+  background: var(--status-syncing-color);
+}
+
+.status-dot-idle {
+  background: var(--status-idle-color);
+}
+
+.error-message {
+  margin: 1rem 0 0;
+  color: var(--status-error-color);
+  font-size: var(--text-data);
+}
+
+/* Data table */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table-header-cell {
+  padding: 0.4rem 0.5rem;
+  border-bottom: var(--border-step) solid var(--table-header-rule-color);
+  color: var(--data-label-color);
+  font-size: var(--text-data);
+  font-weight: 400;
+  text-align: left;
+}
+
+.data-table-cell {
+  padding: 0.5rem;
+  border-bottom: 2px solid var(--table-row-rule-color);
+  color: var(--data-value-color);
+  font-size: var(--text-data);
+}
+
+.data-table-header-cell-number,
+.data-table-cell-number {
+  text-align: right;
+}
+
+.data-table-scroll {
+  overflow-x: auto;
+}
+
+.empty-state {
+  margin: 0;
+  color: var(--data-label-color);
+  font-size: var(--text-data);
+}

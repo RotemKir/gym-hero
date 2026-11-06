@@ -1,41 +1,113 @@
 # Gym Hero - Design Brief
 
-Reference draft: `docs/ui-draft.html` (includes a font picker for experimenting).
+Reference draft: `docs/ui-draft.html`.
 
 ## Look and feel
 - Early handheld RPG pixel style, readable first: tables and charts must stay clear.
-- Pixel flavour on chrome only: thick bordered panels with stepped corners, hard drop shadows, square chart markers, grid background.
+- Pixel flavour on chrome only: thick bordered panels and buttons with stepped corners, square chart markers, grid background.
 - No Pokemon terminology or official art in the UI. Visual inspiration only.
-- No Hebrew text displayed; Hebrew in plan images is translated to English exercise names on import.
+- No Hebrew text displayed. Hebrew in plan images is translated to English exercise names on import.
 
 ## Palette (Sapphire)
 - `--bg` #0f2a4a, `--grid` #143760, `--onbg` #dff0ff
 - `--panel` #e8f1fb, `--panel-2` #d9e7f6, `--text` #0b1d33, `--line` #102f55
 - `--accent` #2f7fd6, `--accent-d` #1b5aa6, `--onaccent` #ffffff
 - `--gold` #f4c542, `--ongold` #352700 (tags, highlights, PR markers)
-- `--line-light` #9cc9f5 (panel border middle ring), `--muted` #4f6a88, `--rule` #c7d7ea, `--chartbg` #f7fbff
-- `--good` #1b7f56 (increase), `--bad` #b3261e (decrease)
+- `--line-light` #9cc9f5 (middle ring of borders and the button hover face), `--muted` #4f6a88, `--rule` #c7d7ea, `--chartbg` #f7fbff
+- `--good` #1b7f56 (increase, success), `--bad` #b3261e (decrease, error)
+- `--neutral` #8a8f98 (a run in progress)
 
 ## Typography
-- Headings, labels, nav, tags, buttons, table headers, chart labels: **Jersey 25** (pixel), scale 1.5x relative to the 8-12px base sizes in the draft, letter-spacing 0.08em, word-spacing 0.1em, line-height 1.35.
-- Body text, tables, numbers: **Inter** with tabular numerals.
+- **Jersey 25 for all text**: headings, labels, buttons, navigation, tables, values and messages. Inter is not used.
+- Jersey 25 has one weight (400). Never set a bold weight, because the browser fakes it and the text turns heavy. Set `font-synthesis: none` on the body.
+- Letter-spacing 0.08em, word-spacing 0.1em, line-height 1.35.
+- Numbers use tabular numerals where the font supports them.
+- Sizes are tokens, never raw values in components:
+
+| Token | Size | Used for |
+|---|---|---|
+| `--text-data` | 24px | Labels and values in a status line, table headers and cells, error messages |
+| `--text-action` | 24px | The Sync button label |
+| `--text-heading` | 24px | Panel titles |
+| `--text-button` | 20px | Other button labels, such as navigation |
+| `--text-label` | 18px | Tags and small labels |
+| `--text-note` | 17px | The version footer and fine print |
+| `--text-wordmark` | 48px | The wordmark |
+
+## Colour roles
+Components use these role tokens. They point at the palette, so a colour change happens in one place.
+
+| Role token | Palette value | Used for |
+|---|---|---|
+| `--data-value-color` | `--accent-d` | Values in a status line and table cells |
+| `--data-label-color` | `--muted` | Labels such as "Last sync:" and table headers |
+| `--panel-title-color` | `--accent-d` | Panel titles |
+| `--panel-title-rule-color` | `--rule` | The rule under a panel title |
+| `--table-header-rule-color` | `--line` | The rule under the table header row |
+| `--table-row-rule-color` | `--rule` | The rules between table rows |
+| `--vertical-divider-color` | `--rule` | The divider in a single-line status bar |
+| `--status-synced-color` | `--good` | Status dot for a successful run |
+| `--status-error-color` | `--bad` | Status dot and text for a failed run |
+| `--status-syncing-color` | `--neutral` | Status dot while a run is in progress |
+| `--status-idle-color` | `--muted` | Status dot when there is no run yet |
+| `--button-face-color` | `--panel` | Button face |
+| `--button-face-hover-color` | `--line-light` | Button face on hover |
+| `--button-face-pressed-color` | `--panel-2` | Button face while pressed |
+| `--button-face-current-color` | `--accent` | Navigation button for the current page |
+| `--button-focus-ring-color` | `--onaccent` | Outer ring of a button that has keyboard focus |
 
 ## Brand and layout (decided, see `style-guide.html`)
 - Wordmark: plain "Gym Hero" in Jersey 25 at 48px, white on `--accent` with a 3px hard `--line` shadow bottom-right. No drawn logo mark.
 - Favicon: white pixel H with the same navy shadow on `--accent`, navy border (`web/public/favicon.svg`, 180px `apple-touch-icon.png`). The SVG hard-codes the hex values because a favicon cannot read CSS variables (the only colours allowed outside `tokens.css`).
-- Panel border: three 3px rings with stepped corners, built by `web/src/ui/Panel.tsx`. There is no drop shadow.
+- Border: three 3px rings with stepped corners, shared by panels and buttons. There is no drop shadow.
   - Outer ring: `--line`.
-  - Middle ring: `--line-light` (#9cc9f5, used only here).
-  - Inner ring: `--accent-d`, then the body.
-- Layout: a single column at every width.
-  - The logo panel comes first and spans the full page width, with the wordmark left-aligned.
-  - Content panels stack below it at the same width.
+  - Middle ring: `--line-light` (#9cc9f5).
+  - Inner ring: `--accent-d`, then the body or button face.
+- Layout:
+  - The title panel comes first and spans the full page width. The wordmark is left-aligned and page actions, such as the Sync button, are right-aligned.
+  - Below it, a left navigation column (11rem) sits beside the content column. Content panels stack in the content column.
+  - Under 700px the navigation becomes a row above the content.
   - The page fills the window with 1rem of padding.
-- Data placeholders and headings use Jersey 25.
+- Dates are written `dd/mm/yyyy`, with a 24-hour `hh:mm` time when the time matters. Never "Today" or "Yesterday".
+
+## Buttons
+- A button is a ring border around a face. The Sync button has a 24px label and extra padding. Other buttons use 20px.
+- Hover: the face turns `--line-light`.
+- Pressed: the whole button moves 2px down and right, and the face turns `--panel-2`.
+- Focus (keyboard only): the outer ring turns `--onaccent`. An outline cannot be used because the stepped-corner `clip-path` cuts it off.
+- Disabled while an action runs: grey face, muted label, `cursor: progress`, no hover or press effect.
+- The navigation button of the current page uses `--accent` with a white label.
+
+## Status
+- Status is plain text followed by a filled circle on its right, never a coloured tag.
+- Circle colours: grey while running, green when synced, red on error. Before the first run it is `--muted`.
+- An error message sits at the bottom of the panel that owns the status, in `--bad`.
+
+## Class names
+Every element has a descriptive kebab-case class, so a style can be found by what it is. Use these names in the web app.
+
+| Element | Class | Notes |
+|---|---|---|
+| Panel | `panel`, with `panel-ring-middle`, `panel-ring-inner`, `panel-body` | Three rings and the body |
+| Title panel | `title-panel`, with `title-panel-actions` | Wordmark left, actions right |
+| Panel title | `panel-title` | Carries the rule under it |
+| Page grid | `page-layout`, `page-content` | Navigation plus content |
+| Side navigation | `side-nav`, `side-nav-item`, `side-nav-item-current` | |
+| Button | `button`, `button-ring-middle`, `button-ring-inner`, `button-face` | `button` is the outer ring |
+| Button variants | `button-action`, `button-current` | The Sync button is `button-action` |
+| Status bar | `status-bar`, `status-bar-title` | Title, divider and fields on one line |
+| Vertical divider | `vertical-divider` | Hidden under 700px |
+| Status field | `status-field`, `status-field-label`, `status-field-value` | |
+| Status indicator | `status-indicator`, `status-dot` | Dot modifiers: `status-dot-synced`, `status-dot-error`, `status-dot-syncing`, `status-dot-idle` |
+| Error message | `error-message` | |
+| Data table | `data-table`, `data-table-header-row`, `data-table-header-cell`, `data-table-row`, `data-table-cell` | Numeric columns add `data-table-cell-number` |
+| Empty state | `empty-state` | |
+| Footer | `build-info` | Already exists |
 
 ## Components (see draft)
 - Dashboard: weekly stats, milestone case (8 slots) with progress bar.
 - Session view: blocks (straight sets, superset with time limit and rounds, timed finisher), change vs previous session with up/down markers.
 - Progress: per-exercise line chart (flat colours, thick line, square markers).
 - Compare sessions: side-by-side metrics table.
+- Garmin page: a Sync status bar and a runs table (UC-01).
 - Layout must work at phone width (logging sets at the gym).

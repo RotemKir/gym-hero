@@ -2,11 +2,18 @@ import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { healthResponseSchema } from '@gym-hero/shared';
 import { pingDatabase, type Database } from './db/client.ts';
+import { createUnconfiguredGarminClient, type GarminClient } from './garmin/garmin-client.ts';
+import { createSyncStore } from './repositories/sync-store.ts';
+import { registerSyncRoutes } from './routes/sync-routes.ts';
+import { createSyncService } from './services/sync-service.ts';
 
 export interface AppOptions {
   // Built SPA to serve; absent in `npm run dev`, where Vite serves it.
   webRoot?: string;
   buildInfo?: BuildInfo;
+  // Without a client every sync fails with the missing-key message.
+  garmin?: GarminClient;
+  clock?: () => Date;
 }
 
 export interface BuildInfo {
@@ -16,7 +23,12 @@ export interface BuildInfo {
 
 export function buildApp(
   db: Database,
-  { webRoot, buildInfo = { version: 'dev', commit: 'unknown' } }: AppOptions = {},
+  {
+    webRoot,
+    buildInfo = { version: 'dev', commit: 'unknown' },
+    garmin = createUnconfiguredGarminClient(),
+    clock = () => new Date(),
+  }: AppOptions = {},
 ): FastifyInstance {
   const app = Fastify({ logger: true });
 
@@ -31,6 +43,16 @@ export function buildApp(
     }
     return healthResponseSchema.parse({ status: 'ok', database: 'ok', ...buildInfo });
   });
+
+  registerSyncRoutes(
+    app,
+    createSyncService({
+      store: createSyncStore(db),
+      garmin,
+      clock,
+      log: { error: (details, message) => app.log.error({ err: details }, message) },
+    }),
+  );
 
   if (webRoot) {
     void app.register(fastifyStatic, { root: webRoot });

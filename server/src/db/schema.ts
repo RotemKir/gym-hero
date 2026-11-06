@@ -1,2 +1,92 @@
-// Tables are added by task 3.
-export {};
+import { sql } from 'drizzle-orm';
+import {
+  bigint,
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+export const activity = pgTable(
+  'activity',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    // Garmin's activityId. Unique so a sync can upsert by it.
+    garminId: bigint('garmin_id', { mode: 'number' }).notNull().unique(),
+    // Garmin's activityType.typeKey, for example strength_training.
+    type: text().notNull(),
+    name: text().notNull(),
+    startAt: timestamp('start_at', { withTimezone: true, mode: 'date' }).notNull(),
+    // Garmin's local start time. The list has no IANA timezone, so it is stored without a zone.
+    startLocal: timestamp('start_local', { mode: 'string' }).notNull(),
+    durationS: integer('duration_s').notNull(),
+    calories: integer(),
+    activeCalories: integer('active_calories'),
+    avgHr: integer('avg_hr'),
+    maxHr: integer('max_hr'),
+    hrZone1S: integer('hr_zone_1_s'),
+    hrZone2S: integer('hr_zone_2_s'),
+    hrZone3S: integer('hr_zone_3_s'),
+    hrZone4S: integer('hr_zone_4_s'),
+    hrZone5S: integer('hr_zone_5_s'),
+    aerobicEffect: numeric('aerobic_effect', { precision: 2, scale: 1, mode: 'number' }),
+    anaerobicEffect: numeric('anaerobic_effect', { precision: 2, scale: 1, mode: 'number' }),
+    sweatLossMl: integer('sweat_loss_ml'),
+    // The full Garmin list item with owner fields removed, so later columns can be backfilled.
+    rawJson: jsonb('raw_json').notNull(),
+  },
+  (table) => [
+    index('activity_start_at_idx').on(table.startAt.desc()),
+    check('activity_raw_json_is_object', sql`jsonb_typeof(${table.rawJson}) = 'object'`),
+    check('activity_duration_non_negative', sql`${table.durationS} >= 0`),
+    check(
+      'activity_hr_zones_non_negative',
+      sql`coalesce(${table.hrZone1S}, 0) >= 0 and coalesce(${table.hrZone2S}, 0) >= 0 and coalesce(${table.hrZone3S}, 0) >= 0 and coalesce(${table.hrZone4S}, 0) >= 0 and coalesce(${table.hrZone5S}, 0) >= 0`,
+    ),
+    check(
+      'activity_effects_in_range',
+      sql`coalesce(${table.aerobicEffect}, 0) between 0 and 5 and coalesce(${table.anaerobicEffect}, 0) between 0 and 5`,
+    ),
+    check(
+      'activity_non_negative_amounts',
+      sql`coalesce(${table.calories}, 0) >= 0 and coalesce(${table.activeCalories}, 0) >= 0 and coalesce(${table.sweatLossMl}, 0) >= 0`,
+    ),
+  ],
+);
+
+export const syncRun = pgTable(
+  'sync_run',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    startedAt: timestamp('started_at', { withTimezone: true, mode: 'date' }).notNull(),
+    finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'date' }).notNull(),
+    isSuccess: boolean('is_success').notNull(),
+    // A short message without secrets. Only set when the run failed.
+    error: text(),
+    newCount: integer('new_count').notNull().default(0),
+    updatedCount: integer('updated_count').notNull().default(0),
+  },
+  (table) => [
+    index('sync_run_started_at_idx').on(table.startedAt.desc()),
+    check('sync_run_finished_after_started', sql`${table.finishedAt} >= ${table.startedAt}`),
+    check(
+      'sync_run_counts_non_negative',
+      sql`${table.newCount} >= 0 and ${table.updatedCount} >= 0`,
+    ),
+    check(
+      'sync_run_error_matches_result',
+      sql`(${table.isSuccess} and ${table.error} is null) or (not ${table.isSuccess} and ${table.error} is not null)`,
+    ),
+  ],
+);
+
+export type ActivityRow = typeof activity.$inferSelect;
+export type NewActivityRow = typeof activity.$inferInsert;
+export type SyncRunRow = typeof syncRun.$inferSelect;
+export type NewSyncRunRow = typeof syncRun.$inferInsert;

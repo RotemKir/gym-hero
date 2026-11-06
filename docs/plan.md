@@ -14,11 +14,11 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 - **Analytics:** per-exercise progression charts; compare a session's exercise with the previous session of the same exercise (did weight go up?); compare training sessions' metrics (volume, e1RM, duration, rest, HR).
 - **Extensibility:** activity model generic (type field) so running etc. can be added; v1 UI focuses on strength.
 - **Routine today:** two strength workouts/week defined by a trainer — Monday (functional) and Thursday (strength). Recently introduced **supersets**: a block of 2 exercises performed back-to-back within a **time limit** (assumed: the block repeats for N rounds / until the time limit; each round records both exercises' reps/weight). Plain single-exercise sets must still work. Sessions carry a workout label so the same weekday workout can be compared week over week.
-- **Design:** name **Gym Hero**; early-handheld pixel style, Sapphire palette (navy bg, sky-blue accent, gold tags), headings in Jersey 25, body/numbers in Inter. Draft saved as `docs/ui-draft.html`.
+- **Design:** name **Gym Hero**; early-handheld pixel style, Sapphire palette (navy bg, sky-blue accent, gold tags), all text in Jersey 25. Draft saved as `docs/ui-draft.html`.
 - Out of scope v1: nutrition, body metrics, sleep/wellness, AI insights, goals/streaks, workout templates (workouts come from the trainer via plan-image import).
 
 ## Data model (sketch)
-`activity` (garmin_id, type, start, duration, hr, calories, raw_json) → `workout_session` (links activity, notes, workout_label e.g. "Monday functional"/"Thursday strength") → `block` (order, type: straight|superset, time_limit_s, rounds) → `block_exercise` (exercise_id, order within block) → `set` (one per exercise per round) (weight_kg, reps|duration_s, set_time_s, rest_s) — every stored set counts as performed; failed/skipped sets are simply deleted. `exercise` (name, category, mode: reps|time). `sync_state`.
+`activity` (garmin_id, type, start, duration, hr, calories, raw_json) → `workout_session` (links activity, notes, workout_label e.g. "Monday functional"/"Thursday strength") → `block` (order, type: straight|superset, time_limit_s, rounds) → `block_exercise` (exercise_id, order within block) → `set` (one per exercise per round) (weight_kg, reps|duration_s, set_time_s, rest_s) — every stored set counts as performed; failed/skipped sets are simply deleted. `exercise` (name, category, mode: reps|time). `sync_run`.
 
 ## Checklist
 
@@ -165,7 +165,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 ### Use cases (implementation order)
 Each use case is a file in `docs/use-cases/` with its own definition of done. A use case is done when its DoD boxes are ticked in the implementing PR. Database tables are added by the first use case that needs them. Dependencies are listed in each file.
 
-- [ ] 1. [UC-01 Sync Garmin activities](use-cases/UC-01-sync-garmin-activities.md), including Garmin configuration and the settings screen
+- [x] 1. [UC-01 Sync Garmin activities](use-cases/UC-01-sync-garmin-activities.md), including Garmin configuration
 - [ ] 2. [UC-02 View activities](use-cases/UC-02-view-activities.md)
 - [ ] 3. [UC-03 Manage activity sets](use-cases/UC-03-manage-activity-sets.md)
 - [ ] 4. [UC-05 Set repetitions or time, and rounds](use-cases/UC-05-set-repetitions-or-time.md)

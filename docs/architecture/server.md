@@ -66,16 +66,19 @@ sequenceDiagram
         G->>A: GET activities/search?start&limit (Bearer)
         A-->>G: activity list (JSON)
         G-->>S: Activity[] (mapped, plus raw_json)
-        S->>D: upsert by garmin_id
+        S->>D: upsert page by garmin_id
     end
-    S->>D: record run in sync_state
+    S->>D: save the run in sync_run
     S-->>R: counts (new, updated)
     R-->>W: 200 sync result
     W-->>U: status shown
 ```
 
 - Server-side only; the key never reaches the browser. Token fetched on demand, cached in memory until shortly before expiry, refetched on 401.
-- Sync pages through the activity list with `start`/`limit`, upserts by `garmin_id`, records the run in `sync_state`. Re-running is always safe.
+- Sync pages through the activity list with `start`/`limit` (newest first) and stops after the page that reaches back past the last successful run minus one day. It upserts each page by `garmin_id`, so activities stored before a failure stay stored. Re-running is always safe.
+- A run is saved in `sync_run` only when it ends with a result: success, an error or a timeout. Garmin error messages are fixed text without the key or a token. Anything unexpected is logged and saved as a generic message.
+- One run at a time: a second `POST /api/sync` while one runs answers 409 `sync_in_progress`. `GET /api/sync-runs` returns `isRunning`, the last successful run and the runs, newest first.
+- Settings: `GARMIN_API_KEY` (optional, a missing key fails the sync with a clear message), `GARMIN_API_BASE_URL` and `GARMIN_REQUEST_TIMEOUT_MS`.
 - Sync runs on demand ("Sync now") and optionally on server start. No background scheduler in v1.
 
 ## Testing seams

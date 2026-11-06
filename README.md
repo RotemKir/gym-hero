@@ -4,7 +4,7 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
-Current version: `0.1.3` <!-- version -->
+Current version: `0.2.0` <!-- version -->
 
 ## Prerequisites
 - Node.js 24 (`nvm use` reads `.nvmrc`)
@@ -33,6 +33,9 @@ npm run db:migrate
 | `POSTGRES_HOST` | no | Where the server finds Postgres (default `localhost`; Docker Compose sets it to `db`) |
 | `POSTGRES_PORT` | no | Postgres port (default `5432`) |
 | `NODE_ENV` | no | `development` (default), `production` or `test` |
+| `GARMIN_API_KEY` | for sync | Personal API key from Garmin Connect (Settings, Personal API Key). The app starts without it and a sync then fails with a clear message. It expires after 30 to 365 days, and Garmin emails a reminder. The key is only read by the server and never shown |
+| `GARMIN_API_BASE_URL` | no | Garmin API host (default `https://personal.connectapi.garmin.com`) |
+| `GARMIN_REQUEST_TIMEOUT_MS` | no | Milliseconds to wait for Garmin before a sync fails (default `30000`) |
 
 Invalid or missing config makes the server exit with a Zod error.
 
@@ -103,7 +106,7 @@ Run from the repo root.
 | `npm run dev` | Server and web together with hot reload |
 | `npm run build` | Builds `shared`, then `server` (to `server/dist`), then `web` (to `web/dist`) |
 | `npm run typecheck` | `tsc --noEmit` in all three workspaces |
-| `npm run lint`, `npm run format`, `npm run format:check` | Runs oxlint, then oxfmt in write mode or check-only mode |
+| `npm run lint`, `npm run format`, `npm run format:check` | Runs oxlint and Stylelint (CSS), then oxfmt in write mode or check-only mode |
 | `npm run test`, `npm run test:coverage` | Runs Vitest in all workspaces. The second also enforces the coverage thresholds. Both need the DB from `npm run db:up` |
 | `npm run check` | Format check, lint, typecheck and tests with coverage: the same gate as the pre-push hook and CI |
 | `npm run version:bump -- --title "<PR title>"` | Sets the version in `package.json`, `package-lock.json` and this README to the version on `origin/main` plus the bump the title implies. Without `--title` it uses the branch's commits. Rerun after a title change or a rebase |
@@ -123,7 +126,7 @@ Every PR bumps the version, and the PR title decides how. `feat` is a minor bump
 ## Styling
 - Design tokens (Sapphire palette, type scale, border step) live in `web/src/ui/tokens.css`.
 - Base styles live in `web/src/ui/base.css`.
-- Jersey 25 and Inter are self-hosted through Fontsource packages, so the app loads nothing from external hosts.
+- Jersey 25 is self-hosted through a Fontsource package, so the app loads nothing from external hosts.
 
 ## Layout
 - `shared/` - Zod schemas and pure logic, imports nothing from the other packages

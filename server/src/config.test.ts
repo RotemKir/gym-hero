@@ -12,6 +12,8 @@ describe('parseConfig', () => {
   it('parses a valid environment and applies defaults', () => {
     expect(parseConfig(validEnv)).toEqual({
       APP_VERSION: 'dev',
+      GARMIN_API_BASE_URL: 'https://personal.connectapi.garmin.com',
+      GARMIN_REQUEST_TIMEOUT_MS: 30000,
       GIT_COMMIT: 'unknown',
       NODE_ENV: 'development',
       PORT: 3000,
@@ -32,6 +34,28 @@ describe('parseConfig', () => {
     );
   });
 
+  it('reads the Garmin settings', () => {
+    expect(
+      parseConfig({
+        ...validEnv,
+        GARMIN_API_KEY: 'key',
+        GARMIN_API_BASE_URL: 'http://localhost:9999',
+        GARMIN_REQUEST_TIMEOUT_MS: '5000',
+      }),
+    ).toMatchObject({
+      GARMIN_API_KEY: 'key',
+      GARMIN_API_BASE_URL: 'http://localhost:9999',
+      GARMIN_REQUEST_TIMEOUT_MS: 5000,
+    });
+  });
+
+  it.each([
+    ['missing', undefined],
+    ['empty', ''],
+  ])('treats a %s Garmin key as unset', (_label, value) => {
+    expect(parseConfig({ ...validEnv, GARMIN_API_KEY: value }).GARMIN_API_KEY).toBeUndefined();
+  });
+
   it.each(['PORT', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'])(
     'rejects a missing %s',
     (name) => {
@@ -48,6 +72,9 @@ describe('parseConfig', () => {
     ['POSTGRES_PORT', 'abc'],
     ['POSTGRES_PORT', '1.5'],
     ['NODE_ENV', 'staging'],
+    ['GARMIN_API_BASE_URL', 'not a url'],
+    ['GARMIN_REQUEST_TIMEOUT_MS', 'abc'],
+    ['GARMIN_REQUEST_TIMEOUT_MS', '10'],
   ])('rejects %s=%s', (name, value) => {
     expect(() => parseConfig({ ...validEnv, [name]: value })).toThrow(name);
   });

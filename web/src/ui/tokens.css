@@ -1,8 +1,8 @@
 /* Design tokens from docs/design-brief.md. The only place colours and fonts are defined. */
 @import '@fontsource/jersey-25/latin-400.css';
-@import '@fontsource-variable/inter/wght.css';
 
 :root {
+  /* Palette (Sapphire) */
   --bg: #0f2a4a;
   --grid: #143760;
   --onbg: #dff0ff;
@@ -18,27 +18,49 @@
   --muted: #4f6a88;
   --rule: #c7d7ea;
   --chartbg: #f7fbff;
-  --line-light: #9cc9f5; /* middle ring of panel borders */
+  --line-light: #9cc9f5; /* middle ring of borders and the button hover face */
   --good: #1b7f56;
   --bad: #b3261e;
+  --neutral: #8a8f98; /* a run in progress */
 
+  /* Colour roles: components use these, so a colour change happens in one place. */
+  --data-value-color: var(--accent-d);
+  --data-label-color: var(--muted);
+  --panel-title-color: var(--accent-d);
+  --panel-title-rule-color: var(--rule);
+  --table-header-rule-color: var(--line);
+  --table-row-rule-color: var(--rule);
+  --vertical-divider-color: var(--rule);
+  --status-synced-color: var(--good);
+  --status-error-color: var(--bad);
+  --status-syncing-color: var(--neutral);
+  --status-idle-color: var(--muted);
+  --button-face-color: var(--panel);
+  --button-face-hover-color: var(--line-light);
+  --button-face-pressed-color: var(--panel-2);
+  --button-face-current-color: var(--accent);
+  --button-focus-ring-color: var(--onaccent);
+
+  /* Jersey 25 is the only font. It has one weight, so nothing may ask for bold. */
   --font-pixel: 'Jersey 25', 'Courier New', monospace;
-  --font-body: 'Inter Variable', Inter, system-ui, 'Segoe UI', Arial, sans-serif;
+  --font-body: var(--font-pixel);
 
-  /* Jersey 25 sizes are the draft's 8-12px base scaled by 1.5. */
-  --text-label: 1.125rem; /* 9px x 1.5 ≈ 13.5px: tags, table headers, chart labels */
-  --text-button: 1.25rem; /* 10px x 1.5 = 15px */
-  --text-heading: 1.5rem; /* 12px x 1.5 = 18px: panel headings */
-  --text-title: 1.875rem; /* 20px x 1.5 = 30px: page title */
-  --text-wordmark: 3rem; /* 48px: header wordmark */
-  --text-body: 0.9375rem; /* 15px */
-  --text-note: 0.8125rem; /* 13px */
+  --text-data: 1.5rem; /* 24px: status labels and values, table text, error messages */
+  --text-action: 1.5rem; /* 24px: the Sync button */
+  --text-heading: 1.5rem; /* 24px: panel titles */
+  --text-button: 1.25rem; /* 20px: other buttons, such as navigation */
+  --text-label: 1.125rem; /* 18px: tags and small labels */
+  --text-note: 1.0625rem; /* 17px: the version footer and fine print */
+  --text-wordmark: 3rem; /* 48px */
 
   --pixel-letter-spacing: 0.08em;
   --pixel-word-spacing: 0.1em;
   --pixel-line-height: 1.35;
 
   --border-step: 3px; /* width of each border ring and size of the stepped corners */
+  --button-press-offset: 2px;
   --space-page: 1rem;
   --space-panel: 1rem;
+  --side-nav-width: 11rem;
+  --breakpoint-narrow: 700px; /* documentation only: media queries cannot read variables */
 }

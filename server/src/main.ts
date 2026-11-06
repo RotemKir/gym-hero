@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { buildApp } from './app.ts';
 import { buildDatabaseUrl, loadConfig } from './config.ts';
 import { createDatabase, pingDatabase } from './db/client.ts';
+import { createGarminClient } from './garmin/garmin-client.ts';
 import { runMigrations } from './db/migrate.ts';
 
 const config = loadConfig();
@@ -16,6 +17,11 @@ const webRoot = fileURLToPath(new URL('../../web/dist', import.meta.url));
 const app = buildApp(db, {
   webRoot: existsSync(webRoot) ? webRoot : undefined,
   buildInfo: { version: config.APP_VERSION, commit: config.GIT_COMMIT },
+  garmin: createGarminClient({
+    apiKey: config.GARMIN_API_KEY,
+    baseUrl: config.GARMIN_API_BASE_URL,
+    timeoutMs: config.GARMIN_REQUEST_TIMEOUT_MS,
+  }),
 });
 app.addHook('onClose', close);
 

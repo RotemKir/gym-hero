@@ -2,10 +2,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { HealthPage } from './pages/HealthPage.tsx';
+import { GarminPage } from './features/garmin/GarminPage.tsx';
+import { AppLayout } from './layout/AppLayout.tsx';
+import { HomePage } from './pages/HomePage.tsx';
 import { DevBanner } from './ui/DevBanner.tsx';
 import './ui/tokens.css';
 import './ui/base.css';
+import './ui/components.css';
 
 if (import.meta.env.DEV) {
   document.title = `DEV - ${document.title}`;
@@ -23,7 +26,10 @@ createRoot(root).render(
       <DevBanner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<HealthPage />} />
+          <Route element={<AppLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="garmin" element={<GarminPage />} />
+          </Route>
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

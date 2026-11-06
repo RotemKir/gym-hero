@@ -1,0 +1,34 @@
+import { useQuery } from '@tanstack/react-query';
+import { Outlet } from 'react-router-dom';
+import { fetchHealth } from '../api/health.ts';
+import { SyncButton } from '../features/garmin/SyncButton.tsx';
+import { formatBuildInfo } from '../ui/build-info.ts';
+import { Panel } from '../ui/Panel.tsx';
+import { Wordmark } from '../ui/Wordmark.tsx';
+import { SideNav } from './SideNav.tsx';
+
+export function AppLayout() {
+  const { data: health } = useQuery({ queryKey: ['health'], queryFn: fetchHealth });
+
+  return (
+    <main className="page">
+      <Panel as="header" className="title-panel">
+        <h1>
+          <Wordmark />
+        </h1>
+        <div className="title-panel-actions">
+          <SyncButton />
+        </div>
+      </Panel>
+      <div className="page-layout">
+        <SideNav />
+        <div className="page-content">
+          <Outlet />
+        </div>
+      </div>
+      {health && (
+        <footer className="build-info">{formatBuildInfo(health.version, health.commit)}</footer>
+      )}
+    </main>
+  );
+}

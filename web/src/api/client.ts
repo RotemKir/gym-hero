@@ -9,10 +9,22 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet<T extends z.ZodType>(path: string, schema: T): Promise<z.infer<T>> {
-  const response = await fetch(path);
+async function request<T extends z.ZodType>(
+  method: 'GET' | 'POST',
+  path: string,
+  schema: T,
+): Promise<z.infer<T>> {
+  const response = await fetch(path, { method });
   if (!response.ok) {
-    throw new ApiError(response.status, `GET ${path} failed with ${response.status}`);
+    throw new ApiError(response.status, `${method} ${path} failed with ${response.status}`);
   }
   return schema.parse(await response.json());
+}
+
+export function apiGet<T extends z.ZodType>(path: string, schema: T): Promise<z.infer<T>> {
+  return request('GET', path, schema);
+}
+
+export function apiPost<T extends z.ZodType>(path: string, schema: T): Promise<z.infer<T>> {
+  return request('POST', path, schema);
 }

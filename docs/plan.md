@@ -161,66 +161,30 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
       - [x] Full definition of done from `docs/development-rules.md` met: `check` green, `npm audit` clean, `docker compose up` and `npm run dev` both exercised, CI green
       - [x] All Task 2 boxes in this file ticked, including the parent
       - [x] PR merged (squash), local branch deleted
-- [ ] **3. Database schema & models**
-  - [ ] Tables per data model with migrations
-  - [ ] Basic model tests
-- [ ] **4. Garmin auth/config**
-  - [ ] Store API key/tokens locally (git-ignored)
-  - [ ] Settings screen with connection test
 
-### Phase 2 — Garmin data
-- [ ] **5. Garmin activity sync**
-  - [ ] Pull activities from the API
-  - [ ] Idempotent upsert (no duplicates on re-sync)
-  - [ ] First-sync history backfill (as far as the API allows)
-  - [ ] "Sync now" button + sync status display
-- [ ] **6. Activity list & detail view**
-  - [ ] List of synced activities (any type)
-  - [ ] Detail page: duration, HR, calories
+### Use cases (implementation order)
+Each use case is a file in `docs/use-cases/` with its own definition of done. A use case is done when its DoD boxes are ticked in the implementing PR. Database tables are added by the first use case that needs them. Dependencies are listed in each file.
 
-### Phase 3 — Strength logging
-- [ ] **7. Exercise library**
-  - [ ] CRUD exercises (English names, rep-based vs time-based, category)
-  - [ ] Seed with common exercises
-- [ ] **8. Strength session creation**
-  - [ ] Create session linked to a synced Garmin strength activity, or standalone
-  - [ ] Workout label (Monday functional / Thursday strength)
-- [ ] **9. Manual set logging**
-  - [ ] Add/edit/delete sets: weight (kg), reps or duration, set time, rest
-  - [ ] Fast keyboard-friendly entry (desktop first)
-  - [ ] Reorder exercises
-- [ ] **9b. Superset blocks**
-  - [ ] Group 2 exercises into a block with time limit and rounds
-  - [ ] Log each round's reps/weight per exercise
-  - [ ] Superset-aware rest/time display
-- [ ] **10. Previous-session hints while logging**
-  - [ ] Show last time's weight/reps for the same exercise
+- [ ] 1. [UC-01 Sync Garmin activities](use-cases/UC-01-sync-garmin-activities.md), including Garmin configuration and the settings screen
+- [ ] 2. [UC-02 View activities](use-cases/UC-02-view-activities.md)
+- [ ] 3. [UC-03 Manage activity sets](use-cases/UC-03-manage-activity-sets.md)
+- [ ] 4. [UC-05 Set repetitions or time, and rounds](use-cases/UC-05-set-repetitions-or-time.md)
+- [ ] 5. [UC-06 Set weights](use-cases/UC-06-set-weights.md)
+- [ ] 6. [UC-04 Group sets into a superset](use-cases/UC-04-group-sets-into-superset.md)
+- [ ] 7. [UC-07 Superset rounds and time](use-cases/UC-07-superset-repetitions-and-time.md)
+- [ ] 8. [UC-08 Reorder sets and supersets](use-cases/UC-08-reorder-sets-and-supersets.md)
 
-### Phase 4 — Analytics
-- [ ] **12. Per-exercise progression charts**
-  - [ ] Max weight, volume, e1RM over time
-- [ ] **13. Previous-session comparison**
-  - [ ] Per exercise: delta in weight/reps/volume vs last session, with up/down indicator
-- [ ] **14. Session-to-session comparison**
-  - [ ] Pick two sessions (default: previous with same workout label)
-  - [ ] Compare total volume, sets, avg rest, duration, HR, e1RM
-- [ ] **15. Dashboard**
-  - [ ] Recent sessions, weekly volume, progress highlights, milestones
-
-### Phase 5 — Extras
-- [ ] **16. Other activities view**
-  - [ ] Running/walking/cycling views using the generic activity model
-- [ ] **17. Data export/backup** (optional; no backup needed for now)
-  - [ ] Export DB/JSON/CSV
-- [ ] **18. Planned workout image import (deferred spike — start only once the full app is running; manual entry is used until then)**
-  - [ ] Spike: evaluate vision-model parsing (Anthropic API key in `.env`) on a real trainer plan image
-  - [ ] Upload image
-  - [ ] Parse with a vision model; translate Hebrew exercise names to English library exercises (create entry if none)
-  - [ ] Review/edit screen before saving
-  - [ ] Save as normal pre-filled sets (no planned/done state); user deletes sets not performed
+### Deferred
+The user will add more use cases once the list above is implemented. These earlier ideas have no use case yet:
+- Rest between sets
+- Previous-session hints while logging
+- Per-exercise progression charts, previous-session comparison, session-to-session comparison and a dashboard
+- Views for other activity types (running, walking, cycling)
+- Data export and backup
+- Planned workout image import
 
 ## Critical dependencies
-Task 1 outcome may change tasks 5–6 (JSON vs FIT parsing). Task 0b gates everything after it. Sub-tasks 2a-2h are strictly sequential, one PR each.
+Sub-tasks 2a-2h are strictly sequential, one PR each. Use cases follow the order above.
 
 ## Verification
 Per task: unit tests for logic (sync idempotency, e1RM/volume calcs, comparison deltas), plus manual run of the app: sync real Venu 4 data, log a full session by hand, confirm charts and comparisons match hand-calculated values.

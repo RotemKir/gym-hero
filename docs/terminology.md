@@ -1,0 +1,28 @@
+# Gym Hero - Terminology
+
+The words below have one meaning each in the use cases, the code and the UI.
+
+## Activity
+One recorded workout, usually synced from Garmin. It has a type, such as strength, and general details such as date and duration. Only strength activities can have sets for now.
+
+## Exercise
+A named movement from the exercise list, such as "Squat". The user picks it from a dropdown and can add a new name when it does not exist. An exercise is only a name. It holds no reps, time or weight.
+
+## Set
+One entry of an exercise inside an activity. It holds:
+- The exercise.
+- Either repetitions or time in seconds. This is the amount per round.
+- The number of rounds.
+- The weight in kg, either one weight or two (for example one in each hand).
+
+3×10 squats at 20 kg is a single set. The exercise is Squat, the repetitions are 10 and the rounds are 3.
+
+## Round
+One pass through the repetitions or time of a set. In 3×10 the 3 is the number of rounds. A superset can hold the rounds for the sets inside it.
+
+## Superset
+A group of two or more sets of one activity, done back to back as a block. It can hold:
+- The number of rounds. Entering it clears the rounds on the sets inside.
+- A time for the whole block. Entering it clears the time on the sets inside.
+
+A superset can be ungrouped, which returns its sets to plain sets.

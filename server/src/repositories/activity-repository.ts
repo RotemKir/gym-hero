@@ -1,4 +1,17 @@
-import { and, count, desc, eq, getTableColumns, gte, inArray, lt, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  gt,
+  gte,
+  inArray,
+  lt,
+  or,
+  sql,
+} from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
 import { activity, type ActivityRow, type NewActivityRow } from '../db/schema.ts';
 
@@ -41,11 +54,14 @@ export async function upsertActivities(
   return { newCount, updatedCount: written.length - newCount };
 }
 
-export interface ActivityFilter {
+export interface ActivityMatch {
   types: string[];
   // Inclusive local dates as yyyy-mm-dd.
   from?: string | undefined;
   to?: string | undefined;
+}
+
+export interface ActivityFilter extends ActivityMatch {
   limit: number;
   offset: number;
 }
@@ -55,16 +71,19 @@ export interface ActivityPage {
   total: number;
 }
 
-export async function listActivities(
-  db: Database,
-  { types, from, to, limit, offset }: ActivityFilter,
-): Promise<ActivityPage> {
-  const where = and(
+const matches = ({ types, from, to }: ActivityMatch) =>
+  and(
     types.length > 0 ? inArray(activity.type, types) : undefined,
     from ? gte(activity.startLocal, sql`${from}::date`) : undefined,
     // The end day is inclusive, so the cut is the start of the next day.
     to ? lt(activity.startLocal, sql`(${to}::date + 1)`) : undefined,
   );
+
+export async function listActivities(
+  db: Database,
+  { limit, offset, ...match }: ActivityFilter,
+): Promise<ActivityPage> {
+  const where = matches(match);
   const [rows, [totals]] = await Promise.all([
     db
       .select()
@@ -90,4 +109,50 @@ export async function listActivityTypes(db: Database): Promise<string[]> {
 export async function findActivity(db: Database, id: string): Promise<ActivityRow | null> {
   const [row] = await db.select().from(activity).where(eq(activity.id, id));
   return row ?? null;
+}
+
+export interface Neighbours {
+  // The nearest newer activity that matches the filters.
+  previousId: string | null;
+  // The nearest older activity that matches the filters.
+  nextId: string | null;
+}
+
+// The grid order is start time then id, both descending. The open activity need not match the filters itself.
+export async function findNeighbours(
+  db: Database,
+  current: Pick<ActivityRow, 'startAt' | 'id'>,
+  match: ActivityMatch,
+): Promise<Neighbours> {
+  const [newer, older] = await Promise.all([
+    db
+      .select({ id: activity.id })
+      .from(activity)
+      .where(
+        and(
+          matches(match),
+          or(
+            gt(activity.startAt, current.startAt),
+            and(eq(activity.startAt, current.startAt), gt(activity.id, current.id)),
+          ),
+        ),
+      )
+      .orderBy(asc(activity.startAt), asc(activity.id))
+      .limit(1),
+    db
+      .select({ id: activity.id })
+      .from(activity)
+      .where(
+        and(
+          matches(match),
+          or(
+            lt(activity.startAt, current.startAt),
+            and(eq(activity.startAt, current.startAt), lt(activity.id, current.id)),
+          ),
+        ),
+      )
+      .orderBy(desc(activity.startAt), desc(activity.id))
+      .limit(1),
+  ]);
+  return { previousId: newer[0]?.id ?? null, nextId: older[0]?.id ?? null };
 }

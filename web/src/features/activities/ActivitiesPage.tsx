@@ -13,6 +13,7 @@ import { Panel } from '../../ui/Panel.tsx';
 import { fetchActivities, fetchActivityTypes } from './activities-api.ts';
 import {
   defaultFilters,
+  detailsPath,
   isRangeValid,
   lastPage,
   needsDefaults,
@@ -87,7 +88,7 @@ export function ActivitiesPage() {
   };
 
   const open = (id: string) => {
-    void navigate(`/activities/${id}`);
+    void navigate(detailsPath(id, params));
   };
 
   const items = list.data?.items ?? [];

@@ -166,7 +166,7 @@ A local-only (no auth/security) web app that combines data from a Garmin Venu 4 
 Each use case is a file in `docs/use-cases/` with its own definition of done. A use case is done when its DoD boxes are ticked in the implementing PR. Database tables are added by the first use case that needs them. Dependencies are listed in each file.
 
 - [x] 1. [UC-01 Sync Garmin activities](use-cases/UC-01-sync-garmin-activities.md), including Garmin configuration
-- [ ] 2. [UC-02 View activities](use-cases/UC-02-view-activities.md)
+- [x] 2. [UC-02 View activities](use-cases/UC-02-view-activities.md)
 - [ ] 3. [UC-03 Manage activity sets](use-cases/UC-03-manage-activity-sets.md)
 - [ ] 4. [UC-05 Set repetitions or time, and rounds](use-cases/UC-05-set-repetitions-or-time.md)
 - [ ] 5. [UC-06 Set weights](use-cases/UC-06-set-weights.md)

@@ -52,7 +52,6 @@
   --font-body: var(--font-pixel);
 
   --text-data: 1.5rem; /* 24px: status labels and values, table text, error messages */
-  --text-action: 1.5rem; /* 24px: the Sync button */
   --text-heading: 1.5rem; /* 24px: panel titles */
   --text-button: 1.25rem; /* 20px: other buttons, such as navigation */
   --text-label: 1.125rem; /* 18px: tags and small labels */

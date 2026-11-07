@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import {
   activityTypeLabel,
@@ -9,7 +8,7 @@ import {
   type ActivityDetail,
 } from '@gym-hero/shared';
 import { Panel } from '../../ui/Panel.tsx';
-import { fetchActivity } from './activities-api.ts';
+import { useActivity } from './use-activity.ts';
 
 const DASH = '-';
 
@@ -55,11 +54,7 @@ function Zones({ zonesS }: { zonesS: ActivityDetail['hrZonesS'] }) {
 
 export function ActivityDetailsPage() {
   const { id = '' } = useParams();
-  const { data, error, isPending } = useQuery({
-    queryKey: ['activity', id],
-    queryFn: () => fetchActivity(id),
-    retry: false,
-  });
+  const { data, error, isPending } = useActivity(id);
 
   if (isPending) {
     return (

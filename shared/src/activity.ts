@@ -46,22 +46,40 @@ export const activityDetailSchema = activityListItemSchema.extend({
 
 export type ActivityDetail = z.infer<typeof activityDetailSchema>;
 
+// The detail response also names the neighbours in the filtered grid order.
+// `previousId` is the next newer activity and `nextId` the next older one. Null means there is none.
+export const activityDetailResponseSchema = activityDetailSchema.extend({
+  previousId: z.uuid().nullable(),
+  nextId: z.uuid().nullable(),
+});
+
+export type ActivityDetailResponse = z.infer<typeof activityDetailResponseSchema>;
+
+const filterShape = {
+  types: z
+    .union([z.string(), z.array(z.string())])
+    .optional()
+    .transform((value) => (value === undefined ? [] : [value].flat())),
+  from: isoDate.optional(),
+  to: isoDate.optional(),
+};
+
+const hasValidRange = (query: { from?: string | undefined; to?: string | undefined }) =>
+  !query.from || !query.to || query.to >= query.from;
+
+const rangeError = { message: 'to must be on or after from', path: ['to'] };
+
 // Query of GET /api/activities. `types` repeats, and the dates are inclusive local dates.
 export const activityQuerySchema = z
   .object({
-    types: z
-      .union([z.string(), z.array(z.string())])
-      .optional()
-      .transform((value) => (value === undefined ? [] : [value].flat())),
-    from: isoDate.optional(),
-    to: isoDate.optional(),
+    ...filterShape,
     limit: z.coerce.number().int().min(1).max(200).default(PAGE_SIZE),
     offset: z.coerce.number().int().min(0).default(0),
   })
-  .refine((query) => !query.from || !query.to || query.to >= query.from, {
-    message: 'to must be on or after from',
-    path: ['to'],
-  });
+  .refine(hasValidRange, rangeError);
+
+// Query of GET /api/activities/:id. The filters that decide the neighbours.
+export const activityDetailQuerySchema = z.object(filterShape).refine(hasValidRange, rangeError);
 
 export type ActivityQuery = z.infer<typeof activityQuerySchema>;
 

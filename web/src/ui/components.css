@@ -119,11 +119,6 @@
   color: var(--muted);
 }
 
-.button-action .button-face {
-  padding: 0.5rem 1.5rem;
-  font-size: var(--text-action);
-}
-
 .button-current .button-face,
 .button-current:hover .button-face {
   background: var(--button-face-current-color);

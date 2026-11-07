@@ -15,17 +15,11 @@ type ButtonProps = {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
-  variant?: 'action';
 };
 
-export function Button({ children, onClick, disabled, variant }: ButtonProps) {
+export function Button({ children, onClick, disabled }: ButtonProps) {
   return (
-    <button
-      type="button"
-      className={variant ? `button button-${variant}` : 'button'}
-      onClick={onClick}
-      disabled={disabled}
-    >
+    <button type="button" className="button" onClick={onClick} disabled={disabled}>
       <ButtonRings>{children}</ButtonRings>
     </button>
   );

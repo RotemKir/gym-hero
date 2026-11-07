@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   defaultFilters,
+  detailsPath,
+  gridPath,
   isRangeValid,
   lastPage,
   needsDefaults,
   pagerText,
   readFilters,
   toApiQuery,
+  toDetailApiQuery,
   writeFilters,
 } from './activity-filters.ts';
 
@@ -123,5 +126,38 @@ describe('pagerText', () => {
   it('shows zero for a page with no rows', () => {
     expect(pagerText(9, 0, 27)).toBe('Showing 0 of 27');
     expect(pagerText(1, 0, 0)).toBe('Showing 0 of 0');
+  });
+});
+
+describe('toDetailApiQuery', () => {
+  it('keeps the types and the dates and drops the page', () => {
+    const search = new URLSearchParams(
+      'types=running&types=yoga&from=2026-10-01&to=2026-10-31&page=3',
+    );
+    expect(toDetailApiQuery(search)).toBe('types=running&types=yoga&from=2026-10-01&to=2026-10-31');
+  });
+
+  it('leaves out an empty date, which means no limit', () => {
+    expect(toDetailApiQuery(new URLSearchParams('from=&to=2026-10-31'))).toBe('to=2026-10-31');
+  });
+
+  it('is empty without filters', () => {
+    expect(toDetailApiQuery(new URLSearchParams())).toBe('');
+  });
+});
+
+describe('detailsPath and gridPath', () => {
+  const search = new URLSearchParams('types=yoga&from=2026-10-01&to=&page=2');
+
+  it('carry the grid query string both ways', () => {
+    expect(detailsPath('abc', search)).toBe(
+      '/activities/abc?types=yoga&from=2026-10-01&to=&page=2',
+    );
+    expect(gridPath(search)).toBe('/activities?types=yoga&from=2026-10-01&to=&page=2');
+  });
+
+  it('use a bare path without a query string', () => {
+    expect(detailsPath('abc', new URLSearchParams())).toBe('/activities/abc');
+    expect(gridPath(new URLSearchParams())).toBe('/activities');
   });
 });

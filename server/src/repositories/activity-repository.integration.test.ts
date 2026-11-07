@@ -9,6 +9,7 @@ import { createDatabase } from '../db/client.ts';
 import { activity, type NewActivityRow } from '../db/schema.ts';
 import {
   findActivity,
+  findNeighbours,
   listActivities,
   listActivityTypes,
   upsertActivities,
@@ -242,5 +243,104 @@ describe('findActivity (real Postgres)', () => {
 
   it('returns null for an unknown id', async () => {
     expect(await findActivity(db, '00000000-0000-4000-8000-000000000000')).toBeNull();
+  });
+});
+
+describe('findNeighbours (real Postgres)', () => {
+  // Garmin ids 1 to 4 are oldest first. Odd ones are running and even ones are yoga.
+  async function seed() {
+    await upsertActivities(
+      db,
+      [1, 2, 3, 4].map((n) =>
+        activityRow({
+          garminId: n,
+          type: n % 2 === 1 ? 'running' : 'yoga',
+          startAt: new Date(Date.UTC(2026, 9, n, 10)),
+          startLocal: `2026-10-0${n} 13:00:00`,
+          rawJson: { n },
+        }),
+      ),
+    );
+    const rows = await db.select().from(activity);
+    const row = (n: number) => {
+      const found = rows.find((candidate) => candidate.garminId === n);
+      if (!found) {
+        throw new Error(`activity ${n} was not seeded`);
+      }
+      return found;
+    };
+    return { row, id: (n: number) => row(n).id };
+  }
+
+  it('finds the nearest newer and older activity', async () => {
+    const { row, id } = await seed();
+    expect(await findNeighbours(db, row(2), { types: [] })).toEqual({
+      previousId: id(3),
+      nextId: id(1),
+    });
+  });
+
+  it('answers null at the ends', async () => {
+    const { row, id } = await seed();
+    expect(await findNeighbours(db, row(4), { types: [] })).toEqual({
+      previousId: null,
+      nextId: id(3),
+    });
+    expect(await findNeighbours(db, row(1), { types: [] })).toEqual({
+      previousId: id(2),
+      nextId: null,
+    });
+  });
+
+  it('skips activities that do not match the type filter', async () => {
+    const { row, id } = await seed();
+    expect(await findNeighbours(db, row(2), { types: ['running'] })).toEqual({
+      previousId: id(3),
+      nextId: id(1),
+    });
+    expect(await findNeighbours(db, row(3), { types: ['yoga'] })).toEqual({
+      previousId: id(4),
+      nextId: id(2),
+    });
+  });
+
+  it('applies the date range to the neighbours', async () => {
+    const { row, id } = await seed();
+    const range = { types: [], from: '2026-10-02', to: '2026-10-03' };
+    expect(await findNeighbours(db, row(2), range)).toEqual({ previousId: id(3), nextId: null });
+  });
+
+  it('works when the open activity does not match the filters', async () => {
+    const { row, id } = await seed();
+    expect(await findNeighbours(db, row(1), { types: ['yoga'] })).toEqual({
+      previousId: id(2),
+      nextId: null,
+    });
+  });
+
+  it('has no neighbours when the filtered set holds only the open activity', async () => {
+    const { row } = await seed();
+    const only = { types: ['yoga'], from: '2026-10-02', to: '2026-10-02' };
+    expect(await findNeighbours(db, row(2), only)).toEqual({ previousId: null, nextId: null });
+  });
+
+  it('breaks a tie on the start time by id', async () => {
+    await upsertActivities(db, [
+      activityRow({ garminId: 10, rawJson: { n: 10 } }),
+      activityRow({ garminId: 11, rawJson: { n: 11 } }),
+    ]);
+    const rows = (await db.select().from(activity)).sort((a, b) => a.id.localeCompare(b.id));
+    const [low, high] = rows;
+    if (!low || !high) {
+      throw new Error('two activities were not seeded');
+    }
+    expect(await findNeighbours(db, low, { types: [] })).toEqual({
+      previousId: high.id,
+      nextId: null,
+    });
+    expect(await findNeighbours(db, high, { types: [] })).toEqual({
+      previousId: null,
+      nextId: low.id,
+    });
   });
 });

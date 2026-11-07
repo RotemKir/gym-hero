@@ -27,7 +27,6 @@ Reference draft: `docs/ui-draft.html`.
 | Token | Size | Used for |
 |---|---|---|
 | `--text-data` | 24px | Labels and values in a status line, table headers and cells, error messages |
-| `--text-action` | 24px | The Sync button label |
 | `--text-heading` | 24px | Panel titles |
 | `--text-button` | 20px | Other button labels, such as navigation |
 | `--text-label` | 18px | Tags and small labels |
@@ -68,14 +67,14 @@ Components use these role tokens. They point at the palette, so a colour change 
   - Middle ring: `--line-light` (#9cc9f5).
   - Inner ring: `--accent-d`, then the body or button face.
 - Layout:
-  - The title panel comes first and spans the full page width. The wordmark is left-aligned and page actions, such as the Sync button, are right-aligned.
+  - The title panel comes first and spans the full page width. The wordmark is left-aligned and page actions are right-aligned. The Sync button is always last. On the activity details page, Back, Previous and Next sit to its left in the same group.
   - Below it, a left navigation column (11rem) sits beside the content column. Content panels stack in the content column.
   - Under 700px the navigation becomes a row above the content.
   - The page fills the window with 1rem of padding.
 - Dates are written `dd/mm/yyyy`, with a 24-hour `hh:mm` time when the time matters. Never "Today" or "Yesterday".
 
 ## Buttons
-- A button is a ring border around a face. The Sync button has a 24px label and extra padding. Other buttons use 20px.
+- A button is a ring border around a face. Buttons use a 20px label and the same padding, including Sync, so a group of buttons has one size. The Reset filters button is the exception, because it matches the 24px inputs beside it.
 - Hover: the face turns `--line-light`.
 - Pressed: the whole button moves 2px down and right, and the face turns `--panel-2`.
 - Focus (keyboard only): the outer ring turns `--onaccent`. An outline cannot be used because the stepped-corner `clip-path` cuts it off.
@@ -89,6 +88,12 @@ Components use these role tokens. They point at the palette, so a colour change 
 - Selected filter values show as chips (`--accent` face, white text, `--text-label`) on a row under the bar.
 - Popups, such as the type menu and the calendar, use the panel border style and sit under their input. The popup is a sibling of the input frame, because the frame's clip-path would cut it off.
 - Calendar: 24px text, week starts on Monday, today has an outline, the selected day is `--accent` with white text, days between From and To are `--panel-2`, and disabled days are `--rule` and struck through. The Clear date and Today links use `--text-heading`.
+
+## Activity details navigation (UC-02)
+- Back, Previous and Next are normal buttons in the title panel actions, to the left of Sync, in that order. They show only on the details page.
+- Back reads `<- Back` and returns to the grid with its filters and page. Previous reads `< Previous` and Next reads `Next >`. Use the ASCII `<` and `>` for all three, because typographic arrows render at a different size in Jersey 25.
+- Previous and Next follow the grid order, newest first. Previous opens the next newer activity and Next the next older one. Previous is disabled on the newest and Next on the oldest, with the disabled button style.
+- On a phone the group wraps with the other title panel actions.
 
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
@@ -120,7 +125,7 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Page grid | `page-layout`, `page-content` | Navigation plus content |
 | Side navigation | `side-nav`, `side-nav-item`, `side-nav-item-current` | |
 | Button | `button`, `button-ring-middle`, `button-ring-inner`, `button-face` | `button` is the outer ring |
-| Button variants | `button-action`, `button-current` | The Sync button is `button-action` |
+| Button variants | `button-current` | |
 | Status bar | `status-bar` | The status fields on one line, without a title |
 | Status field | `status-field`, `status-field-label`, `status-field-value` | |
 | Status indicator | `status-indicator`, `status-dot` | Dot modifiers: `status-dot-synced`, `status-dot-error`, `status-dot-syncing`, `status-dot-idle` |
@@ -134,6 +139,7 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Scrolling area | `grid-scroll`, `details-scroll` | |
 | Pager | `pager`, `pager-info`, `pager-buttons` | |
 | Details | `details-grid`, `details-field`, `zone-columns`, `zone-column` | |
+| Details navigation | `button` in `title-panel-actions` | Back, Previous and Next; no extra class |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)

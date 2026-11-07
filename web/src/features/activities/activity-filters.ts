@@ -74,3 +74,30 @@ export function pagerText(page: number, shown: number, total: number): string {
   const first = (page - 1) * PAGE_SIZE + 1;
   return `Showing ${first}-${first + shown - 1} of ${total}`;
 }
+
+// The query string of GET /api/activities/:id, taken from the grid's query string on the details URL.
+// An empty or missing date means no limit on that side.
+export function toDetailApiQuery(search: URLSearchParams): string {
+  const params = new URLSearchParams();
+  for (const type of search.getAll('types')) {
+    params.append('types', type);
+  }
+  for (const key of ['from', 'to']) {
+    const value = search.get(key);
+    if (value) {
+      params.set(key, value);
+    }
+  }
+  return params.toString();
+}
+
+// The grid's query string without the leading question mark, or an empty string.
+export function detailsPath(id: string, search: URLSearchParams): string {
+  const query = search.toString();
+  return query ? `/activities/${id}?${query}` : `/activities/${id}`;
+}
+
+export function gridPath(search: URLSearchParams): string {
+  const query = search.toString();
+  return query ? `/activities?${query}` : '/activities';
+}

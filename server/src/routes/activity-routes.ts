@@ -1,14 +1,16 @@
 import type { FastifyInstance } from 'fastify';
 import {
-  activityDetailSchema,
+  activityDetailQuerySchema,
+  activityDetailResponseSchema,
   activityListResponseSchema,
   activityQuerySchema,
   activityTypesResponseSchema,
-  type ActivityDetail,
+  type ActivityDetailResponse,
   type ActivityListItem,
 } from '@gym-hero/shared';
 import { z } from 'zod';
 import type { ActivityRow } from '../db/schema.ts';
+import type { Neighbours } from '../repositories/activity-repository.ts';
 import type { ActivityService } from '../services/activity-service.ts';
 
 // Postgres returns the local start as `2026-10-29 19:00:59`.
@@ -23,9 +25,9 @@ function toListItem(row: ActivityRow): ActivityListItem {
   };
 }
 
-function toDetail(row: ActivityRow): ActivityDetail {
+function toDetail(row: ActivityRow & Neighbours): ActivityDetailResponse {
   const zones = [row.hrZone1S, row.hrZone2S, row.hrZone3S, row.hrZone4S, row.hrZone5S];
-  return activityDetailSchema.parse({
+  return activityDetailResponseSchema.parse({
     ...toListItem(row),
     calories: row.calories,
     activeCalories: row.activeCalories,
@@ -35,6 +37,8 @@ function toDetail(row: ActivityRow): ActivityDetail {
     aerobicEffect: row.aerobicEffect,
     anaerobicEffect: row.anaerobicEffect,
     hrZonesS: zones.every((seconds) => seconds !== null) ? zones : null,
+    previousId: row.previousId,
+    nextId: row.nextId,
   });
 }
 
@@ -63,9 +67,19 @@ export function registerActivityRoutes(app: FastifyInstance, activities: Activit
   );
 
   app.get<{ Params: { id: string } }>('/api/activities/:id', async (request, reply) => {
+    const query = activityDetailQuerySchema.safeParse(request.query);
+    if (!query.success) {
+      return reply.code(400).send({
+        error: {
+          code: 'invalid_request',
+          message: 'The activity filters are not valid',
+          details: z.flattenError(query.error).fieldErrors,
+        },
+      });
+    }
     // A malformed id cannot exist, so it answers 404 like an unknown one.
     const row = z.uuid().safeParse(request.params.id).success
-      ? await activities.find(request.params.id)
+      ? await activities.find(request.params.id, query.data)
       : null;
     if (!row) {
       return reply

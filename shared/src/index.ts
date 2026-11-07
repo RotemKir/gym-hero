@@ -1,5 +1,7 @@
 export {
   PAGE_SIZE,
+  activityDetailQuerySchema,
+  activityDetailResponseSchema,
   activityDetailSchema,
   activityListItemSchema,
   activityListResponseSchema,
@@ -16,6 +18,7 @@ export {
   toIsoDate,
   zoneShares,
   type ActivityDetail,
+  type ActivityDetailResponse,
   type ActivityListItem,
   type ActivityListResponse,
   type ActivityQuery,

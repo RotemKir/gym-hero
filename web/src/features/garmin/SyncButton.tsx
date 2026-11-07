@@ -8,7 +8,7 @@ export function SyncButton() {
   const busy = isSyncing || data?.isRunning === true;
 
   return (
-    <Button variant="action" disabled={busy} onClick={() => mutate()}>
+    <Button disabled={busy} onClick={() => mutate()}>
       {busy ? 'Syncing...' : 'Sync'}
     </Button>
   );

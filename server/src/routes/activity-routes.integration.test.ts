@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
-  activityDetailSchema,
+  activityDetailResponseSchema,
   activityListResponseSchema,
   activityTypesResponseSchema,
 } from '@gym-hero/shared';
@@ -114,7 +114,7 @@ describe('GET /api/activities/:id', () => {
     await upsertActivities(db, [activityRow()]);
     const response = await get(`/api/activities/${await storedId()}`);
     expect(response.statusCode).toBe(200);
-    expect(activityDetailSchema.parse(response.json())).toMatchObject({
+    expect(activityDetailResponseSchema.parse(response.json())).toMatchObject({
       type: 'strength_training',
       startLocal: '2026-10-29T19:00:59',
       durationS: 3574,
@@ -130,11 +130,50 @@ describe('GET /api/activities/:id', () => {
       activityRow({ calories: null, aerobicEffect: null, hrZone3S: null }),
     ]);
     const response = await get(`/api/activities/${await storedId()}`);
-    expect(activityDetailSchema.parse(response.json())).toMatchObject({
+    expect(activityDetailResponseSchema.parse(response.json())).toMatchObject({
       calories: null,
       aerobicEffect: null,
       hrZonesS: null,
     });
+  });
+
+  it('answers the neighbours in the grid order and honours the filters', async () => {
+    await upsertActivities(
+      db,
+      [
+        [1, 'running'],
+        [2, 'yoga'],
+        [3, 'running'],
+      ].map(([n, type]) =>
+        activityRow({
+          garminId: Number(n),
+          type: String(type),
+          startAt: new Date(Date.UTC(2026, 9, Number(n), 10)),
+          startLocal: `2026-10-0${n} 13:00:00`,
+          rawJson: { n },
+        }),
+      ),
+    );
+    const list = activityListResponseSchema.parse((await get('/api/activities')).json());
+    const [newest, middle, oldest] = list.items;
+    const detail = async (url: string) =>
+      activityDetailResponseSchema.parse((await get(url)).json());
+    expect(await detail(`/api/activities/${middle?.id}`)).toMatchObject({
+      previousId: newest?.id,
+      nextId: oldest?.id,
+    });
+    expect(await detail(`/api/activities/${middle?.id}?types=yoga`)).toMatchObject({
+      previousId: null,
+      nextId: null,
+    });
+    expect(await detail(`/api/activities/${newest?.id}`)).toMatchObject({ previousId: null });
+  });
+
+  it('answers 400 when to is before from', async () => {
+    const response = await get(
+      '/api/activities/00000000-0000-4000-8000-000000000000?from=2026-10-02&to=2026-10-01',
+    );
+    expect(response.statusCode).toBe(400);
   });
 
   it('answers 404 for an unknown id', async () => {

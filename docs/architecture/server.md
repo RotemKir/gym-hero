@@ -81,6 +81,12 @@ sequenceDiagram
 - Settings: `GARMIN_API_KEY` (optional, a missing key fails the sync with a clear message), `GARMIN_API_BASE_URL` and `GARMIN_REQUEST_TIMEOUT_MS`.
 - Sync runs on demand ("Sync now") and optionally on server start. No background scheduler in v1.
 
+## Activities
+- `GET /api/activities` takes `types` (repeatable), `from`, `to`, `limit` (default 10, at most 200) and `offset`. It answers `{ items, total }`, newest first. `from` and `to` are inclusive and compare against the local start date, not the UTC instant. A `to` before `from` answers 400.
+- `GET /api/activities/types` answers the distinct stored types, sorted.
+- `GET /api/activities/:id` answers one activity with all its details. An unknown or malformed id answers 404 `activity_not_found`.
+- The local start is returned as `yyyy-mm-ddThh:mm:ss` with no zone and is never converted. The schemas and the pure helpers (labels, durations, date range) live in `shared/src/activity.ts`.
+
 ## Testing seams
 - Services take injected dependencies; the Garmin client is replaced by a fake that serves the saved samples in `docs/samples/garmin/`.
 - Repository and API tests run against a real Postgres (throwaway test database/container), never mocks.

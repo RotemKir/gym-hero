@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { ButtonRings } from '../ui/Button.tsx';
 
 const items = [
-  { to: '/', label: 'Home', end: true },
+  { to: '/activities', label: 'Activities', end: false },
   { to: '/garmin', label: 'Garmin', end: false },
 ];
 

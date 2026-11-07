@@ -7,7 +7,12 @@ import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { createDatabase } from '../db/client.ts';
 import { activity, type NewActivityRow } from '../db/schema.ts';
-import { upsertActivities } from './activity-repository.ts';
+import {
+  findActivity,
+  listActivities,
+  listActivityTypes,
+  upsertActivities,
+} from './activity-repository.ts';
 
 const connection = createDatabase(testDatabaseUrl());
 const { db } = connection;
@@ -111,5 +116,131 @@ describe('activity constraints (real Postgres)', () => {
     await expect(
       upsertActivities(db, [activityRow({ aerobicEffect: 0, anaerobicEffect: 5 })]),
     ).resolves.toEqual({ newCount: 1, updatedCount: 0 });
+  });
+});
+
+describe('listActivities (real Postgres)', () => {
+  // Local start decides the date filter, so the UTC instant is set a day off on purpose.
+  async function seed() {
+    await upsertActivities(db, [
+      activityRow({
+        garminId: 1,
+        type: 'running',
+        startAt: new Date('2026-10-01T05:00:00Z'),
+        startLocal: '2026-10-01 08:00:00',
+        rawJson: { n: 1 },
+      }),
+      activityRow({
+        garminId: 2,
+        type: 'strength_training',
+        startAt: new Date('2026-10-01T21:30:00Z'),
+        startLocal: '2026-10-02 00:30:00',
+        rawJson: { n: 2 },
+      }),
+      activityRow({
+        garminId: 3,
+        type: 'yoga',
+        startAt: new Date('2026-10-05T10:00:00Z'),
+        startLocal: '2026-10-05 13:00:00',
+        rawJson: { n: 3 },
+      }),
+      activityRow({
+        garminId: 4,
+        type: 'running',
+        startAt: new Date('2026-10-09T10:00:00Z'),
+        startLocal: '2026-10-09 13:00:00',
+        rawJson: { n: 4 },
+      }),
+    ]);
+  }
+  const ids = async (query: Parameters<typeof listActivities>[1]) =>
+    (await listActivities(db, query)).rows.map((row) => row.garminId);
+  const all = { types: [], limit: 10, offset: 0 };
+
+  it('lists newest first with the total', async () => {
+    await seed();
+    const result = await listActivities(db, all);
+    expect(result.rows.map((row) => row.garminId)).toEqual([4, 3, 2, 1]);
+    expect(result.total).toBe(4);
+  });
+
+  it('returns one page and still counts all matches', async () => {
+    await seed();
+    const result = await listActivities(db, { ...all, limit: 2, offset: 2 });
+    expect(result.rows.map((row) => row.garminId)).toEqual([2, 1]);
+    expect(result.total).toBe(4);
+  });
+
+  it('returns no rows beyond the last page but keeps the total', async () => {
+    await seed();
+    const result = await listActivities(db, { ...all, offset: 40 });
+    expect(result).toMatchObject({ rows: [], total: 4 });
+  });
+
+  it('filters by any of several types', async () => {
+    await seed();
+    expect(await ids({ ...all, types: ['yoga', 'strength_training'] })).toEqual([3, 2]);
+  });
+
+  it('treats no type as all types', async () => {
+    await seed();
+    expect(await ids(all)).toHaveLength(4);
+  });
+
+  it('includes both ends of the date range by local start date', async () => {
+    await seed();
+    expect(await ids({ ...all, from: '2026-10-02', to: '2026-10-05' })).toEqual([3, 2]);
+  });
+
+  it('uses the local date, not the UTC date', async () => {
+    await seed();
+    expect(await ids({ ...all, from: '2026-10-01', to: '2026-10-01' })).toEqual([1]);
+  });
+
+  it('accepts an open end on either side', async () => {
+    await seed();
+    expect(await ids({ ...all, from: '2026-10-05' })).toEqual([4, 3]);
+    expect(await ids({ ...all, to: '2026-10-02' })).toEqual([2, 1]);
+  });
+
+  it('combines the type and date filters', async () => {
+    await seed();
+    expect(await ids({ ...all, types: ['running'], from: '2026-10-02' })).toEqual([4]);
+  });
+
+  it('keeps a stable order for activities that start at the same time', async () => {
+    await upsertActivities(db, [
+      activityRow({ garminId: 10, rawJson: { n: 10 } }),
+      activityRow({ garminId: 11, rawJson: { n: 11 } }),
+    ]);
+    const first = await ids(all);
+    expect(await ids(all)).toEqual(first);
+  });
+});
+
+describe('listActivityTypes (real Postgres)', () => {
+  it('lists each stored type once, sorted', async () => {
+    await upsertActivities(db, [
+      activityRow({ garminId: 1, type: 'yoga', rawJson: { n: 1 } }),
+      activityRow({ garminId: 2, type: 'running', rawJson: { n: 2 } }),
+      activityRow({ garminId: 3, type: 'yoga', rawJson: { n: 3 } }),
+    ]);
+    expect(await listActivityTypes(db)).toEqual(['running', 'yoga']);
+  });
+
+  it('is empty without activities', async () => {
+    expect(await listActivityTypes(db)).toEqual([]);
+  });
+});
+
+describe('findActivity (real Postgres)', () => {
+  it('finds an activity by id', async () => {
+    await upsertActivities(db, [activityRow()]);
+    const [stored] = await db.select().from(activity);
+    expect(await findActivity(db, stored?.id ?? '')).toEqual(stored);
+  });
+
+  it('returns null for an unknown id', async () => {
+    expect(await findActivity(db, '00000000-0000-4000-8000-000000000000')).toBeNull();
   });
 });

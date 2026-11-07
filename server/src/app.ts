@@ -4,7 +4,9 @@ import { healthResponseSchema } from '@gym-hero/shared';
 import { pingDatabase, type Database } from './db/client.ts';
 import { createUnconfiguredGarminClient, type GarminClient } from './garmin/garmin-client.ts';
 import { createSyncStore } from './repositories/sync-store.ts';
+import { registerActivityRoutes } from './routes/activity-routes.ts';
 import { registerSyncRoutes } from './routes/sync-routes.ts';
+import { createActivityService } from './services/activity-service.ts';
 import { createSyncService } from './services/sync-service.ts';
 
 export interface AppOptions {
@@ -43,6 +45,8 @@ export function buildApp(
     }
     return healthResponseSchema.parse({ status: 'ok', database: 'ok', ...buildInfo });
   });
+
+  registerActivityRoutes(app, createActivityService(db));
 
   registerSyncRoutes(
     app,

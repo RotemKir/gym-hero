@@ -1,3 +1,26 @@
+export {
+  PAGE_SIZE,
+  activityDetailSchema,
+  activityListItemSchema,
+  activityListResponseSchema,
+  activityQuerySchema,
+  activityTypeLabel,
+  activityTypesResponseSchema,
+  defaultDateRange,
+  effectLabel,
+  formatActivityDuration,
+  fromIsoDate,
+  formatIsoDate,
+  formatLocalDateTime,
+  parseDisplayDate,
+  toIsoDate,
+  zoneShares,
+  type ActivityDetail,
+  type ActivityListItem,
+  type ActivityListResponse,
+  type ActivityQuery,
+  type ActivityTypesResponse,
+} from './activity.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export {
   activeCalories,

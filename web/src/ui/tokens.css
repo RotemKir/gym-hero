@@ -28,7 +28,7 @@
   --data-label-color: var(--muted);
   --panel-title-color: var(--accent-d);
   --panel-title-rule-color: var(--rule);
-  --table-header-rule-color: var(--line);
+  --table-header-rule-color: var(--accent-d);
   --table-row-rule-color: var(--rule);
   --status-synced-color: var(--good);
   --status-error-color: var(--bad);
@@ -39,6 +39,13 @@
   --button-face-pressed-color: var(--panel-2);
   --button-face-current-color: var(--accent);
   --button-focus-ring-color: var(--onaccent);
+  --zone-1-color: var(--panel-2);
+  --zone-2-color: var(--line-light);
+  --zone-3-color: var(--accent);
+  --zone-4-color: var(--accent-d);
+  --zone-5-color: var(--line);
+  --scrollbar-track-color: var(--panel-2);
+  --scrollbar-thumb-color: var(--accent);
 
   /* Jersey 25 is the only font. It has one weight, so nothing may ask for bold. */
   --font-pixel: 'Jersey 25', 'Courier New', monospace;
@@ -60,6 +67,7 @@
   --button-press-offset: 2px;
   --space-page: 1rem;
   --space-panel: 1rem;
+  --control-height: 3.25rem; /* filter inputs, dropdown buttons and the Reset button */
   --side-nav-width: 11rem;
   --breakpoint-narrow: 700px; /* documentation only: media queries cannot read variables */
 }

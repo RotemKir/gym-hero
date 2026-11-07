@@ -1,0 +1,569 @@
+/* Scrolling lists, filters, popups, the calendar and details (UC-02). Class names follow docs/design-brief.md. */
+
+/* Page that fills the window: only the list inside the panel scrolls. */
+#root:has(.page-fill) {
+  height: 100vh;
+}
+
+.page-fill {
+  min-height: 0;
+}
+
+.page-fill .page-layout {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.page-fill .page-content {
+  min-height: 0;
+}
+
+.panel-fill,
+.panel-fill > .panel-ring-middle,
+.panel-fill > .panel-ring-middle > .panel-ring-inner,
+.panel-fill .panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@media (max-width: 700px) {
+  #root:has(.page-fill) {
+    height: auto;
+  }
+
+  .panel-fill .grid-scroll,
+  .panel-fill .details-scroll {
+    flex: none;
+  }
+}
+
+.grid-scroll,
+.details-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: auto;
+  scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);
+}
+
+.grid-scroll::-webkit-scrollbar,
+.details-scroll::-webkit-scrollbar {
+  width: 18px;
+  height: 18px;
+}
+
+.grid-scroll::-webkit-scrollbar-track,
+.details-scroll::-webkit-scrollbar-track {
+  background: var(--scrollbar-track-color);
+  border-left: var(--border-step) solid var(--line);
+}
+
+.grid-scroll::-webkit-scrollbar-thumb,
+.details-scroll::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb-color);
+  border: var(--border-step) solid var(--line);
+  box-shadow: inset 0 0 0 var(--border-step) var(--line-light);
+}
+
+.grid-scroll::-webkit-scrollbar-thumb:hover,
+.details-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-d);
+}
+
+.grid-scroll::-webkit-scrollbar-thumb:active,
+.details-scroll::-webkit-scrollbar-thumb:active {
+  background: var(--line);
+}
+
+.grid-scroll::-webkit-scrollbar-corner,
+.details-scroll::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track-color);
+}
+
+.grid-scroll .data-table-header-cell {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+
+/* Rows that open the details */
+.data-table-row-link {
+  cursor: pointer;
+}
+
+.data-table-row-link:hover .data-table-cell {
+  background: var(--panel-2);
+}
+
+.data-table-row-link:focus-visible {
+  outline: var(--border-step) solid var(--accent-d);
+  outline-offset: calc(-1 * var(--border-step));
+}
+
+/* Filter bar: one line, each label on the left of its control. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.filter-field {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter-label {
+  color: var(--data-label-color);
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-ring,
+.input-ring-middle,
+.input-ring-inner {
+  display: block;
+  padding: var(--border-step);
+  clip-path: polygon(
+    0 var(--border-step),
+    var(--border-step) var(--border-step),
+    var(--border-step) 0,
+    calc(100% - var(--border-step)) 0,
+    calc(100% - var(--border-step)) var(--border-step),
+    100% var(--border-step),
+    100% calc(100% - var(--border-step)),
+    calc(100% - var(--border-step)) calc(100% - var(--border-step)),
+    calc(100% - var(--border-step)) 100%,
+    var(--border-step) 100%,
+    var(--border-step) calc(100% - var(--border-step)),
+    0 calc(100% - var(--border-step))
+  );
+}
+
+.input-ring {
+  background: var(--line);
+}
+
+.input-ring-middle {
+  background: var(--line-light);
+}
+
+.input-ring-inner {
+  background: var(--accent-d);
+}
+
+.input-ring:focus-within {
+  background: var(--button-focus-ring-color);
+}
+
+.filter-input {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 13rem;
+  height: calc(var(--control-height) - 6 * var(--border-step));
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: var(--chartbg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-data);
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filter-input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 var(--border-step) var(--bad);
+}
+
+/* The Reset button shares the control height. */
+.filter-bar .button-face {
+  display: flex;
+  align-items: center;
+  height: calc(var(--control-height) - 6 * var(--border-step));
+  padding: 0 1.25rem;
+  font-size: var(--text-data);
+}
+
+.filter-error {
+  margin: 0.5rem 0 0;
+  color: var(--bad);
+  font-size: var(--text-label);
+}
+
+.filter-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  /* Fixed, so the layout never shifts when the chips change. */
+  min-height: 1.7rem;
+  margin-top: 0.5rem;
+}
+
+.filter-chip {
+  padding: 0 0.5rem;
+  background: var(--accent);
+  color: var(--onaccent);
+  font-size: var(--text-label);
+}
+
+.filter-chip-all {
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.filter-rule {
+  flex: none;
+  height: var(--border-step);
+  margin: 0.75rem 0 0.5rem;
+  background: var(--rule);
+}
+
+/* Popups use the panel border and open under their input. */
+.popup,
+.popup-ring-middle,
+.popup-ring-inner {
+  display: block;
+  padding: var(--border-step);
+  clip-path: polygon(
+    0 var(--border-step),
+    var(--border-step) var(--border-step),
+    var(--border-step) 0,
+    calc(100% - var(--border-step)) 0,
+    calc(100% - var(--border-step)) var(--border-step),
+    100% var(--border-step),
+    100% calc(100% - var(--border-step)),
+    calc(100% - var(--border-step)) calc(100% - var(--border-step)),
+    calc(100% - var(--border-step)) 100%,
+    var(--border-step) 100%,
+    var(--border-step) calc(100% - var(--border-step)),
+    0 calc(100% - var(--border-step))
+  );
+}
+
+.popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 3;
+  margin-top: 4px;
+  background: var(--line);
+}
+
+.popup-ring-middle {
+  background: var(--line-light);
+}
+
+.popup-ring-inner {
+  background: var(--accent-d);
+}
+
+.type-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 12rem;
+  max-height: 60vh;
+  padding: 0.4rem 0.6rem;
+  overflow: auto;
+  background: var(--chartbg);
+  color: var(--text);
+  scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color);
+}
+
+.type-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: var(--text-data);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.type-option input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--accent-d);
+}
+
+/* Calendar (react-day-picker with our class names) */
+.date-picker {
+  position: relative;
+  width: 23rem;
+  max-width: 90vw;
+  padding: 0.6rem;
+  background: var(--chartbg);
+  color: var(--text);
+  font-size: var(--text-data);
+}
+
+.date-picker-root {
+  position: relative;
+}
+
+.date-picker-head {
+  display: flex;
+  align-items: center;
+  height: 2.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.date-picker-title {
+  color: var(--accent-d);
+}
+
+.date-picker-nav-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.date-picker-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: var(--border-step) solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.date-picker-nav:hover {
+  background: var(--line-light);
+}
+
+.date-picker-chevron {
+  width: 1rem;
+  height: 1rem;
+  fill: currentcolor;
+}
+
+.date-picker-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+.date-picker-weekday {
+  padding-bottom: 0.2rem;
+  border-bottom: 2px solid var(--rule);
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: 400;
+  text-align: center;
+}
+
+.date-picker-cell {
+  padding: 0;
+  text-align: center;
+}
+
+.date-picker-day {
+  width: 100%;
+  height: 2.4rem;
+  padding: 0;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.date-picker-day:hover:not(:disabled) {
+  background: var(--line-light);
+}
+
+.date-picker-day:focus-visible {
+  outline: var(--border-step) solid var(--accent-d);
+  outline-offset: -2px;
+}
+
+.date-picker-day-outside .date-picker-day {
+  color: var(--muted);
+}
+
+.date-picker-day-range .date-picker-day {
+  background: var(--panel-2);
+}
+
+.date-picker-day-today .date-picker-day {
+  border-color: var(--accent-d);
+}
+
+.date-picker-day-selected .date-picker-day,
+.date-picker-day-selected .date-picker-day:hover {
+  background: var(--accent);
+  color: var(--onaccent);
+}
+
+.date-picker-day-disabled .date-picker-day {
+  color: var(--rule);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.date-picker-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--rule);
+}
+
+.date-picker-link {
+  padding: 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--accent-d);
+  font: inherit;
+  font-size: var(--text-heading);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.date-picker-link:disabled {
+  color: var(--rule);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Pager */
+.pager {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pager-info {
+  color: var(--data-label-color);
+}
+
+.pager-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.pager .button:disabled {
+  cursor: not-allowed;
+}
+
+/* Details */
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+
+.details-field {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--rule);
+}
+
+.details-field dt {
+  color: var(--data-label-color);
+  font-size: var(--text-label);
+}
+
+.details-field dd {
+  min-height: 1.6rem;
+  margin: 0;
+  color: var(--data-value-color);
+  font-size: var(--text-data);
+}
+
+.details-field-missing dd {
+  color: var(--data-label-color);
+}
+
+.details-section-title {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--data-label-color);
+  font-size: var(--text-label);
+}
+
+.zone-columns {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.zone-column {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.25rem;
+  border-top: 6px solid var(--zone-color);
+}
+
+.zone-1 {
+  --zone-color: var(--zone-1-color);
+}
+
+.zone-2 {
+  --zone-color: var(--zone-2-color);
+}
+
+.zone-3 {
+  --zone-color: var(--zone-3-color);
+}
+
+.zone-4 {
+  --zone-color: var(--zone-4-color);
+}
+
+.zone-5 {
+  --zone-color: var(--zone-5-color);
+}
+
+.zone-column-name {
+  color: var(--data-label-color);
+  font-size: var(--text-label);
+}
+
+.zone-column-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.zone-column-time {
+  color: var(--data-value-color);
+}
+
+.zone-column-share {
+  color: var(--data-label-color);
+  font-size: var(--text-label);
+}
+
+@media (max-width: 700px) {
+  .zone-columns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -1,14 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ActivitiesPage } from './features/activities/ActivitiesPage.tsx';
+import { ActivityDetailsPage } from './features/activities/ActivityDetailsPage.tsx';
 import { GarminPage } from './features/garmin/GarminPage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
-import { HomePage } from './pages/HomePage.tsx';
 import { DevBanner } from './ui/DevBanner.tsx';
 import './ui/tokens.css';
 import './ui/base.css';
 import './ui/components.css';
+import './ui/lists.css';
 
 if (import.meta.env.DEV) {
   document.title = `DEV - ${document.title}`;
@@ -27,7 +29,9 @@ createRoot(root).render(
       <BrowserRouter>
         <Routes>
           <Route element={<AppLayout />}>
-            <Route index element={<HomePage />} />
+            <Route index element={<Navigate to="/activities" replace />} />
+            <Route path="activities" element={<ActivitiesPage />} />
+            <Route path="activities/:id" element={<ActivityDetailsPage />} />
             <Route path="garmin" element={<GarminPage />} />
           </Route>
         </Routes>

@@ -1,0 +1,149 @@
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  activityDetailSchema,
+  activityListResponseSchema,
+  activityTypesResponseSchema,
+} from '@gym-hero/shared';
+import { activityRow } from '../../test/activity-fixtures.ts';
+import { resetDatabase } from '../../test/reset-database.ts';
+import { testDatabaseUrl } from '../../test/test-database.ts';
+import { buildApp } from '../app.ts';
+import { createDatabase } from '../db/client.ts';
+import { upsertActivities } from '../repositories/activity-repository.ts';
+
+const connection = createDatabase(testDatabaseUrl());
+const { db } = connection;
+
+beforeEach(() => resetDatabase(db));
+afterAll(() => connection.close());
+
+async function get(url: string) {
+  const app = buildApp(db);
+  const response = await app.inject({ method: 'GET', url });
+  await app.close();
+  return response;
+}
+
+async function seedMany(count: number) {
+  await upsertActivities(
+    db,
+    Array.from({ length: count }, (_, i) =>
+      activityRow({
+        garminId: i + 1,
+        startAt: new Date(Date.UTC(2026, 9, 1 + i, 10)),
+        startLocal: `2026-10-${String(1 + i).padStart(2, '0')} 13:00:00`,
+        rawJson: { n: i },
+      }),
+    ),
+  );
+}
+
+describe('GET /api/activities', () => {
+  it('answers the first 10 newest first with the total', async () => {
+    await seedMany(12);
+    const response = await get('/api/activities');
+    expect(response.statusCode).toBe(200);
+    const body = activityListResponseSchema.parse(response.json());
+    expect(body.total).toBe(12);
+    expect(body.items).toHaveLength(10);
+    expect(body.items[0]?.startLocal).toBe('2026-10-12T13:00:00');
+  });
+
+  it('pages with limit and offset', async () => {
+    await seedMany(12);
+    const body = activityListResponseSchema.parse((await get('/api/activities?offset=10')).json());
+    expect(body.items).toHaveLength(2);
+    expect(body.total).toBe(12);
+  });
+
+  it('filters by repeated types and by dates', async () => {
+    await upsertActivities(db, [
+      activityRow({ garminId: 1, type: 'running', startLocal: '2026-10-01 08:00:00' }),
+      activityRow({
+        garminId: 2,
+        type: 'yoga',
+        startLocal: '2026-10-02 08:00:00',
+        rawJson: { a: 1 },
+      }),
+      activityRow({
+        garminId: 3,
+        type: 'cycling',
+        startLocal: '2026-10-03 08:00:00',
+        rawJson: { a: 2 },
+      }),
+    ]);
+    const response = await get('/api/activities?types=running&types=yoga&from=2026-10-02');
+    const body = activityListResponseSchema.parse(response.json());
+    expect(body.items.map((item) => item.type)).toEqual(['yoga']);
+  });
+
+  it('answers an empty page when nothing matches', async () => {
+    const body = activityListResponseSchema.parse((await get('/api/activities')).json());
+    expect(body).toEqual({ items: [], total: 0 });
+  });
+
+  it('answers 400 when to is before from', async () => {
+    const response = await get('/api/activities?from=2026-10-02&to=2026-10-01');
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ error: { code: 'invalid_request' } });
+  });
+
+  it('answers 400 for a bad limit', async () => {
+    expect((await get('/api/activities?limit=0')).statusCode).toBe(400);
+  });
+});
+
+describe('GET /api/activities/types', () => {
+  it('lists the stored types', async () => {
+    await upsertActivities(db, [
+      activityRow({ garminId: 1, type: 'yoga' }),
+      activityRow({ garminId: 2, type: 'running', rawJson: { a: 1 } }),
+    ]);
+    const body = activityTypesResponseSchema.parse((await get('/api/activities/types')).json());
+    expect(body.types).toEqual(['running', 'yoga']);
+  });
+});
+
+describe('GET /api/activities/:id', () => {
+  async function storedId() {
+    const list = activityListResponseSchema.parse((await get('/api/activities')).json());
+    return list.items[0]?.id ?? '';
+  }
+
+  it('answers every detail of an activity', async () => {
+    await upsertActivities(db, [activityRow()]);
+    const response = await get(`/api/activities/${await storedId()}`);
+    expect(response.statusCode).toBe(200);
+    expect(activityDetailSchema.parse(response.json())).toMatchObject({
+      type: 'strength_training',
+      startLocal: '2026-10-29T19:00:59',
+      durationS: 3574,
+      calories: 497,
+      avgHr: 139,
+      aerobicEffect: 3.8,
+      hrZonesS: [367, 443, 1053, 1363, 346],
+    });
+  });
+
+  it('answers nulls for missing values and no zones', async () => {
+    await upsertActivities(db, [
+      activityRow({ calories: null, aerobicEffect: null, hrZone3S: null }),
+    ]);
+    const response = await get(`/api/activities/${await storedId()}`);
+    expect(activityDetailSchema.parse(response.json())).toMatchObject({
+      calories: null,
+      aerobicEffect: null,
+      hrZonesS: null,
+    });
+  });
+
+  it('answers 404 for an unknown id', async () => {
+    const response = await get('/api/activities/00000000-0000-4000-8000-000000000000');
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ error: { code: 'activity_not_found' } });
+  });
+
+  it('answers 404 for a malformed id', async () => {
+    expect((await get('/api/activities/abc')).statusCode).toBe(404);
+  });
+});

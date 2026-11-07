@@ -34,6 +34,8 @@ Reference draft: `docs/ui-draft.html`.
 | `--text-note` | 17px | The version footer and fine print |
 | `--text-wordmark` | 48px | The wordmark |
 
+Controls also use `--control-height` (3.25rem).
+
 ## Colour roles
 Components use these role tokens. They point at the palette, so a colour change happens in one place.
 
@@ -43,7 +45,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--data-label-color` | `--muted` | Labels such as "Last sync:" and table headers |
 | `--panel-title-color` | `--accent-d` | Panel titles |
 | `--panel-title-rule-color` | `--rule` | The rule under a panel title |
-| `--table-header-rule-color` | `--line` | The rule under the table header row |
+| `--table-header-rule-color` | `--accent-d` | The rule under the table header row |
 | `--table-row-rule-color` | `--rule` | The rules between table rows |
 | `--status-synced-color` | `--good` | Status dot for a successful run |
 | `--status-error-color` | `--bad` | Status dot and text for a failed run |
@@ -53,7 +55,10 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--button-face-hover-color` | `--line-light` | Button face on hover |
 | `--button-face-pressed-color` | `--panel-2` | Button face while pressed |
 | `--button-face-current-color` | `--accent` | Navigation button for the current page |
-| `--button-focus-ring-color` | `--onaccent` | Outer ring of a button that has keyboard focus |
+| `--button-focus-ring-color` | `--onaccent` | Outer ring of a button or input that has keyboard focus |
+| `--zone-1-color` to `--zone-5-color` | `--panel-2`, `--line-light`, `--accent`, `--accent-d`, `--line` | Heart-rate zone stripes, light to dark |
+| `--scrollbar-track-color` | `--panel-2` | Scrollbar track |
+| `--scrollbar-thumb-color` | `--accent` | Scrollbar thumb, `--accent-d` on hover and `--line` while dragged |
 
 ## Brand and layout (decided, see `style-guide.html`)
 - Wordmark: plain "Gym Hero" in Jersey 25 at 48px, white on `--accent` with a 3px hard `--line` shadow bottom-right. No drawn logo mark.
@@ -76,6 +81,28 @@ Components use these role tokens. They point at the palette, so a colour change 
 - Focus (keyboard only): the outer ring turns `--onaccent`. An outline cannot be used because the stepped-corner `clip-path` cuts it off.
 - Disabled while an action runs: grey face, muted label, `cursor: progress`, no hover or press effect.
 - The navigation button of the current page uses `--accent` with a white label.
+
+## Filters, inputs and popups (UC-02)
+- A filter bar is one line. Each label sits on the left of its control. It wraps on a phone.
+- Inputs, dropdown buttons and the Reset button share one height token, `--control-height` (3.25rem), with 24px text (`--text-data`).
+- An input uses the same three-ring stepped border as a button. The outer ring turns `--button-focus-ring-color` on keyboard focus. An invalid input shows a `--bad` inset border and an error message in `--bad` under the bar.
+- Selected filter values show as chips (`--accent` face, white text, `--text-label`) on a row under the bar.
+- Popups, such as the type menu and the calendar, use the panel border style and sit under their input. The popup is a sibling of the input frame, because the frame's clip-path would cut it off.
+- Calendar: 24px text, week starts on Monday, today has an outline, the selected day is `--accent` with white text, days between From and To are `--panel-2`, and disabled days are `--rule` and struck through. The Clear date and Today links use `--text-heading`.
+
+## Scrollbar
+- Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
+- Only WebKit browsers draw this. Firefox gets `scrollbar-color` with the same two colours.
+
+## Scrolling panels
+- A page with a long list uses one panel that fills the page height. The title, filters and pager stay in place and only the list scrolls. The table header row is sticky.
+
+## Heart-rate zones
+- The zones appear as five columns, one per zone. Each has a stripe in the zone colour, the zone name in `--data-label-color`, then the time in `--data-value-color` and the percentage of the total in `--data-label-color` on the same line.
+- On a phone the columns wrap to two per row.
+
+## Training effect
+- Aerobic and anaerobic effect are shown as text only: No benefit, Minor, Maintaining, Improving, Highly improving or Overreaching. There are no bars or numbers.
 
 ## Status
 - Status is plain text followed by a filled circle on its right, never a coloured tag.
@@ -100,6 +127,13 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Error message | `error-message` | |
 | Data table | `data-table`, `data-table-header-row`, `data-table-header-cell`, `data-table-row`, `data-table-cell` | Numeric columns add `data-table-cell-number` |
 | Empty state | `empty-state` | |
+| Filter bar | `filter-bar`, `filter-field`, `filter-label`, `filter-input`, `filter-reset`, `filter-chips-row`, `filter-chip`, `filter-error` | |
+| Input frame | `input-ring`, `input-ring-middle`, `input-ring-inner` | Same rings as a button |
+| Popup | `popup`, `popup-ring-middle`, `popup-ring-inner` | Wraps `type-menu` or `date-picker` |
+| Calendar | `date-picker`, `date-picker-day`, `date-picker-day-selected`, `date-picker-day-today`, `date-picker-day-range` | Also `date-picker-nav`, `date-picker-link` |
+| Scrolling area | `grid-scroll`, `details-scroll` | |
+| Pager | `pager`, `pager-info`, `pager-buttons` | |
+| Details | `details-grid`, `details-field`, `zone-columns`, `zone-column` | |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useMatch } from 'react-router-dom';
 import { fetchHealth } from '../api/health.ts';
 import { SyncButton } from '../features/garmin/SyncButton.tsx';
 import { formatBuildInfo } from '../ui/build-info.ts';
@@ -9,9 +9,11 @@ import { SideNav } from './SideNav.tsx';
 
 export function AppLayout() {
   const { data: health } = useQuery({ queryKey: ['health'], queryFn: fetchHealth });
+  // Long lists scroll inside one panel that fills the window (docs/design-brief.md).
+  const fillsPage = useMatch('/activities/*') !== null;
 
   return (
-    <main className="page">
+    <main className={fillsPage ? 'page page-fill' : 'page'}>
       <Panel as="header" className="title-panel">
         <h1>
           <Wordmark />

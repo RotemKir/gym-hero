@@ -1,13 +1,18 @@
+import { useState, type KeyboardEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   activityTypeLabel,
   effectLabel,
   formatActivityDuration,
   formatLocalDateTime,
+  STRENGTH_ACTIVITY_TYPE,
   zoneShares,
   type ActivityDetail,
 } from '@gym-hero/shared';
 import { Panel } from '../../ui/Panel.tsx';
+import { nextTabIndex } from '../../ui/tabs.ts';
+import { SetsTab } from '../sets/SetsTab.tsx';
+import { useSets } from '../sets/use-sets.ts';
 import { useActivity } from './use-activity.ts';
 
 const DASH = '-';
@@ -52,6 +57,91 @@ function Zones({ zonesS }: { zonesS: ActivityDetail['hrZonesS'] }) {
   );
 }
 
+type TabName = 'details' | 'sets';
+
+const tabId = (name: TabName) => `tab-${name}`;
+const panelId = (name: TabName) => `panel-${name}`;
+
+function DetailsPanel({ data }: { data: ActivityDetail }) {
+  const [tab, setTab] = useState<TabName>('details');
+  const hasSets = data.type === STRENGTH_ACTIVITY_TYPE;
+  const sets = useSets(data.id, hasSets);
+  const tabs: TabName[] = ['details', 'sets'];
+  const title = <h2 className="panel-title">{activityTypeLabel(data.type)}</h2>;
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const next = nextTabIndex(tabs.indexOf(tab), tabs.length, event.key);
+    const target = next === null ? undefined : tabs[next];
+    if (target) {
+      event.preventDefault();
+      setTab(target);
+      document.getElementById(tabId(target))?.focus();
+    }
+  };
+
+  const tabLabel = (name: TabName) => {
+    if (name === 'details') {
+      return 'Details';
+    }
+    const count = sets.data?.items.length;
+    return count ? `Sets (${count})` : 'Sets';
+  };
+
+  return (
+    <Panel className="panel-fill">
+      {hasSets ? (
+        <div className="title-row">
+          {title}
+          <span className="title-divider" aria-hidden="true" />
+          <div className="tabs" role="tablist" onKeyDown={onKeyDown}>
+            {tabs.map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                className="tab"
+                id={tabId(name)}
+                aria-selected={tab === name}
+                aria-controls={panelId(name)}
+                tabIndex={tab === name ? 0 : -1}
+                onClick={() => setTab(name)}
+              >
+                {tabLabel(name)}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        title
+      )}
+      {tab === 'sets' && hasSets ? (
+        <SetsTab activityId={data.id} panelId={panelId('sets')} tabId={tabId('sets')} />
+      ) : (
+        <div
+          className="details-scroll"
+          role={hasSets ? 'tabpanel' : undefined}
+          id={hasSets ? panelId('details') : undefined}
+          aria-labelledby={hasSets ? tabId('details') : undefined}
+        >
+          <dl className="details-grid">
+            {fields(data).map(([label, value]) => (
+              <div
+                className={value === DASH ? 'details-field details-field-missing' : 'details-field'}
+                key={label}
+              >
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3 className="details-section-title">Time in heart-rate zones</h3>
+          <Zones zonesS={data.hrZonesS} />
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 export function ActivityDetailsPage() {
   const { id = '' } = useParams();
   const { data, error, isPending } = useActivity(id);
@@ -73,24 +163,6 @@ export function ActivityDetailsPage() {
     );
   }
 
-  return (
-    <Panel className="panel-fill">
-      <h2 className="panel-title">{activityTypeLabel(data.type)}</h2>
-      <div className="details-scroll">
-        <dl className="details-grid">
-          {fields(data).map(([label, value]) => (
-            <div
-              className={value === DASH ? 'details-field details-field-missing' : 'details-field'}
-              key={label}
-            >
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <h3 className="details-section-title">Time in heart-rate zones</h3>
-        <Zones zonesS={data.hrZonesS} />
-      </div>
-    </Panel>
-  );
+  // The key resets the tab to Details when Previous or Next opens another activity.
+  return <DetailsPanel key={data.id} data={data} />;
 }

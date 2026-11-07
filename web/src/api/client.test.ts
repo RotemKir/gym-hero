@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { ApiError, apiGet, apiPost } from './client.ts';
+import { ApiError, apiDelete, apiGet, apiPatch, apiPost } from './client.ts';
 
 const schema = z.object({ name: z.string() });
 
@@ -42,5 +42,50 @@ describe('apiPost', () => {
     const error = await apiPost('/api/thing', schema).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 409, message: 'POST /api/thing failed with 409' });
+  });
+});
+
+describe('apiPost with a body', () => {
+  it('sends the body as JSON', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ name: 'x' }));
+    vi.stubGlobal('fetch', fetchMock);
+    await apiPost('/api/thing', schema, { name: 'x' });
+    expect(fetchMock).toHaveBeenCalledWith('/api/thing', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{"name":"x"}',
+    });
+  });
+});
+
+describe('apiPatch', () => {
+  it('sends a PATCH with the body and returns the parsed answer', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ name: 'y' }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(apiPatch('/api/thing/1', schema, { name: 'y' })).resolves.toEqual({ name: 'y' });
+    expect(fetchMock).toHaveBeenCalledWith('/api/thing/1', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: '{"name":"y"}',
+    });
+  });
+
+  it('throws ApiError on a 404', async () => {
+    stubFetch(new Response('', { status: 404 }));
+    await expect(apiPatch('/api/thing/1', schema, {})).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('apiDelete', () => {
+  it('resolves on 204', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(apiDelete('/api/thing/1')).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith('/api/thing/1', { method: 'DELETE' });
+  });
+
+  it('throws ApiError on a 404', async () => {
+    stubFetch(new Response('', { status: 404 }));
+    await expect(apiDelete('/api/thing/1')).rejects.toMatchObject({ status: 404 });
   });
 });

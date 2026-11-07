@@ -44,6 +44,8 @@
   --zone-3-color: var(--accent);
   --zone-4-color: var(--accent-d);
   --zone-5-color: var(--line);
+  --dialog-backdrop-color: var(--bg);
+  --dialog-fade-duration: 0.2s;
   --scrollbar-track-color: var(--panel-2);
   --scrollbar-thumb-color: var(--accent);
 

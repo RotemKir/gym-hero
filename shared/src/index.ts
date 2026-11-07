@@ -24,6 +24,22 @@ export {
   type ActivityQuery,
   type ActivityTypesResponse,
 } from './activity.ts';
+export {
+  EXERCISE_NAME_MAX,
+  STRENGTH_ACTIVITY_TYPE,
+  activitySetSchema,
+  activitySetsResponseSchema,
+  createExerciseBodySchema,
+  exerciseNameKey,
+  exerciseSchema,
+  exercisesResponseSchema,
+  normalizeExerciseName,
+  setBodySchema,
+  type ActivitySet,
+  type ActivitySetsResponse,
+  type Exercise,
+  type ExercisesResponse,
+} from './exercise.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export {
   activeCalories,

@@ -5,8 +5,12 @@ import { pingDatabase, type Database } from './db/client.ts';
 import { createUnconfiguredGarminClient, type GarminClient } from './garmin/garmin-client.ts';
 import { createSyncStore } from './repositories/sync-store.ts';
 import { registerActivityRoutes } from './routes/activity-routes.ts';
+import { registerExerciseRoutes } from './routes/exercise-routes.ts';
+import { registerSetRoutes } from './routes/set-routes.ts';
 import { registerSyncRoutes } from './routes/sync-routes.ts';
 import { createActivityService } from './services/activity-service.ts';
+import { createExerciseService } from './services/exercise-service.ts';
+import { createSetService } from './services/set-service.ts';
 import { createSyncService } from './services/sync-service.ts';
 
 export interface AppOptions {
@@ -47,6 +51,9 @@ export function buildApp(
   });
 
   registerActivityRoutes(app, createActivityService(db));
+
+  registerExerciseRoutes(app, createExerciseService(db));
+  registerSetRoutes(app, createSetService(db));
 
   registerSyncRoutes(
     app,

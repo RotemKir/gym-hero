@@ -56,6 +56,8 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--button-face-current-color` | `--accent` | Navigation button for the current page |
 | `--button-focus-ring-color` | `--onaccent` | Outer ring of a button or input that has keyboard focus |
 | `--zone-1-color` to `--zone-5-color` | `--panel-2`, `--line-light`, `--accent`, `--accent-d`, `--line` | Heart-rate zone stripes, light to dark |
+| `--dialog-backdrop-color` | `--bg` | The backdrop behind a modal dialog, at 85% opacity |
+| `--dialog-fade-duration` | 0.2s | The fade in and out of a modal dialog and its backdrop |
 | `--scrollbar-track-color` | `--panel-2` | Scrollbar track |
 | `--scrollbar-thumb-color` | `--accent` | Scrollbar thumb, `--accent-d` on hover and `--line` while dragged |
 
@@ -94,6 +96,19 @@ Components use these role tokens. They point at the palette, so a colour change 
 - Back reads `<- Back` and returns to the grid with its filters and page. Previous reads `< Previous` and Next reads `Next >`. Use the ASCII `<` and `>` for all three, because typographic arrows render at a different size in Jersey 25.
 - Previous and Next follow the grid order, newest first. Previous opens the next newer activity and Next the next older one. Previous is disabled on the newest and Next on the oldest, with the disabled button style.
 - On a phone the group wraps with the other title panel actions.
+
+## Tabs and the sets list (UC-03)
+- **Title row:** on a page with tabs, the panel title, a vertical divider and the tabs sit on one row with a `--rule` line under it. The divider is a 3px `--rule` bar. On a phone the divider is hidden and the tabs wrap under the title.
+- **Tabs:** plain text in `--text-data`, `--muted` by default. The current tab is `--accent-d` with a 3px underline of the same colour, drawn over the row's rule. Hover turns a tab `--accent-d`. Keyboard focus shows a 3px `--accent-d` outline inside the tab. There are no button faces.
+- **Page fill:** the panel fills the window height. The title row stays in place and only the content under it scrolls, with the themed scrollbar.
+- **Exercise picker:** a button in the input frame, with a caret on its right. It shows the value, or a prompt in `--data-label-color` when empty. It opens a modal dialog, because an inline dropdown is too cramped for a long list and for a phone.
+- **Picker dialog:** a panel, 36rem wide at most and 34rem tall at most, centred horizontally and 6vh from the top. A backdrop in `--dialog-backdrop-color` at 85% opacity covers the page. The panel holds a title row (the panel title and a Close button), a search field in the input frame, then the scrolling list with the themed scrollbar. The height is fixed, so the dialog does not change size while the list is filtered. The dialog and its backdrop fade in and out over `--dialog-fade-duration` (0.2s). The dialog stays on screen until the fade out ends, and it ignores input meanwhile.
+- **Picker rows:** a matching row is plain text, the current choice has a `>` before it, the row under the cursor or arrow key is `--panel-2`, and the `Add "text"` row sits under a `--rule` line in `--accent-d`.
+- **Value field:** where an exercise picker sits inside a list row, it shows as plain text in `--data-value-color`. The frame, the caret and the field face appear on hover and on keyboard focus. The outer ring turns `--button-focus-ring-color` on focus. On a device without hover the frame and caret are always visible.
+- **Row panels:** a list of editable items is a vertical stack of small panels, each with the three-ring border, a `--chartbg` face and 0.75rem between them.
+- **Empty row panel:** the last panel of such a list is empty and ready for the next item. It has a `--panel-2` face, and its field always shows the frame and the caret.
+- **Icon button:** a square 2.6rem button with the button rings and a red (`--bad`) pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The remove button is a minus, a bar 20px wide and 4px tall. It needs an accessible name and a tooltip, because it has no text.
+- **Status message:** a short `--good` message in `--text-label` inside the empty row panel, such as Saved or Removed. It fades after about two seconds and is announced as a status.
 
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
@@ -140,6 +155,12 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Pager | `pager`, `pager-info`, `pager-buttons` | |
 | Details | `details-grid`, `details-field`, `zone-columns`, `zone-column` | |
 | Details navigation | `button` in `title-panel-actions` | Back, Previous and Next; no extra class |
+| Title row and tabs | `title-row`, `title-divider`, `tabs`, `tab` | Current tab has `aria-selected="true"` |
+| Exercise picker | `picker`, `picker-field`, `picker-placeholder`, `picker-caret`, `picker-in-row` | Reuses the `input-ring` frame |
+| Picker dialog | `picker-dialog`, `picker-head`, `picker-search`, `picker-search-input`, `picker-results`, `picker-list`, `picker-option`, `picker-option-active`, `picker-option-new` | A native `dialog` that wraps a `panel` |
+| Sets | `set-list`, `set-panel`, `set-panel-new`, `set-number`, `set-scroll`, `set-error` | One `panel` style row per set, and `set-panel-new` for the empty one at the end |
+| Icon button | `icon-button` | Square, with a glyph in `icon-button-glyph` |
+| Status message | `status-message` | In the empty row panel |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)

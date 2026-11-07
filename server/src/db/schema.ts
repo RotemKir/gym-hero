@@ -90,3 +90,31 @@ export type ActivityRow = typeof activity.$inferSelect;
 export type NewActivityRow = typeof activity.$inferInsert;
 export type SyncRunRow = typeof syncRun.$inferSelect;
 export type NewSyncRunRow = typeof syncRun.$inferInsert;
+
+export const exercise = pgTable('exercise', {
+  id: uuid().primaryKey().defaultRandom(),
+  // The display name after trimming and collapsing spaces.
+  name: text().notNull(),
+  // The lower-cased name. Unique, so two names never differ only by case.
+  nameKey: text('name_key').notNull().unique(),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+});
+
+// Named activity_set because `set` is a reserved word in SQL.
+export const activitySet = pgTable(
+  'activity_set',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    activityId: uuid('activity_id')
+      .notNull()
+      .references(() => activity.id, { onDelete: 'cascade' }),
+    exerciseId: uuid('exercise_id')
+      .notNull()
+      .references(() => exercise.id, { onDelete: 'restrict' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [index('activity_set_exercise_id_idx').on(table.exerciseId)],
+);
+
+export type ExerciseRow = typeof exercise.$inferSelect;
+export type ActivitySetRow = typeof activitySet.$inferSelect;

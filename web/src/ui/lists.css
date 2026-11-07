@@ -35,13 +35,16 @@
   }
 
   .panel-fill .grid-scroll,
-  .panel-fill .details-scroll {
+  .panel-fill .details-scroll,
+  .panel-fill .set-scroll {
     flex: none;
   }
 }
 
 .grid-scroll,
-.details-scroll {
+.details-scroll,
+.set-scroll,
+.picker-results {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -50,36 +53,48 @@
 }
 
 .grid-scroll::-webkit-scrollbar,
-.details-scroll::-webkit-scrollbar {
+.details-scroll::-webkit-scrollbar,
+.set-scroll::-webkit-scrollbar,
+.picker-results::-webkit-scrollbar {
   width: 18px;
   height: 18px;
 }
 
 .grid-scroll::-webkit-scrollbar-track,
-.details-scroll::-webkit-scrollbar-track {
+.details-scroll::-webkit-scrollbar-track,
+.set-scroll::-webkit-scrollbar-track,
+.picker-results::-webkit-scrollbar-track {
   background: var(--scrollbar-track-color);
   border-left: var(--border-step) solid var(--line);
 }
 
 .grid-scroll::-webkit-scrollbar-thumb,
-.details-scroll::-webkit-scrollbar-thumb {
+.details-scroll::-webkit-scrollbar-thumb,
+.set-scroll::-webkit-scrollbar-thumb,
+.picker-results::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb-color);
   border: var(--border-step) solid var(--line);
   box-shadow: inset 0 0 0 var(--border-step) var(--line-light);
 }
 
 .grid-scroll::-webkit-scrollbar-thumb:hover,
-.details-scroll::-webkit-scrollbar-thumb:hover {
+.details-scroll::-webkit-scrollbar-thumb:hover,
+.set-scroll::-webkit-scrollbar-thumb:hover,
+.picker-results::-webkit-scrollbar-thumb:hover {
   background: var(--accent-d);
 }
 
 .grid-scroll::-webkit-scrollbar-thumb:active,
-.details-scroll::-webkit-scrollbar-thumb:active {
+.details-scroll::-webkit-scrollbar-thumb:active,
+.set-scroll::-webkit-scrollbar-thumb:active,
+.picker-results::-webkit-scrollbar-thumb:active {
   background: var(--line);
 }
 
 .grid-scroll::-webkit-scrollbar-corner,
-.details-scroll::-webkit-scrollbar-corner {
+.details-scroll::-webkit-scrollbar-corner,
+.set-scroll::-webkit-scrollbar-corner,
+.picker-results::-webkit-scrollbar-corner {
   background: var(--scrollbar-track-color);
 }
 

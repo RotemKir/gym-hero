@@ -6,7 +6,7 @@ The words below have one meaning each in the use cases, the code and the UI.
 One recorded workout, usually synced from Garmin. It has a type, such as strength, and general details such as date and duration. Only strength activities can have sets for now.
 
 ## Exercise
-A named movement from the exercise list, such as "Squat". The user picks it from a dropdown and can add a new name when it does not exist. An exercise is only a name. It holds no reps, time or weight.
+A named movement from the exercise list, such as "Squat". The user picks it from a popup list and can add a new name when it does not exist. An exercise is only a name. It holds no reps, time or weight.
 
 ## Set
 One entry of an exercise inside an activity. It holds:

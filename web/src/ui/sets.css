@@ -1,0 +1,393 @@
+/* Tabs, the exercise picker and the sets list (UC-03). Class names follow docs/design-brief.md. */
+
+/* Title row: the title, a divider and the tabs on one line with a rule under it. */
+.title-row {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0 1rem;
+  margin-bottom: 1rem;
+  border-bottom: var(--border-step) solid var(--panel-title-rule-color);
+}
+
+.title-row .panel-title {
+  margin: 0;
+  padding: 0.4rem 0;
+  border: 0;
+}
+
+.title-divider {
+  flex: none;
+  width: var(--border-step);
+  margin: 0.4rem 0;
+  background: var(--panel-title-rule-color);
+}
+
+.tabs {
+  display: flex;
+}
+
+/* The current tab's underline sits over the row's rule. */
+.tab {
+  margin-bottom: calc(-1 * var(--border-step));
+  padding: 0.4rem 1.25rem;
+  border: 0;
+  border-bottom: var(--border-step) solid transparent;
+  background: none;
+  color: var(--data-label-color);
+  font: inherit;
+  font-size: var(--text-heading);
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.tab:hover,
+.tab[aria-selected='true'] {
+  color: var(--accent-d);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--accent-d);
+}
+
+.tab:focus-visible {
+  outline: var(--border-step) solid var(--accent-d);
+  outline-offset: calc(-1 * var(--border-step));
+}
+
+@media (max-width: 700px) {
+  .title-divider {
+    display: none;
+  }
+}
+
+/* Exercise picker: a field in the input frame that opens a popup (UC-03). */
+.picker {
+  position: relative;
+  display: inline-block;
+}
+
+.picker .input-wrap {
+  display: block;
+}
+
+.picker-field,
+.picker-search-input {
+  display: block;
+  width: 100%;
+  min-width: 13rem;
+  height: calc(var(--control-height) - 6 * var(--border-step));
+  padding: 0 2.25rem 0 0.75rem;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: var(--chartbg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-data);
+  letter-spacing: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+.picker-field {
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.picker-placeholder {
+  color: var(--data-label-color);
+}
+
+.picker-caret {
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  color: var(--text);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/* The popup is a modal dialog. The panel inside carries the border, so the dialog itself is bare. */
+.picker-dialog {
+  width: min(36rem, calc(100vw - 2rem));
+  max-width: none;
+  height: min(34rem, calc(100vh - 2rem));
+  max-height: none;
+  margin: 6vh auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+
+.picker-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The popup and its backdrop fade in and out. The component keeps the dialog until the fade out ends. */
+@keyframes picker-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes picker-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.picker-dialog[open] {
+  animation: picker-fade-in var(--dialog-fade-duration) ease-out;
+}
+
+.picker-dialog::backdrop {
+  background: var(--dialog-backdrop-color);
+  opacity: 0.85;
+  animation: picker-fade-in var(--dialog-fade-duration) ease-out;
+}
+
+.picker-dialog-closing[open] {
+  animation: picker-fade-out var(--dialog-fade-duration) ease-in forwards;
+  pointer-events: none;
+}
+
+.picker-dialog-closing::backdrop {
+  animation: picker-fade-out var(--dialog-fade-duration) ease-in forwards;
+}
+
+.picker-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: var(--border-step) solid var(--panel-title-rule-color);
+}
+
+.picker-head .panel-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker-search {
+  flex: none;
+  margin-bottom: 0.75rem;
+}
+
+.picker-search .input-ring {
+  display: block;
+}
+
+.picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.picker-option {
+  padding: 0.1rem 0.4rem;
+  color: var(--text);
+  font-size: var(--text-data);
+  cursor: pointer;
+}
+
+.picker-option-active {
+  background: var(--panel-2);
+}
+
+.picker-option[aria-selected='true'] {
+  color: var(--accent-d);
+}
+
+.picker-option[aria-selected='true']::before {
+  content: '> ';
+}
+
+.picker-option-new {
+  margin-top: 0.2rem;
+  padding-top: 0.3rem;
+  border-top: 2px solid var(--rule);
+  color: var(--accent-d);
+}
+
+/* In a list row the value reads as plain text. The frame and caret appear on hover and focus. */
+.picker-in-row .input-ring,
+.picker-in-row .input-ring-middle,
+.picker-in-row .input-ring-inner {
+  background: transparent;
+}
+
+.picker-in-row .picker-field {
+  background: transparent;
+  color: var(--data-value-color);
+}
+
+.picker-in-row .picker-caret {
+  visibility: hidden;
+}
+
+.picker-in-row:hover .input-ring,
+.picker-in-row:focus-within .input-ring,
+.picker-in-row.picker-is-open .input-ring {
+  background: var(--line);
+}
+
+.picker-in-row:hover .input-ring-middle,
+.picker-in-row:focus-within .input-ring-middle,
+.picker-in-row.picker-is-open .input-ring-middle {
+  background: var(--line-light);
+}
+
+.picker-in-row:hover .input-ring-inner,
+.picker-in-row:focus-within .input-ring-inner,
+.picker-in-row.picker-is-open .input-ring-inner {
+  background: var(--accent-d);
+}
+
+.picker-in-row:focus-within .input-ring {
+  background: var(--button-focus-ring-color);
+}
+
+.picker-in-row:hover .picker-field,
+.picker-in-row:focus-within .picker-field,
+.picker-in-row.picker-is-open .picker-field {
+  background: var(--chartbg);
+  color: var(--text);
+}
+
+.picker-in-row:hover .picker-caret,
+.picker-in-row:focus-within .picker-caret,
+.picker-in-row.picker-is-open .picker-caret {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .picker-in-row .input-ring {
+    background: var(--line);
+  }
+
+  .picker-in-row .input-ring-middle {
+    background: var(--line-light);
+  }
+
+  .picker-in-row .input-ring-inner {
+    background: var(--accent-d);
+  }
+
+  .picker-in-row .picker-field {
+    background: var(--chartbg);
+    color: var(--text);
+  }
+
+  .picker-in-row .picker-caret {
+    visibility: visible;
+  }
+}
+
+/* The Sets tab: only the list scrolls, and the title row above it stays in place. */
+.sets-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.set-error {
+  margin: 0.75rem 0 0;
+  color: var(--bad);
+  font-size: var(--text-label);
+}
+
+.set-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-fill .set-panel .panel-body {
+  display: flex;
+  flex: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--chartbg);
+}
+
+/* The empty panel at the end is where the next set is added. */
+.panel-fill .set-panel-new .panel-body {
+  background: var(--panel-2);
+}
+
+.set-panel .picker {
+  flex: 1;
+  max-width: 24rem;
+}
+
+.set-number {
+  flex: none;
+  min-width: 3rem;
+  color: var(--data-label-color);
+  font-size: var(--text-label);
+}
+
+/* Square button with a red pixel glyph. */
+.icon-button {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin-left: auto;
+}
+
+.icon-button .button-ring-middle,
+.icon-button .button-ring-inner {
+  height: 100%;
+}
+
+.icon-button .button-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  color: var(--bad);
+}
+
+.icon-button-glyph {
+  display: block;
+  fill: currentcolor;
+  shape-rendering: crispedges;
+}
+
+/* A short message that fades out. It keeps its height, so the row never shifts. */
+.status-message {
+  min-height: 1.5rem;
+  color: var(--good);
+  font-size: var(--text-label);
+  animation: status-fade 2s forwards;
+}
+
+@keyframes status-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}

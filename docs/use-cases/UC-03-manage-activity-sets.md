@@ -1,6 +1,6 @@
 # UC-03: Manage activity sets
 
-Status: in progress
+Status: done
 Depends on: UC-01, UC-02
 
 ## Terms
@@ -103,8 +103,8 @@ There is an index on `exercise_id`.
 - Later use cases add the columns they need, such as reps, rounds and weight (UC-05, UC-06) and the superset link (UC-04).
 
 ## Definition of done
-- [ ] I can edit a strength activity by adding sets.
-- [ ] I can remove and update sets.
-- [ ] I can add a new exercise name when it does not exist.
-- [ ] Activities of other types cannot get sets.
-- [ ] Full definition of done from `docs/development-rules.md` met.
+- [x] I can edit a strength activity by adding sets.
+- [x] I can remove and update sets.
+- [x] I can add a new exercise name when it does not exist.
+- [x] Activities of other types cannot get sets.
+- [x] Full definition of done from `docs/development-rules.md` met.

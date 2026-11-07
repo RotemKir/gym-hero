@@ -100,7 +100,7 @@ There is an index on `exercise_id`.
 
 - There is no order column. Sets are listed by `created_at`, then `id`. UC-08 designs the ordering of sets and supersets, so UC-03 stores none.
 - Only strength activities can have sets. The service checks that `activity.type` is `strength_training`. The database does not.
-- Later use cases add the columns they need, such as reps, rounds and weight (UC-05, UC-06) and the superset link (UC-04).
+- Later use cases add the columns they need, such as reps, rounds and weight (UC-04, UC-05) and the superset link (UC-06).
 
 ## Definition of done
 - [x] I can edit a strength activity by adding sets.

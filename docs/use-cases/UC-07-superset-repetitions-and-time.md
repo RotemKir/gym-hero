@@ -1,7 +1,7 @@
 # UC-07: Superset rounds and time
 
 Status: draft
-Depends on: UC-04, UC-05
+Depends on: UC-04, UC-06
 
 ## Actor and goal
 As a user, I can edit supersets by adding the number of rounds and a time.

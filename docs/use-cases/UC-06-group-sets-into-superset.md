@@ -1,4 +1,4 @@
-# UC-04: Group sets into a superset
+# UC-06: Group sets into a superset
 
 Status: draft
 Depends on: UC-03

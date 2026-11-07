@@ -1,7 +1,7 @@
 # UC-08: Reorder sets and supersets
 
 Status: draft
-Depends on: UC-04
+Depends on: UC-06
 
 ## Actor and goal
 As a user, I can rearrange the order of sets and supersets.

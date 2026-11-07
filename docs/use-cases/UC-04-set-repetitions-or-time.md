@@ -1,4 +1,4 @@
-# UC-05: Set repetitions or time, and rounds
+# UC-04: Set repetitions or time, and rounds
 
 Status: draft
 Depends on: UC-03

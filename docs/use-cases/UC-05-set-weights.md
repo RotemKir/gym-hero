@@ -1,4 +1,4 @@
-# UC-06: Set weights
+# UC-05: Set weights
 
 Status: draft
 Depends on: UC-03

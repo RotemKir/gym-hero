@@ -201,6 +201,179 @@ describe('sets of an activity', () => {
     expect(patch.statusCode).toBe(400);
   });
 
+  it('starts a set with no repetitions, time or rounds', async () => {
+    const id = await seedActivity();
+    const set = await addSet(id, await makeExercise('Squat'));
+    expect(set).toMatchObject({ repetitions: null, durationSeconds: null, rounds: null });
+  });
+
+  it('adds a set with repetitions and rounds', async () => {
+    const id = await seedActivity();
+    const body = { exerciseId: await makeExercise('Squat'), repetitions: 10, rounds: 3 };
+    const created = await call('POST', `/api/activities/${id}/sets`, body);
+    expect(created.statusCode).toBe(201);
+    expect(activitySetSchema.parse(created.json())).toMatchObject({
+      repetitions: 10,
+      durationSeconds: null,
+      rounds: 3,
+    });
+  });
+
+  it('adds a set with time and rounds', async () => {
+    const id = await seedActivity();
+    const body = { exerciseId: await makeExercise('Plank'), durationSeconds: 45, rounds: 3 };
+    const created = await call('POST', `/api/activities/${id}/sets`, body);
+    expect(activitySetSchema.parse(created.json())).toMatchObject({
+      repetitions: null,
+      durationSeconds: 45,
+      rounds: 3,
+    });
+  });
+
+  it('lists the values of each set', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Squat');
+    await call('POST', `/api/activities/${id}/sets`, { exerciseId, repetitions: 8, rounds: 4 });
+    const list = await call('GET', `/api/activities/${id}/sets`);
+    expect(activitySetsResponseSchema.parse(list.json()).items[0]).toMatchObject({
+      repetitions: 8,
+      durationSeconds: null,
+      rounds: 4,
+    });
+  });
+
+  it('answers 400 and stores nothing for a value out of range or both amounts', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Squat');
+    const bad = [
+      { repetitions: 0 },
+      { repetitions: 101 },
+      { durationSeconds: 601 },
+      { rounds: 21 },
+      { rounds: 2.5 },
+      { rounds: '3' },
+      { repetitions: 10, durationSeconds: 45 },
+    ];
+    for (const extra of bad) {
+      const response = await call('POST', `/api/activities/${id}/sets`, { exerciseId, ...extra });
+      expect(response.statusCode, JSON.stringify(extra)).toBe(400);
+    }
+    expect(await setNames(id)).toEqual([]);
+  });
+
+  it('changes only the fields in a PATCH body', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Squat');
+    const created = await call('POST', `/api/activities/${id}/sets`, {
+      exerciseId,
+      repetitions: 10,
+      rounds: 3,
+    });
+    const set = activitySetSchema.parse(created.json());
+    const patched = await call('PATCH', `/api/activities/${id}/sets/${set.id}`, { rounds: 5 });
+    expect(activitySetSchema.parse(patched.json())).toMatchObject({
+      exerciseName: 'Squat',
+      repetitions: 10,
+      durationSeconds: null,
+      rounds: 5,
+    });
+  });
+
+  it('clears a value with null', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Squat');
+    const created = await call('POST', `/api/activities/${id}/sets`, {
+      exerciseId,
+      repetitions: 10,
+      rounds: 3,
+    });
+    const set = activitySetSchema.parse(created.json());
+    const patched = await call('PATCH', `/api/activities/${id}/sets/${set.id}`, {
+      repetitions: null,
+      rounds: null,
+    });
+    expect(activitySetSchema.parse(patched.json())).toMatchObject({
+      repetitions: null,
+      durationSeconds: null,
+      rounds: null,
+    });
+  });
+
+  it('clears the other amount when one is entered alone', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Squat');
+    const created = await call('POST', `/api/activities/${id}/sets`, {
+      exerciseId,
+      repetitions: 10,
+    });
+    const set = activitySetSchema.parse(created.json());
+    const url = `/api/activities/${id}/sets/${set.id}`;
+    const toTime = await call('PATCH', url, { durationSeconds: 30 });
+    expect(activitySetSchema.parse(toTime.json())).toMatchObject({
+      repetitions: null,
+      durationSeconds: 30,
+    });
+    const toReps = await call('PATCH', url, { repetitions: 12 });
+    expect(activitySetSchema.parse(toReps.json())).toMatchObject({
+      repetitions: 12,
+      durationSeconds: null,
+    });
+  });
+
+  it('saves all four fields sent by the popup in one PATCH', async () => {
+    const id = await seedActivity();
+    const squat = await makeExercise('Squat');
+    const plank = await makeExercise('Plank');
+    const set = await addSet(id, squat);
+    const patched = await call('PATCH', `/api/activities/${id}/sets/${set.id}`, {
+      exerciseId: plank,
+      repetitions: null,
+      durationSeconds: 45,
+      rounds: 3,
+    });
+    expect(activitySetSchema.parse(patched.json())).toMatchObject({
+      exerciseName: 'Plank',
+      repetitions: null,
+      durationSeconds: 45,
+      rounds: 3,
+    });
+  });
+
+  it('answers 400 to a PATCH that is empty, out of range or sets both amounts', async () => {
+    const id = await seedActivity();
+    const set = await addSet(id, await makeExercise('Squat'));
+    const url = `/api/activities/${id}/sets/${set.id}`;
+    const bad = [
+      {},
+      { repetitions: 101 },
+      { durationSeconds: 0 },
+      { rounds: 21 },
+      { repetitions: 10, durationSeconds: 45 },
+    ];
+    for (const payload of bad) {
+      expect((await call('PATCH', url, payload)).statusCode, JSON.stringify(payload)).toBe(400);
+    }
+  });
+
+  it('answers 404 to a PATCH of values for an unknown set', async () => {
+    const id = await seedActivity();
+    const response = await call('PATCH', `/api/activities/${id}/sets/${UNKNOWN_ID}`, { rounds: 3 });
+    expect(response.statusCode).toBe(404);
+  });
+
+  it('refuses a pair of amounts and a value out of range at the database', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Squat');
+    const insert = (values: Partial<typeof activitySet.$inferInsert>) =>
+      db.insert(activitySet).values({ activityId: id, exerciseId, ...values });
+    await expect(insert({ repetitions: 10, durationSeconds: 45 })).rejects.toThrow();
+    await expect(insert({ repetitions: 101 })).rejects.toThrow();
+    await expect(insert({ durationSeconds: 601 })).rejects.toThrow();
+    await expect(insert({ rounds: 0 })).rejects.toThrow();
+    await expect(insert({ rounds: 21 })).rejects.toThrow();
+    await expect(insert({ repetitions: 10, rounds: 20 })).resolves.toBeDefined();
+  });
+
   it('removes the sets of a deleted activity but keeps the exercise', async () => {
     const id = await seedActivity();
     await addSet(id, await makeExercise('Squat'));

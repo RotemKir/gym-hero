@@ -1,0 +1,294 @@
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { EXERCISE_NAME_MAX, type ActivitySet, type Exercise } from '@gym-hero/shared';
+import { Button } from '../../ui/Button.tsx';
+import { InputFrame } from '../../ui/InputFrame.tsx';
+import { Panel } from '../../ui/Panel.tsx';
+import { moveActive, pickerRows, type PickerRow } from '../../ui/picker-rows.ts';
+import {
+  editForm,
+  initialForm,
+  parseForm,
+  type SetFormField,
+  type SetFormText,
+  type SetFormValues,
+} from './set-form.ts';
+
+export interface SetDraft extends SetFormValues {
+  exerciseId: string;
+}
+
+type SetDialogProps = {
+  // The set to edit, or null to add one.
+  set: ActivitySet | null;
+  exercises: readonly Exercise[];
+  // Saves a new exercise at once, even if the user then cancels.
+  onCreateExercise: (name: string) => Promise<Exercise>;
+  // Starts the save. The popup fades out while it runs.
+  onSave: (draft: SetDraft) => void;
+  // Called when the fade out is over and the popup can go.
+  onClosed: () => void;
+};
+
+// Longer than the fade in the CSS, so the popup still goes when no animation event arrives,
+// as with reduced motion.
+const FADE_FALLBACK_MS = 400;
+
+const FIELD_LABELS: readonly { field: SetFormField; label: string; name: string }[] = [
+  { field: 'rounds', label: 'Rounds', name: 'Rounds' },
+  { field: 'repetitions', label: 'Reps', name: 'Repetitions' },
+  { field: 'durationSeconds', label: 'Time (s)', name: 'Time in seconds' },
+];
+
+// A modal dialog to choose the exercise of a set and set its rounds, repetitions or time.
+// Nothing is saved until Save, except a new exercise.
+export function SetDialog({ set, exercises, onCreateExercise, onSave, onClosed }: SetDialogProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
+  const isKeyboardMove = useRef(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const [text, setText] = useState('');
+  const [active, setActive] = useState(0);
+  const [chosen, setChosen] = useState<Exercise | null>(
+    set ? { id: set.exerciseId, name: set.exerciseName } : null,
+  );
+  const [form, setForm] = useState<SetFormText>(() => initialForm(set));
+  const [error, setError] = useState('');
+  // The field the error is about, which shows a red border. Empty for an error about the exercise.
+  const [badField, setBadField] = useState<SetFormField | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const titleId = useId();
+  const listId = useId();
+  const errorId = useId();
+
+  const names = exercises.map((exercise) => exercise.name);
+  const rows = pickerRows(names, text);
+  const rowId = (index: number) => `${listId}-${index}`;
+  const close = useCallback(() => setIsClosing(true), []);
+
+  // A layout effect opens it before the browser paints, so the page never shows a frame without focus.
+  // A modal dialog keeps focus inside and makes the page behind it inert.
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    opener.current = document.activeElement;
+    element?.showModal();
+    search.current?.focus();
+    return () => {
+      element?.close();
+      // Focus returns to the button that opened the popup, so the keyboard user keeps their place.
+      if (opener.current instanceof HTMLElement && opener.current.isConnected) {
+        opener.current.focus();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isClosing) {
+      return undefined;
+    }
+    const timer = setTimeout(onClosed, FADE_FALLBACK_MS);
+    return () => clearTimeout(timer);
+  }, [isClosing, onClosed]);
+
+  // Only a key press scrolls the list. A moving mouse must not make the list jump.
+  useEffect(() => {
+    if (isKeyboardMove.current) {
+      isKeyboardMove.current = false;
+      document.getElementById(rowId(active))?.scrollIntoView({ block: 'nearest' });
+    }
+  });
+
+  // Choosing a row only selects it. A new name is saved as an exercise first.
+  const choose = async (row: PickerRow) => {
+    if (isClosing || isBusy) {
+      return;
+    }
+    setError('');
+    setBadField(null);
+    if (!row.isNew) {
+      const known = exercises.find((exercise) => exercise.name === row.name);
+      if (known) {
+        setChosen(known);
+      }
+      return;
+    }
+    setIsBusy(true);
+    try {
+      setChosen(await onCreateExercise(row.name));
+    } catch (failure) {
+      setError(`Could not add the exercise: ${failure instanceof Error ? failure.message : ''}`);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const save = () => {
+    if (isClosing || isBusy) {
+      return;
+    }
+    const parsed = parseForm(form);
+    if (!parsed.ok) {
+      setError(parsed.error);
+      setBadField(parsed.field);
+      return;
+    }
+    if (!chosen) {
+      setError('Choose an exercise.');
+      setBadField(null);
+      return;
+    }
+    onSave({ exerciseId: chosen.id, ...parsed.values });
+    close();
+  };
+
+  const onSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      isKeyboardMove.current = true;
+      setActive(moveActive(active, rows.length, event.key));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      const row = rows[active];
+      if (row) {
+        void choose(row);
+      }
+    }
+  };
+
+  return createPortal(
+    <dialog
+      ref={dialog}
+      className={
+        isClosing ? 'picker-dialog set-dialog picker-dialog-closing' : 'picker-dialog set-dialog'
+      }
+      onAnimationEnd={(event) => {
+        // The fade in also ends with an event, and only the fade out must remove the dialog.
+        if (isClosing && event.target === event.currentTarget) {
+          onClosed();
+        }
+      }}
+      aria-labelledby={titleId}
+      // Escape cancels the dialog. State decides when it closes, so the default close is stopped.
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      // A press on the backdrop lands on the dialog itself, never on its content.
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          close();
+        }
+      }}
+    >
+      <Panel className="panel-fill picker-panel">
+        <div className="picker-head">
+          <h2 className="panel-title" id={titleId}>
+            {set ? 'Edit set' : 'Add a set'}
+          </h2>
+        </div>
+        <div className="set-dialog-main">
+          <div className="set-dialog-list">
+            <div className="picker-search">
+              <InputFrame>
+                <input
+                  ref={search}
+                  className="picker-search-input"
+                  type="text"
+                  role="combobox"
+                  autoComplete="off"
+                  maxLength={EXERCISE_NAME_MAX}
+                  aria-label="Search exercises"
+                  aria-autocomplete="list"
+                  aria-expanded="true"
+                  aria-controls={rows.length > 0 ? listId : undefined}
+                  aria-activedescendant={rows.length > 0 ? rowId(active) : undefined}
+                  placeholder="Type to search"
+                  value={text}
+                  onChange={(event) => {
+                    setText(event.target.value);
+                    setActive(0);
+                    if (results.current) {
+                      results.current.scrollTop = 0;
+                    }
+                  }}
+                  onKeyDown={onSearchKeyDown}
+                />
+              </InputFrame>
+            </div>
+            <div className="picker-results" ref={results}>
+              {rows.length === 0 ? (
+                <p className="empty-state">No exercises yet. Type a name to add one.</p>
+              ) : (
+                <div className="picker-list" role="listbox" id={listId} aria-label="Exercises">
+                  {rows.map((row, index) => (
+                    // The search box keeps focus, so a press picks the row and never moves focus.
+                    <div
+                      key={row.isNew ? `new-${row.name}` : row.name}
+                      id={rowId(index)}
+                      role="option"
+                      aria-selected={!row.isNew && row.name === chosen?.name}
+                      className={optionClass(row, index === active)}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => void choose(row)}
+                      onMouseMove={() => active !== index && setActive(index)}
+                    >
+                      {row.label}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="set-dialog-fields">
+            {FIELD_LABELS.map(({ field, label, name }) => (
+              <label className="set-field" key={field}>
+                <span className="set-field-label">{label}</span>
+                <InputFrame>
+                  <input
+                    className="set-field-input"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    aria-label={name}
+                    aria-invalid={badField === field ? true : undefined}
+                    aria-describedby={error ? errorId : undefined}
+                    value={form[field]}
+                    onChange={(event) => {
+                      setForm(editForm(form, field, event.target.value));
+                      setError('');
+                      setBadField(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        save();
+                      }
+                    }}
+                  />
+                </InputFrame>
+              </label>
+            ))}
+          </div>
+        </div>
+        <p className="set-dialog-error" id={errorId} role="alert">
+          {error}
+        </p>
+        <div className="set-dialog-actions">
+          <Button onClick={close}>Cancel</Button>
+          <Button onClick={save}>{set ? 'Save' : 'Add set'}</Button>
+        </div>
+      </Panel>
+    </dialog>,
+    // In the page body, so the styles of the list row around the button never reach the dialog.
+    document.body,
+  );
+}
+
+function optionClass(row: PickerRow, isActive: boolean): string {
+  return ['picker-option', row.isNew && 'picker-option-new', isActive && 'picker-option-active']
+    .filter(Boolean)
+    .join(' ');
+}

@@ -62,23 +62,13 @@
   }
 }
 
-/* Exercise picker: a field in the input frame that opens a popup (UC-03). */
-.picker {
-  position: relative;
-  display: inline-block;
-}
-
-.picker .input-wrap {
-  display: block;
-}
-
-.picker-field,
+/* The search field of the set popup (UC-03, UC-04). */
 .picker-search-input {
   display: block;
   width: 100%;
   min-width: 13rem;
   height: calc(var(--control-height) - 6 * var(--border-step));
-  padding: 0 2.25rem 0 0.75rem;
+  padding: 0 0.75rem;
   border: 0;
   border-radius: 0;
   outline: none;
@@ -89,25 +79,6 @@
   letter-spacing: inherit;
   text-align: left;
   text-overflow: ellipsis;
-}
-
-.picker-field {
-  overflow: hidden;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.picker-placeholder {
-  color: var(--data-label-color);
-}
-
-.picker-caret {
-  position: absolute;
-  top: 50%;
-  right: 1rem;
-  color: var(--text);
-  pointer-events: none;
-  transform: translateY(-50%);
 }
 
 /* The popup is a modal dialog. The panel inside carries the border, so the dialog itself is bare. */
@@ -219,77 +190,103 @@
   color: var(--accent-d);
 }
 
-/* In a list row the value reads as plain text. The frame and caret appear on hover and focus. */
-.picker-in-row .input-ring,
-.picker-in-row .input-ring-middle,
-.picker-in-row .input-ring-inner {
+/* The exercise button of a set (UC-04). It reads as plain text until hover or keyboard focus. */
+.set-exercise {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.set-exercise:focus-visible {
+  outline: none;
+}
+
+.set-exercise .input-ring,
+.set-exercise .input-ring-middle,
+.set-exercise .input-ring-inner {
   background: transparent;
 }
 
-.picker-in-row .picker-field {
+.set-exercise-text {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.6rem;
   background: transparent;
+  line-height: calc(var(--control-height) - 6 * var(--border-step));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.set-exercise-name {
   color: var(--data-value-color);
+  font-size: var(--text-data);
 }
 
-.picker-in-row .picker-caret {
-  visibility: hidden;
+.set-exercise-summary {
+  margin-left: 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-label);
 }
 
-.picker-in-row:hover .input-ring,
-.picker-in-row:focus-within .input-ring,
-.picker-in-row.picker-is-open .input-ring {
+.set-exercise-summary:empty {
+  display: none;
+}
+
+.set-exercise:hover .input-ring,
+.set-exercise:focus-visible .input-ring,
+.set-exercise-new .input-ring {
   background: var(--line);
 }
 
-.picker-in-row:hover .input-ring-middle,
-.picker-in-row:focus-within .input-ring-middle,
-.picker-in-row.picker-is-open .input-ring-middle {
+.set-exercise:hover .input-ring-middle,
+.set-exercise:focus-visible .input-ring-middle,
+.set-exercise-new .input-ring-middle {
   background: var(--line-light);
 }
 
-.picker-in-row:hover .input-ring-inner,
-.picker-in-row:focus-within .input-ring-inner,
-.picker-in-row.picker-is-open .input-ring-inner {
+.set-exercise:hover .input-ring-inner,
+.set-exercise:focus-visible .input-ring-inner,
+.set-exercise-new .input-ring-inner {
   background: var(--accent-d);
 }
 
-.picker-in-row:focus-within .input-ring {
-  background: var(--button-focus-ring-color);
+.set-exercise:focus-visible .input-ring {
+  background: var(--input-focus-ring-color);
 }
 
-.picker-in-row:hover .picker-field,
-.picker-in-row:focus-within .picker-field,
-.picker-in-row.picker-is-open .picker-field {
+.set-exercise:hover .set-exercise-text,
+.set-exercise:focus-visible .set-exercise-text,
+.set-exercise-new .set-exercise-text {
   background: var(--chartbg);
-  color: var(--text);
 }
 
-.picker-in-row:hover .picker-caret,
-.picker-in-row:focus-within .picker-caret,
-.picker-in-row.picker-is-open .picker-caret {
-  visibility: visible;
+.set-exercise-new .set-exercise-name {
+  color: var(--muted);
 }
 
 @media (hover: none) {
-  .picker-in-row .input-ring {
+  .set-exercise .input-ring {
     background: var(--line);
   }
 
-  .picker-in-row .input-ring-middle {
+  .set-exercise .input-ring-middle {
     background: var(--line-light);
   }
 
-  .picker-in-row .input-ring-inner {
+  .set-exercise .input-ring-inner {
     background: var(--accent-d);
   }
 
-  .picker-in-row .picker-field {
+  .set-exercise .set-exercise-text {
     background: var(--chartbg);
-    color: var(--text);
-  }
-
-  .picker-in-row .picker-caret {
-    visibility: visible;
   }
 }
 
@@ -332,14 +329,10 @@
   background: var(--panel-2);
 }
 
-.set-panel .picker {
-  flex: 1;
-  max-width: 24rem;
-}
-
 .set-number {
   flex: none;
-  min-width: 3rem;
+  min-width: 2.25rem;
+  margin-right: -0.5rem;
   color: var(--data-label-color);
   font-size: var(--text-label);
 }
@@ -390,4 +383,104 @@
   100% {
     opacity: 0;
   }
+}
+
+/* The set popup (UC-04) is the picker dialog with a second column of fields. */
+.set-dialog {
+  width: min(46rem, calc(100vw - 2rem));
+}
+
+.set-dialog-main {
+  display: flex;
+  flex: 1;
+  gap: 1.25rem;
+  min-height: 0;
+}
+
+.set-dialog-list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.set-dialog-fields {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 13.5rem;
+  padding-left: 1.25rem;
+  border-left: var(--border-step) solid var(--rule);
+}
+
+.set-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.set-field-label {
+  flex: none;
+  min-width: 5.5rem;
+  color: var(--data-label-color);
+  font-size: var(--text-label);
+}
+
+.set-field-input {
+  display: block;
+  width: 5rem;
+  height: calc(var(--control-height) - 6 * var(--border-step));
+  padding: 0 0.6rem;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: var(--chartbg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-data);
+  letter-spacing: inherit;
+  text-align: center;
+}
+
+.set-field-input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 var(--border-step) var(--bad);
+}
+
+/* The message keeps its height, so the buttons never move when it appears. */
+.set-dialog-error {
+  flex: none;
+  min-height: 1.5rem;
+  margin: 0.5rem 0 0;
+  color: var(--bad);
+  font-size: var(--text-label);
+}
+
+.set-dialog-actions {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 700px) {
+  .set-dialog-main {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .set-dialog-fields {
+    flex-flow: row wrap;
+    width: auto;
+    padding: 0.75rem 0 0;
+    border-top: var(--border-step) solid var(--rule);
+    border-left: 0;
+  }
+}
+
+/* The empty panel's button always shows its frame, so hover changes the face instead. */
+.set-exercise-new:hover .set-exercise-text {
+  background: var(--button-face-hover-color);
 }

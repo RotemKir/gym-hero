@@ -62,8 +62,9 @@ type TabName = 'details' | 'sets';
 const tabId = (name: TabName) => `tab-${name}`;
 const panelId = (name: TabName) => `panel-${name}`;
 
-function DetailsPanel({ data }: { data: ActivityDetail }) {
-  const [tab, setTab] = useState<TabName>('details');
+type DetailsPanelProps = { data: ActivityDetail; tab: TabName; setTab: (tab: TabName) => void };
+
+function DetailsPanel({ data, tab, setTab }: DetailsPanelProps) {
   const hasSets = data.type === STRENGTH_ACTIVITY_TYPE;
   const sets = useSets(data.id, hasSets);
   const tabs: TabName[] = ['details', 'sets'];
@@ -145,6 +146,8 @@ function DetailsPanel({ data }: { data: ActivityDetail }) {
 export function ActivityDetailsPage() {
   const { id = '' } = useParams();
   const { data, error, isPending } = useActivity(id);
+  // Held here, so Previous and Next keep the chosen tab. Leaving the page resets it.
+  const [tab, setTab] = useState<TabName>('details');
 
   if (isPending) {
     return (
@@ -163,6 +166,6 @@ export function ActivityDetailsPage() {
     );
   }
 
-  // The key resets the tab to Details when Previous or Next opens another activity.
-  return <DetailsPanel key={data.id} data={data} />;
+  // The key gives each activity a fresh panel, while the tab stays as chosen.
+  return <DetailsPanel key={data.id} data={data} tab={tab} setTab={setTab} />;
 }

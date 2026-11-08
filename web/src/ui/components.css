@@ -104,10 +104,16 @@
   background: var(--button-face-pressed-color);
 }
 
-/* An outline would be cut off by the clip-path, so keyboard focus turns the outer ring white. */
+/* An outline would be cut off by the clip-path, so keyboard focus recolours the outer ring. */
 .button:focus-visible {
   outline: none;
   background: var(--button-focus-ring-color);
+}
+
+/* White shows on the accent title panel and the navigation, and vanishes on a light panel. */
+.title-panel .button:focus-visible,
+.side-nav .button:focus-visible {
+  background: var(--button-focus-ring-on-accent-color);
 }
 
 .button:disabled {

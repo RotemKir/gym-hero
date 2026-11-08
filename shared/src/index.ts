@@ -25,20 +25,26 @@ export {
   type ActivityTypesResponse,
 } from './activity.ts';
 export {
+  DURATION_SECONDS_MAX,
   EXERCISE_NAME_MAX,
+  REPETITIONS_MAX,
+  ROUNDS_MAX,
   STRENGTH_ACTIVITY_TYPE,
   activitySetSchema,
   activitySetsResponseSchema,
   createExerciseBodySchema,
+  createSetBodySchema,
   exerciseNameKey,
   exerciseSchema,
   exercisesResponseSchema,
   normalizeExerciseName,
-  setBodySchema,
+  updateSetBodySchema,
   type ActivitySet,
   type ActivitySetsResponse,
+  type CreateSetBody,
   type Exercise,
   type ExercisesResponse,
+  type UpdateSetBody,
 } from './exercise.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export {

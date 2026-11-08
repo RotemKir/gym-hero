@@ -38,7 +38,9 @@
   --button-face-hover-color: var(--line-light);
   --button-face-pressed-color: var(--panel-2);
   --button-face-current-color: var(--accent);
-  --button-focus-ring-color: var(--onaccent);
+  --button-focus-ring-color: var(--accent);
+  --button-focus-ring-on-accent-color: var(--onaccent);
+  --input-focus-ring-color: var(--accent);
   --zone-1-color: var(--panel-2);
   --zone-2-color: var(--line-light);
   --zone-3-color: var(--accent);

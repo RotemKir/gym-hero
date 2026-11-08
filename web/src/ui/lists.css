@@ -176,7 +176,7 @@
 }
 
 .input-ring:focus-within {
-  background: var(--button-focus-ring-color);
+  background: var(--input-focus-ring-color);
 }
 
 .filter-input {

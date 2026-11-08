@@ -8,6 +8,7 @@ import {
   jsonb,
   numeric,
   pgTable,
+  smallint,
   text,
   timestamp,
   uuid,
@@ -111,9 +112,23 @@ export const activitySet = pgTable(
     exerciseId: uuid('exercise_id')
       .notNull()
       .references(() => exercise.id, { onDelete: 'restrict' }),
+    // The amount per round: repetitions or time, never both.
+    repetitions: smallint(),
+    durationSeconds: smallint('duration_seconds'),
+    // Null when empty. The database has no default, because the default of 3 is UI logic.
+    rounds: smallint(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
-  (table) => [index('activity_set_exercise_id_idx').on(table.exerciseId)],
+  (table) => [
+    index('activity_set_exercise_id_idx').on(table.exerciseId),
+    check('activity_set_repetitions_in_range', sql`${table.repetitions} between 1 and 100`),
+    check('activity_set_duration_in_range', sql`${table.durationSeconds} between 1 and 600`),
+    check('activity_set_rounds_in_range', sql`${table.rounds} between 1 and 20`),
+    check(
+      'activity_set_reps_or_duration',
+      sql`${table.repetitions} is null or ${table.durationSeconds} is null`,
+    ),
+  ],
 );
 
 export type ExerciseRow = typeof exercise.$inferSelect;

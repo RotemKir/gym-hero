@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Exercise } from '@gym-hero/shared';
-import { ExercisePicker } from '../../ui/ExercisePicker.tsx';
-import type { PickerRow } from '../../ui/picker-rows.ts';
+import type { ActivitySet, Exercise } from '@gym-hero/shared';
+import { InputFrame } from '../../ui/InputFrame.tsx';
 import { Panel } from '../../ui/Panel.tsx';
+import { SetDialog, type SetDraft } from './SetDialog.tsx';
+import { setSummary } from './set-form.ts';
 import { addSet, createExercise, removeSet, updateSet } from './sets-api.ts';
 import { EXERCISES_KEY, setsKey, useExercises, useSets } from './use-sets.ts';
 
@@ -40,6 +41,12 @@ function MinusGlyph() {
   );
 }
 
+// The name for assistive technology: the set number, the exercise and the values.
+function setLabel(set: ActivitySet, index: number): string {
+  const summary = setSummary(set);
+  return `Set ${index + 1}: ${set.exerciseName}${summary ? `, ${summary}` : ''}. Edit set`;
+}
+
 type SetsTabProps = { activityId: string; panelId: string; tabId: string };
 
 export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
@@ -48,10 +55,12 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
   const exercises = useExercises();
   const { status, show } = useStatus();
   const [errorText, setErrorText] = useState<string | null>(null);
+  // The set being edited, null for the add popup, and undefined while the popup is closed.
+  const [editing, setEditing] = useState<ActivitySet | null | undefined>(undefined);
+  const closeDialog = useCallback(() => setEditing(undefined), []);
   const newSet = useRef<HTMLLIElement>(null);
   const shownCount = useRef<number | null>(null);
 
-  const names = exercises.data?.items.map((exercise) => exercise.name) ?? [];
   const count = sets.data?.items.length;
   const refreshSets = () => queryClient.invalidateQueries({ queryKey: setsKey(activityId) });
   const fail = (error: Error) => setErrorText(`Could not save: ${error.message}`);
@@ -66,43 +75,21 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
     }
   }, [count]);
 
-  // Resolves the picked row to an exercise. A new name is created first.
-  const resolve = async (row: PickerRow): Promise<Exercise> => {
-    if (row.isNew) {
-      const created = await createExercise(row.name);
-      await queryClient.invalidateQueries({ queryKey: EXERCISES_KEY });
-      return created;
-    }
-    const known = exercises.data?.items.find((exercise) => exercise.name === row.name);
-    if (!known) {
-      throw new Error('That exercise is not in the list');
-    }
-    return known;
+  // A new exercise is saved at once, as in UC-03, even if the user then cancels the popup.
+  const createNewExercise = async (name: string): Promise<Exercise> => {
+    const created = await createExercise(name);
+    await queryClient.invalidateQueries({ queryKey: EXERCISES_KEY });
+    return created;
   };
 
-  // Picking an exercise in the empty panel adds the set at once.
-  const add = useMutation({
-    mutationFn: async (row: PickerRow) => {
-      const exercise = await resolve(row);
-      await addSet(activityId, exercise.id);
-    },
-    onSuccess: async (_none, row) => {
+  // Save and Add set in the popup. The popup fades out while this runs.
+  const save = useMutation({
+    mutationFn: ({ setId, draft }: { setId: string | null; draft: SetDraft }) =>
+      setId ? updateSet(activityId, setId, draft) : addSet(activityId, draft),
+    onSuccess: async () => {
       setErrorText(null);
       await refreshSets();
-      show(row.isNew ? 'Exercise added, set saved' : 'Saved');
-    },
-    onError: fail,
-  });
-
-  const change = useMutation({
-    mutationFn: async ({ setId, row }: { setId: string; row: PickerRow }) => {
-      const exercise = await resolve(row);
-      await updateSet(activityId, setId, exercise.id);
-    },
-    onSuccess: async (_none, { row }) => {
-      setErrorText(null);
-      await refreshSets();
-      show(row.isNew ? 'Exercise added' : 'Saved');
+      show('Saved');
     },
     onError: fail,
   });
@@ -136,13 +123,20 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
             <li key={set.id}>
               <Panel as="div" className="set-panel">
                 <span className="set-number">#{index + 1}</span>
-                <ExercisePicker
-                  isInRow
-                  value={set.exerciseName}
-                  names={names}
-                  label={`Exercise of set ${index + 1}`}
-                  onPick={(row) => change.mutate({ setId: set.id, row })}
-                />
+                <button
+                  type="button"
+                  className="set-exercise"
+                  aria-haspopup="dialog"
+                  aria-label={setLabel(set, index)}
+                  onClick={() => setEditing(set)}
+                >
+                  <InputFrame>
+                    <span className="set-exercise-text">
+                      <span className="set-exercise-name">{set.exerciseName}</span>
+                      <span className="set-exercise-summary">{setSummary(set)}</span>
+                    </span>
+                  </InputFrame>
+                </button>
                 <button
                   type="button"
                   className="button icon-button"
@@ -164,12 +158,19 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
           <li ref={newSet}>
             <Panel as="div" className="set-panel set-panel-new">
               <span className="set-number">#{items.length + 1}</span>
-              <ExercisePicker
-                value=""
-                names={names}
-                label={`Exercise of the next set (set ${items.length + 1})`}
-                onPick={(row) => add.mutate(row)}
-              />
+              <button
+                type="button"
+                className="set-exercise set-exercise-new"
+                aria-haspopup="dialog"
+                aria-label={`Choose an exercise for set ${items.length + 1}`}
+                onClick={() => setEditing(null)}
+              >
+                <InputFrame>
+                  <span className="set-exercise-text">
+                    <span className="set-exercise-name">Choose an exercise</span>
+                  </span>
+                </InputFrame>
+              </button>
               <span className="status-message" role="status" key={status.n}>
                 {status.text}
               </span>
@@ -180,6 +181,16 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
           <p className="set-error" role="alert">
             {errorText}
           </p>
+        )}
+        {editing !== undefined && exercises.data && (
+          <SetDialog
+            key={editing?.id ?? 'new'}
+            set={editing}
+            exercises={exercises.data.items}
+            onCreateExercise={createNewExercise}
+            onSave={(draft) => save.mutate({ setId: editing?.id ?? null, draft })}
+            onClosed={closeDialog}
+          />
         )}
       </div>
     );

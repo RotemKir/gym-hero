@@ -6,12 +6,26 @@ export interface SetWithExercise {
   id: string;
   exerciseId: string;
   exerciseName: string;
+  repetitions: number | null;
+  durationSeconds: number | null;
+  rounds: number | null;
+}
+
+// A missing key keeps the stored value and null clears it.
+export interface SetValues {
+  exerciseId?: string;
+  repetitions?: number | null;
+  durationSeconds?: number | null;
+  rounds?: number | null;
 }
 
 const setColumns = {
   id: activitySet.id,
   exerciseId: activitySet.exerciseId,
   exerciseName: exercise.name,
+  repetitions: activitySet.repetitions,
+  durationSeconds: activitySet.durationSeconds,
+  rounds: activitySet.rounds,
 };
 
 // The oldest set first. The id keeps the order stable when two sets share a timestamp.
@@ -40,11 +54,11 @@ export async function findSet(
 export async function insertSet(
   db: Database,
   activityId: string,
-  exerciseId: string,
+  values: SetValues & { exerciseId: string },
 ): Promise<string> {
   const [row] = await db
     .insert(activitySet)
-    .values({ activityId, exerciseId })
+    .values({ activityId, ...values })
     .returning({ id: activitySet.id });
   if (!row) {
     throw new Error('The set insert returned no row');
@@ -53,15 +67,15 @@ export async function insertSet(
 }
 
 // Returns whether a set of that activity matched.
-export async function updateSetExercise(
+export async function updateSet(
   db: Database,
   activityId: string,
   setId: string,
-  exerciseId: string,
+  values: SetValues,
 ): Promise<boolean> {
   const rows = await db
     .update(activitySet)
-    .set({ exerciseId })
+    .set(values)
     .where(and(eq(activitySet.activityId, activityId), eq(activitySet.id, setId)))
     .returning({ id: activitySet.id });
   return rows.length > 0;

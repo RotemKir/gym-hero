@@ -1,5 +1,10 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { activitySetSchema, activitySetsResponseSchema, setBodySchema } from '@gym-hero/shared';
+import {
+  activitySetSchema,
+  activitySetsResponseSchema,
+  createSetBodySchema,
+  updateSetBodySchema,
+} from '@gym-hero/shared';
 import { z } from 'zod';
 import type { SetFailure, SetResult, SetService } from '../services/set-service.ts';
 
@@ -24,7 +29,7 @@ const invalidBody = (reply: FastifyReply, error: z.ZodError) =>
   reply.code(400).send({
     error: {
       code: 'invalid_request',
-      message: 'The set needs an exercise id',
+      message: 'The set body is not valid',
       details: z.flattenError(error).fieldErrors,
     },
   });
@@ -41,20 +46,20 @@ export function registerSetRoutes(app: FastifyInstance, sets: SetService): void 
   });
 
   app.post<{ Params: { id: string } }>('/api/activities/:id/sets', async (request, reply) => {
-    const body = setBodySchema.safeParse(request.body);
+    const body = createSetBodySchema.safeParse(request.body);
     if (!body.success) {
       return invalidBody(reply, body.error);
     }
     if (!isId(request.params.id)) {
       return sendFailure(reply, 'activity_not_found');
     }
-    return sendResult(reply, await sets.add(request.params.id, body.data.exerciseId), 201);
+    return sendResult(reply, await sets.add(request.params.id, body.data), 201);
   });
 
   app.patch<{ Params: { id: string; setId: string } }>(
     '/api/activities/:id/sets/:setId',
     async (request, reply) => {
-      const body = setBodySchema.safeParse(request.body);
+      const body = updateSetBodySchema.safeParse(request.body);
       if (!body.success) {
         return invalidBody(reply, body.error);
       }
@@ -62,7 +67,7 @@ export function registerSetRoutes(app: FastifyInstance, sets: SetService): void 
       if (!isId(id) || !isId(setId)) {
         return sendFailure(reply, 'set_not_found');
       }
-      return sendResult(reply, await sets.update(id, setId, body.data.exerciseId), 200);
+      return sendResult(reply, await sets.update(id, setId, body.data), 200);
     },
   );
 

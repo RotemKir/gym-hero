@@ -54,7 +54,9 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--button-face-hover-color` | `--line-light` | Button face on hover |
 | `--button-face-pressed-color` | `--panel-2` | Button face while pressed |
 | `--button-face-current-color` | `--accent` | Navigation button for the current page |
-| `--button-focus-ring-color` | `--onaccent` | Outer ring of a button or input that has keyboard focus |
+| `--button-focus-ring-color` | `--accent` | Outer ring of a button that has keyboard focus. White vanished against the light panel. |
+| `--button-focus-ring-on-accent-color` | `--onaccent` | Outer ring of a button in the title panel or the navigation bar that has keyboard focus. These sit on the accent colour, so they keep the white ring. |
+| `--input-focus-ring-color` | `--accent` | Outer ring of an input or the exercise button that has keyboard focus. White vanished against the light panel. |
 | `--zone-1-color` to `--zone-5-color` | `--panel-2`, `--line-light`, `--accent`, `--accent-d`, `--line` | Heart-rate zone stripes, light to dark |
 | `--dialog-backdrop-color` | `--bg` | The backdrop behind a modal dialog, at 85% opacity |
 | `--dialog-fade-duration` | 0.2s | The fade in and out of a modal dialog and its backdrop |
@@ -86,7 +88,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 ## Filters, inputs and popups (UC-02)
 - A filter bar is one line. Each label sits on the left of its control. It wraps on a phone.
 - Inputs, dropdown buttons and the Reset button share one height token, `--control-height` (3.25rem), with 24px text (`--text-data`).
-- An input uses the same three-ring stepped border as a button. The outer ring turns `--button-focus-ring-color` on keyboard focus. An invalid input shows a `--bad` inset border and an error message in `--bad` under the bar.
+- An input uses the same three-ring stepped border as a button. The outer ring turns `--input-focus-ring-color` on keyboard focus. An invalid input shows a `--bad` inset border and an error message in `--bad` under the bar.
 - Selected filter values show as chips (`--accent` face, white text, `--text-label`) on a row under the bar.
 - Popups, such as the type menu and the calendar, use the panel border style and sit under their input. The popup is a sibling of the input frame, because the frame's clip-path would cut it off.
 - Calendar: 24px text, week starts on Monday, today has an outline, the selected day is `--accent` with white text, days between From and To are `--panel-2`, and disabled days are `--rule` and struck through. The Clear date and Today links use `--text-heading`.
@@ -102,13 +104,21 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Tabs:** plain text in `--text-data`, `--muted` by default. The current tab is `--accent-d` with a 3px underline of the same colour, drawn over the row's rule. Hover turns a tab `--accent-d`. Keyboard focus shows a 3px `--accent-d` outline inside the tab. There are no button faces.
 - **Page fill:** the panel fills the window height. The title row stays in place and only the content under it scrolls, with the themed scrollbar.
 - **Exercise picker:** a button in the input frame, with a caret on its right. It shows the value, or a prompt in `--data-label-color` when empty. It opens a modal dialog, because an inline dropdown is too cramped for a long list and for a phone.
-- **Picker dialog:** a panel, 36rem wide at most and 34rem tall at most, centred horizontally and 6vh from the top. A backdrop in `--dialog-backdrop-color` at 85% opacity covers the page. The panel holds a title row (the panel title and a Close button), a search field in the input frame, then the scrolling list with the themed scrollbar. The height is fixed, so the dialog does not change size while the list is filtered. The dialog and its backdrop fade in and out over `--dialog-fade-duration` (0.2s). The dialog stays on screen until the fade out ends, and it ignores input meanwhile.
+- **Picker dialog:** a panel, 36rem wide at most and 34rem tall at most, centred horizontally and 6vh from the top. A backdrop in `--dialog-backdrop-color` at 85% opacity covers the page. The panel holds a title row (the panel title only, because Cancel closes the popup), a search field in the input frame, then the scrolling list with the themed scrollbar. The height is fixed, so the dialog does not change size while the list is filtered. The dialog and its backdrop fade in and out over `--dialog-fade-duration` (0.2s). The dialog stays on screen until the fade out ends, and it ignores input meanwhile.
 - **Picker rows:** a matching row is plain text, the current choice has a `>` before it, the row under the cursor or arrow key is `--panel-2`, and the `Add "text"` row sits under a `--rule` line in `--accent-d`.
-- **Value field:** where an exercise picker sits inside a list row, it shows as plain text in `--data-value-color`. The frame, the caret and the field face appear on hover and on keyboard focus. The outer ring turns `--button-focus-ring-color` on focus. On a device without hover the frame and caret are always visible.
+- **Value field:** where an exercise picker sits inside a list row, it shows as plain text in `--data-value-color`. The frame and the field face appear on hover and on keyboard focus, and the text colour does not change. The outer ring turns `--input-focus-ring-color` on focus. On a device without hover the frame is always visible. The caret was removed in UC-04.
 - **Row panels:** a list of editable items is a vertical stack of small panels, each with the three-ring border, a `--chartbg` face and 0.75rem between them.
-- **Empty row panel:** the last panel of such a list is empty and ready for the next item. It has a `--panel-2` face, and its field always shows the frame and the caret.
+- **Empty row panel:** the last panel of such a list is empty and ready for the next item. It has a `--panel-2` face, and its field always shows the frame.
 - **Icon button:** a square 2.6rem button with the button rings and a red (`--bad`) pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The remove button is a minus, a bar 20px wide and 4px tall. It needs an accessible name and a tooltip, because it has no text.
 - **Status message:** a short `--good` message in `--text-label` inside the empty row panel, such as Saved or Removed. It fades after about two seconds and is announced as a status.
+
+## Set popup and values (UC-04)
+- **Exercise button:** as wide as its text, with no caret. The name is `--text-data` in `--data-value-color`. The summary follows it in `--text-label` and `--muted`, on the same baseline, with 0.75rem between them. The empty panel's button shows "Choose an exercise" in `--muted` with its frame always visible, and its face takes `--button-face-hover-color` on hover.
+- **Set number:** "#N" in `--text-label`, in a column that fits two digits, with a small gap before the exercise button.
+- **Set popup:** the picker dialog widened to 46rem at most, with two columns. The left column is the search field and the exercise list. The right column is 13.5rem wide, with a `--rule` bar on its left, and holds Rounds, Reps and Time (s) from top to bottom. A label sits on the left of its input, in `--text-label` and `--data-label-color`.
+- **Number input:** the input frame, 5rem wide, with centred text. An invalid input shows the `--bad` inset border.
+- **Dialog buttons:** Cancel and Save are plain buttons of one style. There is no Close button. A keyboard-focused button gets the light-blue ring (see the focus tokens).
+- On a phone the popup columns stack and the fields wrap in a row.
 
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
@@ -156,9 +166,10 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Details | `details-grid`, `details-field`, `zone-columns`, `zone-column` | |
 | Details navigation | `button` in `title-panel-actions` | Back, Previous and Next; no extra class |
 | Title row and tabs | `title-row`, `title-divider`, `tabs`, `tab` | Current tab has `aria-selected="true"` |
-| Exercise picker | `picker`, `picker-field`, `picker-placeholder`, `picker-caret`, `picker-in-row` | Reuses the `input-ring` frame |
 | Picker dialog | `picker-dialog`, `picker-head`, `picker-search`, `picker-search-input`, `picker-results`, `picker-list`, `picker-option`, `picker-option-active`, `picker-option-new` | A native `dialog` that wraps a `panel` |
 | Sets | `set-list`, `set-panel`, `set-panel-new`, `set-number`, `set-scroll`, `set-error` | One `panel` style row per set, and `set-panel-new` for the empty one at the end |
+| Set exercise button | `set-exercise`, `set-exercise-name`, `set-exercise-summary` | Opens the set popup. `set-exercise-new` marks the empty panel's button. |
+| Set popup | `set-dialog`, `set-dialog-main`, `set-dialog-list`, `set-dialog-fields`, `set-field`, `set-field-label`, `set-dialog-actions` | Built on `picker-dialog`. Number inputs reuse the `input-ring` frame. |
 | Icon button | `icon-button` | Square, with a glyph in `icon-button-glyph` |
 | Status message | `status-message` | In the empty row panel |
 | Footer | `build-info` | Already exists |

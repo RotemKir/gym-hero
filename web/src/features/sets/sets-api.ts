@@ -3,6 +3,8 @@ import {
   activitySetsResponseSchema,
   exerciseSchema,
   exercisesResponseSchema,
+  type CreateSetBody,
+  type UpdateSetBody,
 } from '@gym-hero/shared';
 import { apiDelete, apiGet, apiPatch, apiPost } from '../../api/client.ts';
 
@@ -15,13 +17,11 @@ export const createExercise = (name: string) => apiPost('/api/exercises', exerci
 export const fetchSets = (activityId: string) =>
   apiGet(setsPath(activityId), activitySetsResponseSchema);
 
-export const addSet = (activityId: string, exerciseId: string) =>
-  apiPost(setsPath(activityId), activitySetSchema, { exerciseId });
+export const addSet = (activityId: string, body: CreateSetBody) =>
+  apiPost(setsPath(activityId), activitySetSchema, body);
 
-export const updateSet = (activityId: string, setId: string, exerciseId: string) =>
-  apiPatch(`${setsPath(activityId)}/${encodeURIComponent(setId)}`, activitySetSchema, {
-    exerciseId,
-  });
+export const updateSet = (activityId: string, setId: string, body: UpdateSetBody) =>
+  apiPatch(`${setsPath(activityId)}/${encodeURIComponent(setId)}`, activitySetSchema, body);
 
 export const removeSet = (activityId: string, setId: string) =>
   apiDelete(`${setsPath(activityId)}/${encodeURIComponent(setId)}`);

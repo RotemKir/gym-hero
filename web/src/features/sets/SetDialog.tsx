@@ -10,6 +10,7 @@ import {
   editForm,
   initialForm,
   parseForm,
+  toggleWeightCount,
   type SetFormField,
   type SetFormText,
   type SetFormValues,
@@ -35,13 +36,19 @@ type SetDialogProps = {
 // as with reduced motion.
 const FADE_FALLBACK_MS = 400;
 
-const FIELD_LABELS: readonly { field: SetFormField; label: string; name: string }[] = [
-  { field: 'rounds', label: 'Rounds', name: 'Rounds' },
-  { field: 'repetitions', label: 'Reps', name: 'Repetitions' },
-  { field: 'durationSeconds', label: 'Time (s)', name: 'Time in seconds' },
+const FIELD_LABELS: readonly {
+  field: SetFormField;
+  label: string;
+  name: string;
+  inputMode: 'numeric' | 'decimal';
+}[] = [
+  { field: 'rounds', label: 'Rounds', name: 'Rounds', inputMode: 'numeric' },
+  { field: 'repetitions', label: 'Reps', name: 'Repetitions', inputMode: 'numeric' },
+  { field: 'durationSeconds', label: 'Time (s)', name: 'Time in seconds', inputMode: 'numeric' },
+  { field: 'weightKg', label: 'Weight (kg)', name: 'Weight in kg', inputMode: 'decimal' },
 ];
 
-// A modal dialog to choose the exercise of a set and set its rounds, repetitions or time.
+// A modal dialog to choose the exercise of a set and set its rounds, repetitions, time or weight.
 // Nothing is saved until Save, except a new exercise.
 export function SetDialog({ set, exercises, onCreateExercise, onSave, onClosed }: SetDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -63,6 +70,7 @@ export function SetDialog({ set, exercises, onCreateExercise, onSave, onClosed }
   const titleId = useId();
   const listId = useId();
   const errorId = useId();
+  const countLabelId = useId();
 
   const names = exercises.map((exercise) => exercise.name);
   const rows = pickerRows(names, text);
@@ -243,14 +251,14 @@ export function SetDialog({ set, exercises, onCreateExercise, onSave, onClosed }
             </div>
           </div>
           <div className="set-dialog-fields">
-            {FIELD_LABELS.map(({ field, label, name }) => (
+            {FIELD_LABELS.map(({ field, label, name, inputMode }) => (
               <label className="set-field" key={field}>
                 <span className="set-field-label">{label}</span>
                 <InputFrame>
                   <input
                     className="set-field-input"
                     type="text"
-                    inputMode="numeric"
+                    inputMode={inputMode}
                     autoComplete="off"
                     aria-label={name}
                     aria-invalid={badField === field ? true : undefined}
@@ -271,6 +279,27 @@ export function SetDialog({ set, exercises, onCreateExercise, onSave, onClosed }
                 </InputFrame>
               </label>
             ))}
+            <div className="set-field">
+              <span className="set-field-label" id={countLabelId}>
+                Weights
+              </span>
+              <InputFrame>
+                {/* A switch with 1 on the left and 2 on the right. The count needs a weight. */}
+                <button
+                  type="button"
+                  role="switch"
+                  className="pill"
+                  aria-checked={form.weightCount === 2}
+                  aria-labelledby={countLabelId}
+                  disabled={form.weightKg.trim() === ''}
+                  onClick={() => setForm(toggleWeightCount(form))}
+                >
+                  <span className="pill-knob" />
+                  <span className="pill-label">1</span>
+                  <span className="pill-label">2</span>
+                </button>
+              </InputFrame>
+            </div>
           </div>
         </div>
         <p className="set-dialog-error" id={errorId} role="alert">

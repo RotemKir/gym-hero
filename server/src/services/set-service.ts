@@ -14,13 +14,15 @@ import {
   listSets,
   updateSet,
   type SetValues,
+  type SetWithExercise,
 } from '../repositories/set-repository.ts';
 
 export type SetFailure =
   | 'activity_not_found'
   | 'exercise_not_found'
   | 'set_not_found'
-  | 'not_strength';
+  | 'not_strength'
+  | 'weight_count_without_weight';
 
 export type SetResult = { ok: true; set: ActivitySet } | { ok: false; failure: SetFailure };
 
@@ -43,6 +45,21 @@ function withExclusiveAmount(body: UpdateSetBody): UpdateSetBody {
   }
   if (body.durationSeconds != null && body.repetitions === undefined) {
     return { ...body, repetitions: null };
+  }
+  return body;
+}
+
+// The weight and its count are stored together. A new weight starts as one weight, clearing the
+// weight clears the count, and a count alone needs a stored weight. Null when the body breaks that.
+function withWeightPair(body: UpdateSetBody, stored: SetWithExercise): UpdateSetBody | null {
+  if (body.weightKg === null) {
+    return { ...body, weightCount: null };
+  }
+  if (body.weightKg !== undefined) {
+    return { ...body, weightCount: body.weightCount ?? stored.weightCount ?? 1 };
+  }
+  if (body.weightCount != null && stored.weightKg === null) {
+    return null;
   }
   return body;
 }
@@ -72,6 +89,8 @@ export function createSetService(db: Database): SetService {
         repetitions: body.repetitions ?? null,
         durationSeconds: body.durationSeconds ?? null,
         rounds: body.rounds ?? null,
+        weightKg: body.weightKg ?? null,
+        weightCount: body.weightKg == null ? null : (body.weightCount ?? 1),
       };
       return load(activityId, await insertSet(db, activityId, values));
     },
@@ -79,7 +98,15 @@ export function createSetService(db: Database): SetService {
       if (body.exerciseId !== undefined && !(await findExercise(db, body.exerciseId))) {
         return fail('exercise_not_found');
       }
-      const values: SetValues = withExclusiveAmount(body);
+      const stored = await findSet(db, activityId, setId);
+      if (!stored) {
+        return fail('set_not_found');
+      }
+      const paired = withWeightPair(body, stored);
+      if (!paired) {
+        return fail('weight_count_without_weight');
+      }
+      const values: SetValues = withExclusiveAmount(paired);
       if (!(await updateSet(db, activityId, setId, values))) {
         return fail('set_not_found');
       }

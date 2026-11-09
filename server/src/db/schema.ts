@@ -117,6 +117,9 @@ export const activitySet = pgTable(
     durationSeconds: smallint('duration_seconds'),
     // Null when empty. The database has no default, because the default of 3 is UI logic.
     rounds: smallint(),
+    // The kg of one weight. The count says whether there are one or two. Both are null or both set.
+    weightKg: numeric('weight_kg', { precision: 4, scale: 1, mode: 'number' }),
+    weightCount: smallint('weight_count').$type<1 | 2>(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -124,6 +127,15 @@ export const activitySet = pgTable(
     check('activity_set_repetitions_in_range', sql`${table.repetitions} between 1 and 100`),
     check('activity_set_duration_in_range', sql`${table.durationSeconds} between 1 and 600`),
     check('activity_set_rounds_in_range', sql`${table.rounds} between 1 and 20`),
+    check(
+      'activity_set_weight_in_range',
+      sql`${table.weightKg} between 3 and 100 and ${table.weightKg} * 2 = round(${table.weightKg} * 2)`,
+    ),
+    check('activity_set_weight_count_in_range', sql`${table.weightCount} between 1 and 2`),
+    check(
+      'activity_set_weight_with_count',
+      sql`(${table.weightKg} is null) = (${table.weightCount} is null)`,
+    ),
     check(
       'activity_set_reps_or_duration',
       sql`${table.repetitions} is null or ${table.durationSeconds} is null`,

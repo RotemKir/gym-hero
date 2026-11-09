@@ -13,6 +13,7 @@ const failures: Record<SetFailure, { status: number; message: string }> = {
   exercise_not_found: { status: 404, message: 'Exercise not found' },
   set_not_found: { status: 404, message: 'Set not found' },
   not_strength: { status: 422, message: 'Only strength activities can have sets' },
+  weight_count_without_weight: { status: 400, message: 'A weight count needs a weight' },
 };
 
 const sendFailure = (reply: FastifyReply, failure: SetFailure) =>

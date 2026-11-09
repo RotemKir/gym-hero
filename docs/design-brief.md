@@ -115,7 +115,8 @@ Components use these role tokens. They point at the palette, so a colour change 
 ## Set popup and values (UC-04)
 - **Exercise button:** as wide as its text, with no caret. The name is `--text-data` in `--data-value-color`. The summary follows it in `--text-label` and `--muted`, on the same baseline, with 0.75rem between them. The empty panel's button shows "Choose an exercise" in `--muted` with its frame always visible, and its face takes `--button-face-hover-color` on hover.
 - **Set number:** "#N" in `--text-label`, in a column that fits two digits, with a small gap before the exercise button.
-- **Set popup:** the picker dialog widened to 46rem at most, with two columns. The left column is the search field and the exercise list. The right column is 13.5rem wide, with a `--rule` bar on its left, and holds Rounds, Reps and Time (s) from top to bottom. A label sits on the left of its input, in `--text-label` and `--data-label-color`.
+- **Set popup:** the picker dialog widened to 50rem at most, with two columns. The left column is the search field and the exercise list. The right column is 17rem wide, with a `--rule` bar on its left, and holds Rounds, Reps, Time (s), Weight (kg) and Weights from top to bottom (UC-05). A label sits on the left of its input, in `--text-label` and `--data-label-color`, in a slot 7rem wide.
+- **Pill toggle (UC-05):** a two-state switch with "1" and "2" labels, inside the three-ring input frame and as wide as a number input. The knob is an `--accent` half that slides over 0.15s, and the label on it is `--onaccent`. The other label is `--data-label-color`. When disabled the face is `--panel-2` and the knob is `--rule`.
 - **Number input:** the input frame, 5rem wide, with centred text. An invalid input shows the `--bad` inset border.
 - **Dialog buttons:** Cancel and Save are plain buttons of one style. There is no Close button. A keyboard-focused button gets the light-blue ring (see the focus tokens).
 - On a phone the popup columns stack and the fields wrap in a row.
@@ -170,6 +171,7 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Sets | `set-list`, `set-panel`, `set-panel-new`, `set-number`, `set-scroll`, `set-error` | One `panel` style row per set, and `set-panel-new` for the empty one at the end |
 | Set exercise button | `set-exercise`, `set-exercise-name`, `set-exercise-summary` | Opens the set popup. `set-exercise-new` marks the empty panel's button. |
 | Set popup | `set-dialog`, `set-dialog-main`, `set-dialog-list`, `set-dialog-fields`, `set-field`, `set-field-label`, `set-dialog-actions` | Built on `picker-dialog`. Number inputs reuse the `input-ring` frame. |
+| Pill toggle | `pill`, `pill-knob`, `pill-label` | A `button` with `role="switch"` inside `input-ring` |
 | Icon button | `icon-button` | Square, with a glyph in `icon-button-glyph` |
 | Status message | `status-message` | In the empty row panel |
 | Footer | `build-info` | Already exists |

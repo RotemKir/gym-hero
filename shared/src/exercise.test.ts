@@ -115,3 +115,36 @@ describe('updateSetBodySchema', () => {
     expect(accepts({ repetitions: 10, durationSeconds: null })).toBe(true);
   });
 });
+
+describe('weights in the set bodies', () => {
+  const create = (extra: Record<string, unknown>) =>
+    createSetBodySchema.safeParse({ exerciseId: EXERCISE_ID, ...extra }).success;
+  const update = (body: Record<string, unknown>) => updateSetBodySchema.safeParse(body).success;
+
+  it.each([3, 12.5, 100])('accepts %s kg', (weightKg) => {
+    expect([create({ weightKg }), update({ weightKg })]).toEqual([true, true]);
+  });
+
+  it.each([2.5, 100.5, 12.3, 0, -5, '10'])('rejects %s kg', (weightKg) => {
+    expect([create({ weightKg }), update({ weightKg })]).toEqual([false, false]);
+  });
+
+  it('accepts a count of 1 or 2 with a weight and rejects others', () => {
+    expect(create({ weightKg: 10, weightCount: 1 })).toBe(true);
+    expect(create({ weightKg: 10, weightCount: 2 })).toBe(true);
+    expect(create({ weightKg: 10, weightCount: 3 })).toBe(false);
+    expect(update({ weightKg: 10, weightCount: 0 })).toBe(false);
+  });
+
+  it('rejects a count without a weight on create', () => {
+    expect(create({ weightCount: 2 })).toBe(false);
+    expect(create({ weightKg: null, weightCount: 1 })).toBe(false);
+    expect(create({ weightKg: null, weightCount: null })).toBe(true);
+  });
+
+  it('rejects a count next to a null weight on update but allows a count alone', () => {
+    expect(update({ weightKg: null, weightCount: 2 })).toBe(false);
+    expect(update({ weightKg: null, weightCount: null })).toBe(true);
+    expect(update({ weightCount: 2 })).toBe(true);
+  });
+});

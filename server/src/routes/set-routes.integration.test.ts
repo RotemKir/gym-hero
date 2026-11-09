@@ -1,4 +1,5 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
+import { z } from 'zod';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   activitySetSchema,
@@ -55,6 +56,9 @@ async function setNames(activityId: string) {
   const response = await call('GET', `/api/activities/${activityId}/sets`);
   return activitySetsResponseSchema.parse(response.json()).items.map((s) => s.exerciseName);
 }
+
+const errorCode = (body: unknown) =>
+  z.object({ error: z.object({ code: z.string() }) }).parse(body).error.code;
 
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 
@@ -372,6 +376,85 @@ describe('sets of an activity', () => {
     await expect(insert({ rounds: 0 })).rejects.toThrow();
     await expect(insert({ rounds: 21 })).rejects.toThrow();
     await expect(insert({ repetitions: 10, rounds: 20 })).resolves.toBeDefined();
+  });
+
+  it('returns no weight for a new set', async () => {
+    const id = await seedActivity();
+    const set = await addSet(id, await makeExercise('Squat'));
+    expect(set).toMatchObject({ weightKg: null, weightCount: null });
+  });
+
+  it('adds a weight with a default count of one and keeps a count of two', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Curl');
+    const url = `/api/activities/${id}/sets`;
+    const one = await call('POST', url, { exerciseId, weightKg: 12.5 });
+    expect(activitySetSchema.parse(one.json())).toMatchObject({ weightKg: 12.5, weightCount: 1 });
+    const two = await call('POST', url, { exerciseId, weightKg: 10, weightCount: 2 });
+    expect(activitySetSchema.parse(two.json())).toMatchObject({ weightKg: 10, weightCount: 2 });
+  });
+
+  it('sets, changes and clears the weight with PATCH', async () => {
+    const id = await seedActivity();
+    const set = await addSet(id, await makeExercise('Curl'));
+    const url = `/api/activities/${id}/sets/${set.id}`;
+    const added = await call('PATCH', url, { weightKg: 20 });
+    expect(activitySetSchema.parse(added.json())).toMatchObject({ weightKg: 20, weightCount: 1 });
+    const doubled = await call('PATCH', url, { weightCount: 2 });
+    expect(activitySetSchema.parse(doubled.json())).toMatchObject({ weightKg: 20, weightCount: 2 });
+    const changed = await call('PATCH', url, { weightKg: 22.5 });
+    expect(activitySetSchema.parse(changed.json())).toMatchObject({
+      weightKg: 22.5,
+      weightCount: 2,
+    });
+    const cleared = await call('PATCH', url, { weightKg: null });
+    expect(activitySetSchema.parse(cleared.json())).toMatchObject({
+      weightKg: null,
+      weightCount: null,
+    });
+  });
+
+  it('answers 400 for a weight out of range or not a multiple of 0.5', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Curl');
+    const set = await addSet(id, exerciseId);
+    for (const weightKg of [2.5, 100.5, 12.3, 0]) {
+      const post = await call('POST', `/api/activities/${id}/sets`, { exerciseId, weightKg });
+      const patch = await call('PATCH', `/api/activities/${id}/sets/${set.id}`, { weightKg });
+      expect([post.statusCode, patch.statusCode]).toEqual([400, 400]);
+    }
+  });
+
+  it('answers 400 for a count without a weight', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Curl');
+    const set = await addSet(id, exerciseId);
+    const post = `/api/activities/${id}/sets`;
+    const patch = `/api/activities/${id}/sets/${set.id}`;
+    const responses = [
+      await call('POST', post, { exerciseId, weightCount: 2 }),
+      await call('POST', post, { exerciseId, weightKg: null, weightCount: 2 }),
+      await call('PATCH', patch, { weightKg: null, weightCount: 2 }),
+      await call('PATCH', patch, { weightCount: 2 }),
+      await call('PATCH', patch, { weightKg: 10, weightCount: 3 }),
+    ];
+    expect(responses.map((response) => response.statusCode)).toEqual([400, 400, 400, 400, 400]);
+    expect(errorCode(responses[3]?.json())).toBe('weight_count_without_weight');
+  });
+
+  it('refuses a bad weight at the database', async () => {
+    const id = await seedActivity();
+    const exerciseId = await makeExercise('Squat');
+    const insert = (values: Partial<typeof activitySet.$inferInsert>) =>
+      db.insert(activitySet).values({ activityId: id, exerciseId, ...values });
+    await expect(insert({ weightKg: 12.5 })).rejects.toThrow();
+    await expect(insert({ weightCount: 1 })).rejects.toThrow();
+    await expect(insert({ weightKg: 2.5, weightCount: 1 })).rejects.toThrow();
+    await expect(insert({ weightKg: 100.5, weightCount: 1 })).rejects.toThrow();
+    await expect(insert({ weightKg: 12.3, weightCount: 1 })).rejects.toThrow();
+    const count3 = sql`insert into activity_set (activity_id, exercise_id, weight_kg, weight_count) values (${id}, ${exerciseId}, 12.5, 3)`;
+    await expect(db.execute(count3)).rejects.toThrow();
+    await expect(insert({ weightKg: 12.5, weightCount: 2 })).resolves.toBeDefined();
   });
 
   it('removes the sets of a deleted activity but keeps the exercise', async () => {

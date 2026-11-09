@@ -9,6 +9,8 @@ export interface SetWithExercise {
   repetitions: number | null;
   durationSeconds: number | null;
   rounds: number | null;
+  weightKg: number | null;
+  weightCount: 1 | 2 | null;
 }
 
 // A missing key keeps the stored value and null clears it.
@@ -17,6 +19,8 @@ export interface SetValues {
   repetitions?: number | null;
   durationSeconds?: number | null;
   rounds?: number | null;
+  weightKg?: number | null;
+  weightCount?: 1 | 2 | null;
 }
 
 const setColumns = {
@@ -26,6 +30,8 @@ const setColumns = {
   repetitions: activitySet.repetitions,
   durationSeconds: activitySet.durationSeconds,
   rounds: activitySet.rounds,
+  weightKg: activitySet.weightKg,
+  weightCount: activitySet.weightCount,
 };
 
 // The oldest set first. The id keeps the order stable when two sets share a timestamp.

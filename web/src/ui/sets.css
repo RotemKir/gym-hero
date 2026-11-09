@@ -387,7 +387,7 @@
 
 /* The set popup (UC-04) is the picker dialog with a second column of fields. */
 .set-dialog {
-  width: min(46rem, calc(100vw - 2rem));
+  width: min(50rem, calc(100vw - 2rem));
 }
 
 .set-dialog-main {
@@ -410,7 +410,7 @@
   flex: none;
   flex-direction: column;
   gap: 0.75rem;
-  width: 13.5rem;
+  width: 17rem;
   padding-left: 1.25rem;
   border-left: var(--border-step) solid var(--rule);
 }
@@ -423,7 +423,7 @@
 
 .set-field-label {
   flex: none;
-  min-width: 5.5rem;
+  min-width: 7rem;
   color: var(--data-label-color);
   font-size: var(--text-label);
 }
@@ -442,6 +442,65 @@
   font-size: var(--text-data);
   letter-spacing: inherit;
   text-align: center;
+}
+
+/* The Weights switch (UC-05). The knob slides under the label of the side that is selected. */
+.pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 5rem;
+  height: calc(var(--control-height) - 6 * var(--border-step));
+  padding: 0;
+  border: 0;
+  background: var(--chartbg);
+  color: var(--data-label-color);
+  font: inherit;
+  font-size: var(--text-data);
+  letter-spacing: inherit;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.pill-label {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  text-align: center;
+  transition: color 0.15s;
+}
+
+.pill-knob {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  background: var(--accent);
+  transition: left 0.15s;
+}
+
+.pill[aria-checked='true'] .pill-knob {
+  left: 50%;
+}
+
+.pill[aria-checked='false'] .pill-label:nth-child(2),
+.pill[aria-checked='true'] .pill-label:nth-child(3) {
+  color: var(--onaccent);
+}
+
+.pill:disabled {
+  background: var(--panel-2);
+  cursor: default;
+}
+
+.pill:disabled .pill-knob {
+  background: var(--rule);
+}
+
+/* The frame's outer ring already shows focus, as it does for the number inputs. */
+.pill:focus-visible {
+  outline: none;
 }
 
 .set-field-input[aria-invalid='true'] {

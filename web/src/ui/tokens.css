@@ -21,6 +21,7 @@
   --line-light: #9cc9f5; /* middle ring of borders and the button hover face */
   --good: #1b7f56;
   --bad: #b3261e;
+  --confirm: #2e9e5e; /* the check of a confirm button, lighter than --good on a pale panel */
   --neutral: #8a8f98; /* a run in progress */
 
   /* Colour roles: components use these, so a colour change happens in one place. */
@@ -46,6 +47,7 @@
   --zone-3-color: var(--accent);
   --zone-4-color: var(--accent-d);
   --zone-5-color: var(--line);
+  --confirm-glyph-color: var(--confirm);
   --dialog-backdrop-color: var(--bg);
   --dialog-fade-duration: 0.2s;
   --scrollbar-track-color: var(--panel-2);

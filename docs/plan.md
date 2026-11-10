@@ -170,7 +170,7 @@ Each use case is a file in `docs/use-cases/` with its own definition of done. A 
 - [x] 3. [UC-03 Manage activity sets](use-cases/UC-03-manage-activity-sets.md)
 - [x] 4. [UC-04 Set repetitions or time, and rounds](use-cases/UC-04-set-repetitions-or-time.md)
 - [x] 5. [UC-05 Set weights](use-cases/UC-05-set-weights.md)
-- [ ] 6. [UC-06 Group sets into a superset](use-cases/UC-06-group-sets-into-superset.md)
+- [x] 6. [UC-06 Group sets into a superset](use-cases/UC-06-group-sets-into-superset.md)
 - [ ] 7. [UC-07 Superset rounds and time](use-cases/UC-07-superset-repetitions-and-time.md)
 - [ ] 8. [UC-08 Reorder sets and supersets](use-cases/UC-08-reorder-sets-and-supersets.md)
 

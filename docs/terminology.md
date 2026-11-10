@@ -25,4 +25,4 @@ A group of two or more sets of one activity, done back to back as a block. It ca
 - The number of rounds. Entering it clears the rounds on the sets inside.
 - A time for the whole block. Entering it clears the time on the sets inside.
 
-A superset can be ungrouped, which returns its sets to plain sets.
+The sets of a superset must sit next to each other in the list. The user can reopen a superset to add or take out sets. A superset can be ungrouped, which returns its sets to plain sets.

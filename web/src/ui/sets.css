@@ -337,12 +337,11 @@
   font-size: var(--text-label);
 }
 
-/* Square button with a red pixel glyph. */
+/* Square button with a pixel glyph. It is the same size as the select checkbox. */
 .icon-button {
   flex: none;
-  width: 2.6rem;
-  height: 2.6rem;
-  margin-left: auto;
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .icon-button .button-ring-middle,
@@ -360,10 +359,149 @@
   color: var(--bad);
 }
 
+.icon-button-confirm .button-face {
+  color: var(--confirm-glyph-color);
+}
+
+.icon-button-edit .button-face {
+  color: var(--accent-d);
+}
+
 .icon-button-glyph {
   display: block;
   fill: currentcolor;
   shape-rendering: crispedges;
+}
+
+.icon-button:disabled {
+  cursor: not-allowed;
+}
+
+.icon-button:disabled .button-face {
+  background: var(--button-face-color);
+  color: inherit;
+  opacity: 0.4;
+}
+
+/* Blank space where a button or a checkbox sits in other rows, so the numbers line up. */
+.set-button-slot,
+.set-check-slot {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* The select checkbox: a pixel box in the three-ring style with no tick. */
+.set-check {
+  display: block;
+  flex: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: calc(3 * var(--border-step));
+  background-color: var(--chartbg);
+  background-clip: content-box;
+  background-origin: content-box;
+  box-shadow:
+    inset 0 0 0 var(--border-step) var(--line),
+    inset 0 0 0 calc(2 * var(--border-step)) var(--line-light),
+    inset 0 0 0 calc(3 * var(--border-step)) var(--accent-d);
+  clip-path: polygon(
+    0 2px,
+    2px 2px,
+    2px 0,
+    calc(100% - 2px) 0,
+    calc(100% - 2px) 2px,
+    100% 2px,
+    100% calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%,
+    2px 100%,
+    2px calc(100% - 2px),
+    0 calc(100% - 2px)
+  );
+  cursor: pointer;
+}
+
+.set-check:hover:not(:disabled, :checked) {
+  background-color: var(--line-light);
+}
+
+.set-check:checked {
+  background-color: var(--accent-d);
+}
+
+.set-check:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 var(--border-step) var(--input-focus-ring-color),
+    inset 0 0 0 calc(2 * var(--border-step)) var(--line-light),
+    inset 0 0 0 calc(3 * var(--border-step)) var(--accent-d);
+}
+
+.set-check:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* A plain set's buttons sit where they will be inside a superset, so nothing jumps when a set is
+   ticked. The offset is the superset panel's border plus its padding. */
+.panel-fill .set-list > li > .set-panel .panel-body {
+  padding-left: calc(0.75rem + 3 * var(--border-step) + 0.75rem);
+}
+
+.panel-fill .set-panel-ticked .panel-body {
+  background: var(--line-light);
+}
+
+.set-panel-ticked .set-exercise-summary {
+  color: var(--text);
+}
+
+/* The superset panel: the regular border, a --panel-2 face and a header above its sets. */
+.superset > .panel-ring-middle > .panel-ring-inner > .panel-body {
+  padding: 0.6rem 0.75rem 0.75rem;
+  background: var(--panel-2);
+}
+
+.superset-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.6rem;
+  padding-left: calc(3 * var(--border-step) + 0.75rem);
+}
+
+.superset-text {
+  padding: 0 0.6rem;
+  line-height: calc(var(--control-height) - 6 * var(--border-step));
+}
+
+.superset-name {
+  color: var(--data-value-color);
+  font-size: var(--text-data);
+}
+
+.superset-summary {
+  margin-left: 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-label);
+}
+
+.superset-summary:empty {
+  display: none;
+}
+
+.superset-sets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* A short message that fades out. It keeps its height, so the row never shifts. */

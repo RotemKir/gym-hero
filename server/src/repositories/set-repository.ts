@@ -6,6 +6,7 @@ export interface SetWithExercise {
   id: string;
   exerciseId: string;
   exerciseName: string;
+  supersetId: string | null;
   repetitions: number | null;
   durationSeconds: number | null;
   rounds: number | null;
@@ -27,6 +28,7 @@ const setColumns = {
   id: activitySet.id,
   exerciseId: activitySet.exerciseId,
   exerciseName: exercise.name,
+  supersetId: activitySet.supersetId,
   repetitions: activitySet.repetitions,
   durationSeconds: activitySet.durationSeconds,
   rounds: activitySet.rounds,

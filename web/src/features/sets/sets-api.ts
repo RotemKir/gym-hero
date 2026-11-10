@@ -3,10 +3,11 @@ import {
   activitySetsResponseSchema,
   exerciseSchema,
   exercisesResponseSchema,
+  supersetSchema,
   type CreateSetBody,
   type UpdateSetBody,
 } from '@gym-hero/shared';
-import { apiDelete, apiGet, apiPatch, apiPost } from '../../api/client.ts';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../../api/client.ts';
 
 const setsPath = (activityId: string) => `/api/activities/${encodeURIComponent(activityId)}/sets`;
 
@@ -25,3 +26,18 @@ export const updateSet = (activityId: string, setId: string, body: UpdateSetBody
 
 export const removeSet = (activityId: string, setId: string) =>
   apiDelete(`${setsPath(activityId)}/${encodeURIComponent(setId)}`);
+
+const supersetsPath = (activityId: string) =>
+  `/api/activities/${encodeURIComponent(activityId)}/supersets`;
+
+const supersetPath = (activityId: string, supersetId: string) =>
+  `${supersetsPath(activityId)}/${encodeURIComponent(supersetId)}`;
+
+export const groupSets = (activityId: string, setIds: string[]) =>
+  apiPost(supersetsPath(activityId), supersetSchema, { setIds });
+
+export const replaceSupersetSets = (activityId: string, supersetId: string, setIds: string[]) =>
+  apiPut(supersetPath(activityId, supersetId), supersetSchema, { setIds });
+
+export const ungroupSuperset = (activityId: string, supersetId: string) =>
+  apiDelete(supersetPath(activityId, supersetId));

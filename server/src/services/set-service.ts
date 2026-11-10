@@ -17,6 +17,8 @@ import {
   type SetWithExercise,
 } from '../repositories/set-repository.ts';
 
+import { countSupersetSets, deleteSuperset } from '../repositories/superset-repository.ts';
+
 export type SetFailure =
   | 'activity_not_found'
   | 'exercise_not_found'
@@ -112,6 +114,17 @@ export function createSetService(db: Database): SetService {
       }
       return load(activityId, setId);
     },
-    remove: (activityId, setId) => deleteSet(db, activityId, setId),
+    remove: (activityId, setId) =>
+      db.transaction(async (tx) => {
+        const stored = await findSet(tx, activityId, setId);
+        if (!stored || !(await deleteSet(tx, activityId, setId))) {
+          return false;
+        }
+        // A superset of one set is no group, so its last set goes back to being plain.
+        if (stored.supersetId && (await countSupersetSets(tx, stored.supersetId)) < 2) {
+          await deleteSuperset(tx, activityId, stored.supersetId);
+        }
+        return true;
+      }),
   };
 }

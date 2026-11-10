@@ -15,6 +15,7 @@ Reference draft: `docs/ui-draft.html`.
 - `--gold` #f4c542, `--ongold` #352700 (tags, highlights, PR markers)
 - `--line-light` #9cc9f5 (middle ring of borders and the button hover face), `--muted` #4f6a88, `--rule` #c7d7ea, `--chartbg` #f7fbff
 - `--good` #1b7f56 (increase, success), `--bad` #b3261e (decrease, error)
+- `--confirm` #2e9e5e (the check of a confirm button). `--good` looked almost black on the pale panel, so this green is lighter.
 - `--neutral` #8a8f98 (a run in progress)
 
 ## Typography
@@ -60,6 +61,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--zone-1-color` to `--zone-5-color` | `--panel-2`, `--line-light`, `--accent`, `--accent-d`, `--line` | Heart-rate zone stripes, light to dark |
 | `--dialog-backdrop-color` | `--bg` | The backdrop behind a modal dialog, at 85% opacity |
 | `--dialog-fade-duration` | 0.2s | The fade in and out of a modal dialog and its backdrop |
+| `--confirm-glyph-color` | `--confirm` | The pixel check on a confirm button |
 | `--scrollbar-track-color` | `--panel-2` | Scrollbar track |
 | `--scrollbar-thumb-color` | `--accent` | Scrollbar thumb, `--accent-d` on hover and `--line` while dragged |
 
@@ -109,7 +111,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Value field:** where an exercise picker sits inside a list row, it shows as plain text in `--data-value-color`. The frame and the field face appear on hover and on keyboard focus, and the text colour does not change. The outer ring turns `--input-focus-ring-color` on focus. On a device without hover the frame is always visible. The caret was removed in UC-04.
 - **Row panels:** a list of editable items is a vertical stack of small panels, each with the three-ring border, a `--chartbg` face and 0.75rem between them.
 - **Empty row panel:** the last panel of such a list is empty and ready for the next item. It has a `--panel-2` face, and its field always shows the frame.
-- **Icon button:** a square 2.6rem button with the button rings and a red (`--bad`) pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The remove button is a minus, a bar 20px wide and 4px tall. It needs an accessible name and a tooltip, because it has no text.
+- **Icon button:** a square 2.25rem button with the button rings and a pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The face is 24px wide, so a glyph must fit in about 20px. The remove button is a red (`--bad`) minus, a bar 14px wide. It needs an accessible name and a tooltip, because it has no text. UC-06 moved it to the left of a set row.
 - **Status message:** a short `--good` message in `--text-label` inside the empty row panel, such as Saved or Removed. It fades after about two seconds and is announced as a status.
 
 ## Set popup and values (UC-04)
@@ -120,6 +122,15 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Number input:** the input frame, 5rem wide, with centred text. An invalid input shows the `--bad` inset border.
 - **Dialog buttons:** Cancel and Save are plain buttons of one style. There is no Close button. A keyboard-focused button gets the light-blue ring (see the focus tokens).
 - On a phone the popup columns stack and the fields wrap in a row.
+
+## Supersets (UC-06)
+- **Set row:** from the left, the remove button, the select checkbox, "#N", the exercise button. A plain set has extra left padding equal to a superset panel's border plus padding, so its buttons sit where they will be inside a superset.
+- **Select checkbox:** a square 2.25rem box in the three-ring style with a `--chartbg` face and no tick. Hover turns the face `--line-light`, and checked fills it `--accent-d`. Keyboard focus turns the outer ring `--input-focus-ring-color`. A disabled box is 35% opaque. A ticked set's row has a `--line-light` face.
+- **Superset panel:** the regular panel border with a `--panel-2` face. A header sits above the sets, which stack with 0.6rem between them. There is no gold or other special border, also in edit mode.
+- **Header:** two icon buttons on the left, lined up with the remove buttons of the sets inside, then the text "Superset" in `--text-data` and `--data-value-color`. An empty summary slot follows it in `--text-label` and `--muted`, for UC-07.
+- **Header buttons:** in edit mode a red minus (cancel) and a green check (confirm, disabled until two sets are inside). On a finished superset a red minus (ungroup) and three pixel dots (edit). The dots are three 4px squares.
+- **Glyph size:** the check is 14px wide and 12px tall. The dots are 16px wide and 4px tall.
+- **Disabled icon button:** 40% opaque, no hover change, `cursor: not-allowed`.
 
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
@@ -172,7 +183,9 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Set exercise button | `set-exercise`, `set-exercise-name`, `set-exercise-summary` | Opens the set popup. `set-exercise-new` marks the empty panel's button. |
 | Set popup | `set-dialog`, `set-dialog-main`, `set-dialog-list`, `set-dialog-fields`, `set-field`, `set-field-label`, `set-dialog-actions` | Built on `picker-dialog`. Number inputs reuse the `input-ring` frame. |
 | Pill toggle | `pill`, `pill-knob`, `pill-label` | A `button` with `role="switch"` inside `input-ring` |
-| Icon button | `icon-button` | Square, with a glyph in `icon-button-glyph` |
+| Icon button | `icon-button` | Square, with a glyph in `icon-button-glyph`. Modifiers `icon-button-confirm` and `icon-button-edit` set the glyph colour. |
+| Select checkbox | `set-check`, `set-check-slot` | The slot is the blank space of a set in a superset |
+| Superset | `superset`, `superset-draft`, `superset-head`, `superset-name`, `superset-summary`, `superset-sets` | `superset-draft` marks edit mode |
 | Status message | `status-message` | In the empty row panel |
 | Footer | `build-info` | Already exists |
 

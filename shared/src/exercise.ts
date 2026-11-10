@@ -50,6 +50,8 @@ export const activitySetSchema = z.object({
   id: z.uuid(),
   exerciseId: z.uuid(),
   exerciseName: z.string().min(1),
+  // The superset the set belongs to, or null for a plain set.
+  supersetId: z.uuid().nullable(),
   // Each is null when empty. A set holds repetitions or time, never both.
   repetitions: wholeNumber(REPETITIONS_MAX).nullable(),
   durationSeconds: wholeNumber(DURATION_SECONDS_MAX).nullable(),

@@ -101,6 +101,15 @@ export const exercise = pgTable('exercise', {
   createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
 });
 
+// A group of sets done back to back. Deleting the row returns its sets to plain sets.
+export const activitySuperset = pgTable('activity_superset', {
+  id: uuid().primaryKey().defaultRandom(),
+  activityId: uuid('activity_id')
+    .notNull()
+    .references(() => activity.id, { onDelete: 'cascade' }),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+});
+
 // Named activity_set because `set` is a reserved word in SQL.
 export const activitySet = pgTable(
   'activity_set',
@@ -120,10 +129,14 @@ export const activitySet = pgTable(
     // The kg of one weight. The count says whether there are one or two. Both are null or both set.
     weightKg: numeric('weight_kg', { precision: 4, scale: 1, mode: 'number' }),
     weightCount: smallint('weight_count').$type<1 | 2>(),
+    supersetId: uuid('superset_id').references(() => activitySuperset.id, {
+      onDelete: 'set null',
+    }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
     index('activity_set_exercise_id_idx').on(table.exerciseId),
+    index('activity_set_superset_id_idx').on(table.supersetId),
     check('activity_set_repetitions_in_range', sql`${table.repetitions} between 1 and 100`),
     check('activity_set_duration_in_range', sql`${table.durationSeconds} between 1 and 600`),
     check('activity_set_rounds_in_range', sql`${table.rounds} between 1 and 20`),

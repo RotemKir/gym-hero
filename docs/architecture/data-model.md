@@ -80,6 +80,7 @@ erDiagram
 - **Sync runs:** one `sync_run` row is saved when a run ends with a result (success, error or timeout). A crash saves nothing. The last sync time is the latest `started_at` of a successful run.
 - **Garmin metrics:** a value outside its allowed range is stored as NULL, so one odd value never fails a sync. Training load and the other fields stay in `raw_json`.
 - **Sets:** every stored set counts as performed; skipped sets are deleted (no done/planned state).
+- **Supersets (UC-06):** `activity_superset` groups sets of one activity, and `activity_set.superset_id` points at it. Deleting the superset sets that column to null, so its sets become plain sets. The service checks that the sets belong to one activity and sit next to each other in list order. It also dissolves a superset left with one set, in the same transaction. There is no order column, and UC-08 designs ordering.
 - **Generic activities:** `activity.type` is Garmin's `typeKey`; type-specific data lives in `raw_json` (JSONB) until a feature needs a column. Only strength has relational detail in v1.
 - **Garmin placeholder sets** (`totalSets`, `summarizedExerciseSets`) are ignored; sets come only from manual entry.
 - **Migrations:** Drizzle migrations generated and committed, forward-only; never edit an applied migration.

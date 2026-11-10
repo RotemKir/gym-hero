@@ -1,11 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ActivitySet, Exercise } from '@gym-hero/shared';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { Panel } from '../../ui/Panel.tsx';
 import { SetDialog, type SetDraft } from './SetDialog.tsx';
-import { setSummary } from './set-form.ts';
-import { addSet, createExercise, removeSet, updateSet } from './sets-api.ts';
+import { SetRow } from './SetRow.tsx';
+import { SupersetPanel } from './SupersetPanel.tsx';
+import {
+  addSet,
+  createExercise,
+  groupSets,
+  removeSet,
+  replaceSupersetSets,
+  ungroupSuperset,
+  updateSet,
+} from './sets-api.ts';
+import {
+  NO_SELECTION,
+  buildRows,
+  canToggle,
+  dissolvesOnRemove,
+  type Selection,
+} from './superset-selection.ts';
 import { EXERCISES_KEY, setsKey, useExercises, useSets } from './use-sets.ts';
 
 const STATUS_MS = 2000;
@@ -26,27 +42,6 @@ function useStatus() {
   return { status, show };
 }
 
-function MinusGlyph() {
-  // Whole-pixel rectangles stay sharp: one bar, 20px wide and 4px tall.
-  return (
-    <svg
-      className="icon-button-glyph"
-      viewBox="0 0 10 10"
-      width="20"
-      height="20"
-      aria-hidden="true"
-    >
-      <rect x="0" y="4" width="10" height="2" />
-    </svg>
-  );
-}
-
-// The name for assistive technology: the set number, the exercise and the values.
-function setLabel(set: ActivitySet, index: number): string {
-  const summary = setSummary(set);
-  return `Set ${index + 1}: ${set.exerciseName}${summary ? `, ${summary}` : ''}. Edit set`;
-}
-
 type SetsTabProps = { activityId: string; panelId: string; tabId: string };
 
 export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
@@ -60,6 +55,17 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
   const closeDialog = useCallback(() => setEditing(undefined), []);
   const newSet = useRef<HTMLLIElement>(null);
   const shownCount = useRef<number | null>(null);
+  // The ticked sets. They live only on the page, so nothing is saved until the user confirms.
+  const [selection, setSelection] = useState<Selection>(NO_SELECTION);
+  // A tick can move a set into the superset panel, which remounts its checkbox and drops focus.
+  const focusAfterTick = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const id = focusAfterTick.current;
+    focusAfterTick.current = null;
+    if (id) {
+      document.querySelector<HTMLInputElement>(`input[data-set-id="${id}"]:enabled`)?.focus();
+    }
+  });
 
   const count = sets.data?.items.length;
   const refreshSets = () => queryClient.invalidateQueries({ queryKey: setsKey(activityId) });
@@ -95,14 +101,55 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
   });
 
   const remove = useMutation({
-    mutationFn: (setId: string) => removeSet(activityId, setId),
-    onSuccess: async () => {
+    mutationFn: ({ set }: { set: ActivitySet; message: string }) => removeSet(activityId, set.id),
+    onSuccess: async (_result, { set, message }) => {
       setErrorText(null);
+      setSelection((current) => {
+        const rest = new Set(current.selected);
+        rest.delete(set.id);
+        return rest.size === 0 ? NO_SELECTION : { selected: rest, editing: current.editing };
+      });
       await refreshSets();
-      show('Removed');
+      show(message);
     },
     onError: fail,
   });
+
+  // Confirm, ungroup and edit mode save at once, like removing a set. The selection is cleared only
+  // after the list is fresh. Clearing it first draws the old plain sets for a moment and the list jumps.
+  const finishGrouping = (message: string) => async () => {
+    setErrorText(null);
+    await refreshSets();
+    setSelection(NO_SELECTION);
+    show(message);
+  };
+
+  const group = useMutation({
+    mutationFn: (setIds: string[]) =>
+      selection.editing
+        ? replaceSupersetSets(activityId, selection.editing, setIds)
+        : groupSets(activityId, setIds),
+    onSuccess: () => finishGrouping(selection.editing ? 'Saved' : 'Grouped')(),
+    onError: fail,
+  });
+
+  const ungroup = useMutation({
+    mutationFn: (supersetId: string) => ungroupSuperset(activityId, supersetId),
+    onSuccess: finishGrouping('Ungrouped'),
+    onError: fail,
+  });
+
+  const tick = (setId: string, checked: boolean) => {
+    const selected = new Set(selection.selected);
+    if (checked) {
+      selected.add(setId);
+    } else {
+      selected.delete(setId);
+    }
+    focusAfterTick.current = setId;
+    // With nothing ticked there is no panel, so an edit in progress ends and the superset stays as it was.
+    setSelection(selected.size === 0 ? NO_SELECTION : { selected, editing: selection.editing });
+  };
 
   const failed = sets.error ?? exercises.error;
   let body;
@@ -116,47 +163,59 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
     body = <p className="empty-state">Loading...</p>;
   } else {
     const items = sets.data.items;
+    const rows = buildRows(items, selection);
+    const renderSet = (set: ActivitySet, number: number, isInSuperset: boolean) => (
+      <SetRow
+        set={set}
+        number={number}
+        isInSuperset={isInSuperset}
+        isTicked={selection.selected.has(set.id)}
+        isCheckEnabled={canToggle(items, selection, set.id)}
+        onTick={(checked) => tick(set.id, checked)}
+        onEdit={() => setEditing(set)}
+        onRemove={() =>
+          remove.mutate({
+            set,
+            message: dissolvesOnRemove(items, set) ? 'Removed, superset dissolved' : 'Removed',
+          })
+        }
+      />
+    );
     body = (
       <div className="set-scroll">
         <ul className="set-list">
-          {items.map((set, index) => (
-            <li key={set.id}>
-              <Panel as="div" className="set-panel">
-                <span className="set-number">#{index + 1}</span>
-                <button
-                  type="button"
-                  className="set-exercise"
-                  aria-haspopup="dialog"
-                  aria-label={setLabel(set, index)}
-                  onClick={() => setEditing(set)}
+          {rows.map((row) =>
+            row.kind === 'set' ? (
+              <li key={row.set.id}>{renderSet(row.set, row.number, false)}</li>
+            ) : (
+              <li key={row.sets[0]?.set.id}>
+                <SupersetPanel
+                  setCount={row.sets.length}
+                  isDraft={row.isDraft}
+                  isExisting={row.supersetId !== null}
+                  onConfirm={() => group.mutate(row.sets.map(({ set }) => set.id))}
+                  onCancel={() => setSelection(NO_SELECTION)}
+                  onEdit={() => {
+                    if (row.supersetId) {
+                      setSelection({
+                        selected: new Set(row.sets.map(({ set }) => set.id)),
+                        editing: row.supersetId,
+                      });
+                    }
+                  }}
+                  onUngroup={() => row.supersetId && ungroup.mutate(row.supersetId)}
                 >
-                  <InputFrame>
-                    <span className="set-exercise-text">
-                      <span className="set-exercise-name">{set.exerciseName}</span>
-                      <span className="set-exercise-summary">{setSummary(set)}</span>
-                    </span>
-                  </InputFrame>
-                </button>
-                <button
-                  type="button"
-                  className="button icon-button"
-                  aria-label={`Remove set ${index + 1}`}
-                  title={`Remove set ${index + 1}`}
-                  onClick={() => remove.mutate(set.id)}
-                >
-                  <span className="button-ring-middle">
-                    <span className="button-ring-inner">
-                      <span className="button-face">
-                        <MinusGlyph />
-                      </span>
-                    </span>
-                  </span>
-                </button>
-              </Panel>
-            </li>
-          ))}
+                  {row.sets.map(({ set, number }) => (
+                    <li key={set.id}>{renderSet(set, number, !row.isDraft)}</li>
+                  ))}
+                </SupersetPanel>
+              </li>
+            ),
+          )}
           <li ref={newSet}>
             <Panel as="div" className="set-panel set-panel-new">
+              <span className="set-button-slot" />
+              <span className="set-check-slot" />
               <span className="set-number">#{items.length + 1}</span>
               <button
                 type="button"

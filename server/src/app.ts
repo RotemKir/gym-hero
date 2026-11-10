@@ -7,10 +7,12 @@ import { createSyncStore } from './repositories/sync-store.ts';
 import { registerActivityRoutes } from './routes/activity-routes.ts';
 import { registerExerciseRoutes } from './routes/exercise-routes.ts';
 import { registerSetRoutes } from './routes/set-routes.ts';
+import { registerSupersetRoutes } from './routes/superset-routes.ts';
 import { registerSyncRoutes } from './routes/sync-routes.ts';
 import { createActivityService } from './services/activity-service.ts';
 import { createExerciseService } from './services/exercise-service.ts';
 import { createSetService } from './services/set-service.ts';
+import { createSupersetService } from './services/superset-service.ts';
 import { createSyncService } from './services/sync-service.ts';
 
 export interface AppOptions {
@@ -54,6 +56,7 @@ export function buildApp(
 
   registerExerciseRoutes(app, createExerciseService(db));
   registerSetRoutes(app, createSetService(db));
+  registerSupersetRoutes(app, createSupersetService(db));
 
   registerSyncRoutes(
     app,

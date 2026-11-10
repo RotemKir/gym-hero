@@ -49,6 +49,14 @@ export {
   type ExercisesResponse,
   type UpdateSetBody,
 } from './exercise.ts';
+export {
+  SUPERSET_SETS_MAX,
+  isAdjacentRun,
+  supersetBodySchema,
+  supersetSchema,
+  type Superset,
+  type SupersetBody,
+} from './superset.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export {
   activeCalories,

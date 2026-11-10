@@ -102,13 +102,23 @@ export const exercise = pgTable('exercise', {
 });
 
 // A group of sets done back to back. Deleting the row returns its sets to plain sets.
-export const activitySuperset = pgTable('activity_superset', {
-  id: uuid().primaryKey().defaultRandom(),
-  activityId: uuid('activity_id')
-    .notNull()
-    .references(() => activity.id, { onDelete: 'cascade' }),
-  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
-});
+export const activitySuperset = pgTable(
+  'activity_superset',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    activityId: uuid('activity_id')
+      .notNull()
+      .references(() => activity.id, { onDelete: 'cascade' }),
+    // Both are null when empty and may be set together. The time is for the whole block.
+    rounds: smallint(),
+    durationSeconds: smallint('duration_seconds'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('activity_superset_rounds_in_range', sql`${table.rounds} between 1 and 20`),
+    check('activity_superset_duration_in_range', sql`${table.durationSeconds} between 1 and 600`),
+  ],
+);
 
 // Named activity_set because `set` is a reserved word in SQL.
 export const activitySet = pgTable(

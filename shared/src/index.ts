@@ -53,9 +53,15 @@ export {
   SUPERSET_SETS_MAX,
   isAdjacentRun,
   supersetBodySchema,
+  supersetDetailSchema,
   supersetSchema,
+  supersetsResponseSchema,
+  updateSupersetBodySchema,
   type Superset,
   type SupersetBody,
+  type SupersetDetail,
+  type SupersetsResponse,
+  type UpdateSupersetBody,
 } from './superset.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export {

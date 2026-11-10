@@ -1,13 +1,21 @@
-import { isAdjacentRun, type Superset } from '@gym-hero/shared';
+import {
+  isAdjacentRun,
+  type Superset,
+  type SupersetDetail,
+  type UpdateSupersetBody,
+} from '@gym-hero/shared';
 import type { Database } from '../db/client.ts';
 import { findActivity } from '../repositories/activity-repository.ts';
 import { listSets } from '../repositories/set-repository.ts';
 import {
+  clearSupersetSetValues,
   deleteSuperset,
   findSetActivities,
   findSuperset,
   insertSuperset,
+  listSupersets,
   replaceSupersetSets,
+  updateSuperset,
 } from '../repositories/superset-repository.ts';
 
 export type SupersetFailure =
@@ -23,9 +31,20 @@ export type SupersetResult =
   | { ok: true; superset: Superset }
   | { ok: false; failure: SupersetFailure };
 
+export type SupersetUpdateResult =
+  | { ok: true; superset: SupersetDetail }
+  | { ok: false; failure: 'superset_not_found' };
+
 export interface SupersetService {
+  // Null when the activity does not exist.
+  list(activityId: string): Promise<SupersetDetail[] | null>;
   create(activityId: string, setIds: string[]): Promise<SupersetResult>;
   replace(activityId: string, supersetId: string, setIds: string[]): Promise<SupersetResult>;
+  update(
+    activityId: string,
+    supersetId: string,
+    body: UpdateSupersetBody,
+  ): Promise<SupersetUpdateResult>;
   // Returns whether a superset was ungrouped.
   ungroup(activityId: string, supersetId: string): Promise<boolean>;
 }
@@ -63,6 +82,8 @@ async function rulesBroken(
 
 export function createSupersetService(db: Database): SupersetService {
   return {
+    list: async (activityId) =>
+      (await findActivity(db, activityId)) ? listSupersets(db, activityId) : null,
     create: (activityId, setIds) =>
       db.transaction(async (tx) => {
         if (!(await findActivity(tx, activityId))) {
@@ -78,7 +99,8 @@ export function createSupersetService(db: Database): SupersetService {
       }),
     replace: (activityId, supersetId, setIds) =>
       db.transaction(async (tx) => {
-        if (!(await findSuperset(tx, activityId, supersetId))) {
+        const stored = await findSuperset(tx, activityId, supersetId);
+        if (!stored) {
           return fail('superset_not_found');
         }
         const broken = await rulesBroken(tx, activityId, setIds, supersetId);
@@ -86,7 +108,25 @@ export function createSupersetService(db: Database): SupersetService {
           return fail(broken);
         }
         await replaceSupersetSets(tx, supersetId, setIds);
+        // A joining set gives up the values that the superset holds.
+        await clearSupersetSetValues(tx, supersetId, {
+          rounds: stored.rounds !== null,
+          durationSeconds: stored.durationSeconds !== null,
+        });
         return { ok: true, superset: { id: supersetId, setIds } };
+      }),
+    update: (activityId, supersetId, body) =>
+      db.transaction(async (tx) => {
+        const superset = await updateSuperset(tx, activityId, supersetId, body);
+        if (!superset) {
+          return { ok: false, failure: 'superset_not_found' };
+        }
+        // Entering a value clears it on the sets inside. Clearing the superset value brings nothing back.
+        await clearSupersetSetValues(tx, supersetId, {
+          rounds: body.rounds != null,
+          durationSeconds: body.durationSeconds != null,
+        });
+        return { ok: true, superset };
       }),
     ungroup: (activityId, supersetId) => deleteSuperset(db, activityId, supersetId),
   };

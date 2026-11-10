@@ -11,25 +11,12 @@ const MINUS: Glyph = {
   cells: [0, 1, 2, 3, 4, 5, 6].flatMap((x) => [[x, 0] as const, [x, 1] as const]),
 };
 
+// A little larger than the first version, which was 14 x 12 px. A short arm of three columns going down, then a long arm of five going up. Each column is two cells tall.
 const CHECK: Glyph = {
-  cols: 7,
-  rows: 6,
-  cells: [
-    [0, 2],
-    [0, 3],
-    [1, 3],
-    [1, 4],
-    [2, 4],
-    [2, 5],
-    [3, 3],
-    [3, 4],
-    [4, 2],
-    [4, 3],
-    [5, 1],
-    [5, 2],
-    [6, 0],
-    [6, 1],
-  ],
+  cols: 8,
+  rows: 7,
+  // The top cell of each column.
+  cells: [3, 4, 5, 4, 3, 2, 1, 0].flatMap((top, x) => [[x, top] as const, [x, top + 1] as const]),
 };
 
 const DOTS: Glyph = {

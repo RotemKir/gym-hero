@@ -117,7 +117,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 ## Set popup and values (UC-04)
 - **Exercise button:** as wide as its text, with no caret. The name is `--text-data` in `--data-value-color`. The summary follows it in `--text-label` and `--muted`, on the same baseline, with 0.75rem between them. The empty panel's button shows "Choose an exercise" in `--muted` with its frame always visible, and its face takes `--button-face-hover-color` on hover.
 - **Set number:** "#N" in `--text-label`, in a column that fits two digits, with a small gap before the exercise button.
-- **Set popup:** the picker dialog widened to 50rem at most, with two columns. The left column is the search field and the exercise list. The right column is 17rem wide, with a `--rule` bar on its left, and holds Rounds, Reps, Time (s), Weight (kg) and Weights from top to bottom (UC-05). A label sits on the left of its input, in `--text-label` and `--data-label-color`, in a slot 7rem wide.
+- **Set popup:** the picker dialog widened to 60rem at most (UC-07), with two columns. The left column is the search field and the exercise list. The right column is 26rem wide, with a `--rule` bar on its left, and holds Rounds, Reps, Time (s), Weight (kg) and Weights from top to bottom (UC-05). A label sits on the left of its input, in `--text-label` and `--data-label-color`, in a slot 7rem wide.
 - **Pill toggle (UC-05):** a two-state switch with "1" and "2" labels, inside the three-ring input frame and as wide as a number input. The knob is an `--accent` half that slides over 0.15s, and the label on it is `--onaccent`. The other label is `--data-label-color`. When disabled the face is `--panel-2` and the knob is `--rule`.
 - **Number input:** the input frame, 5rem wide, with centred text. An invalid input shows the `--bad` inset border.
 - **Dialog buttons:** Cancel and Save are plain buttons of one style. There is no Close button. A keyboard-focused button gets the light-blue ring (see the focus tokens).
@@ -127,10 +127,18 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Set row:** from the left, the remove button, the select checkbox, "#N", the exercise button. A plain set has extra left padding equal to a superset panel's border plus padding, so its buttons sit where they will be inside a superset.
 - **Select checkbox:** a square 2.25rem box in the three-ring style with a `--chartbg` face and no tick. Hover turns the face `--line-light`, and checked fills it `--accent-d`. Keyboard focus turns the outer ring `--input-focus-ring-color`. A disabled box is 35% opaque. A ticked set's row has a `--line-light` face.
 - **Superset panel:** the regular panel border with a `--panel-2` face. A header sits above the sets, which stack with 0.6rem between them. There is no gold or other special border, also in edit mode.
-- **Header:** two icon buttons on the left, lined up with the remove buttons of the sets inside, then the text "Superset" in `--text-data` and `--data-value-color`. An empty summary slot follows it in `--text-label` and `--muted`, for UC-07.
+- **Header:** two icon buttons on the left, lined up with the remove buttons of the sets inside, then the text "Superset" in `--text-data` and `--data-value-color`. The summary follows it in `--text-label` and `--muted` (UC-07).
 - **Header buttons:** in edit mode a red minus (cancel) and a green check (confirm, disabled until two sets are inside). On a finished superset a red minus (ungroup) and three pixel dots (edit). The dots are three 4px squares.
-- **Glyph size:** the check is 14px wide and 12px tall. The dots are 16px wide and 4px tall.
+- **Glyph size:** the minus is 14px wide and 4px tall. The check is 16px wide and 14px tall. The dots are 16px wide and 4px tall.
 - **Disabled icon button:** 40% opaque, no hover change, `cursor: not-allowed`.
+
+## Superset rounds and time (UC-07)
+- **Superset number:** "#1", "#2" in the set number column, counting supersets only. The title therefore starts where the exercise names of the sets below start.
+- **Header button:** "Superset" and its summary form one button that looks like the exercise button of a set. It shows plain text until hover or keyboard focus, then the input frame. Without hover the frame is always visible.
+- **Summary format:** sets and supersets share it: "3 rounds x 10 reps", "3 rounds x 45 s", "360 s", "3 rounds". A superset's time is for the whole block.
+- **Empty summary:** a set with no values shows "Enter set data" and a superset shows "Enter superset data", both in `--muted` and `--text-label`.
+- **Superset popup:** the picker dialog style, 30rem wide at most, with no list column. The Rounds and Time (s) fields sit side by side in one row and wrap on a phone. Cancel and Save sit at the bottom.
+- **Locked field:** in the set popup a disabled input shows the superset's value, with a `--muted` note "Set by the superset" to its right. A disabled input has a `--panel-2` face and `--muted` text. The set popup is 60rem wide at most, with a 26rem fields column.
 
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
@@ -184,8 +192,11 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Set popup | `set-dialog`, `set-dialog-main`, `set-dialog-list`, `set-dialog-fields`, `set-field`, `set-field-label`, `set-dialog-actions` | Built on `picker-dialog`. Number inputs reuse the `input-ring` frame. |
 | Pill toggle | `pill`, `pill-knob`, `pill-label` | A `button` with `role="switch"` inside `input-ring` |
 | Icon button | `icon-button` | Square, with a glyph in `icon-button-glyph`. Modifiers `icon-button-confirm` and `icon-button-edit` set the glyph colour. |
-| Select checkbox | `set-check`, `set-check-slot` | The slot is the blank space of a set in a superset |
+| Select checkbox | `set-check`, `set-check-slot` | The checkbox of a set in a superset is disabled. The slot is the blank space in the empty row |
 | Superset | `superset`, `superset-draft`, `superset-head`, `superset-name`, `superset-summary`, `superset-sets` | `superset-draft` marks edit mode |
+| Superset popup | `superset-dialog`, `superset-dialog-fields` | Built on `picker-dialog`. Fields reuse `set-field`. |
+| Locked field note | `set-field-note` | To the right of a disabled input in the set popup |
+| Empty summary | `summary-placeholder` | Muted text on `set-exercise-summary` and `superset-summary` |
 | Status message | `status-message` | In the empty row panel |
 | Footer | `build-info` | Already exists |
 

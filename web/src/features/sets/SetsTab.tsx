@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ActivitySet, Exercise } from '@gym-hero/shared';
+import type { ActivitySet, Exercise, SupersetDetail } from '@gym-hero/shared';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { Panel } from '../../ui/Panel.tsx';
 import { SetDialog, type SetDraft } from './SetDialog.tsx';
 import { SetRow } from './SetRow.tsx';
+import { SupersetDialog } from './SupersetDialog.tsx';
 import { SupersetPanel } from './SupersetPanel.tsx';
 import {
   addSet,
@@ -14,6 +15,7 @@ import {
   replaceSupersetSets,
   ungroupSuperset,
   updateSet,
+  updateSuperset,
 } from './sets-api.ts';
 import {
   NO_SELECTION,
@@ -22,9 +24,19 @@ import {
   dissolvesOnRemove,
   type Selection,
 } from './superset-selection.ts';
-import { EXERCISES_KEY, setsKey, useExercises, useSets } from './use-sets.ts';
+import { supersetSummary, type SupersetValues } from './superset-form.ts';
+import {
+  EXERCISES_KEY,
+  setsKey,
+  supersetsKey,
+  useExercises,
+  useSets,
+  useSupersets,
+} from './use-sets.ts';
 
 const STATUS_MS = 2000;
+
+const NO_VALUES: SupersetValues = { rounds: null, durationSeconds: null };
 
 // A short message that fades after about two seconds. A new message restarts the fade.
 function useStatus() {
@@ -47,12 +59,16 @@ type SetsTabProps = { activityId: string; panelId: string; tabId: string };
 export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
   const queryClient = useQueryClient();
   const sets = useSets(activityId, true);
+  const supersets = useSupersets(activityId, true);
   const exercises = useExercises();
   const { status, show } = useStatus();
   const [errorText, setErrorText] = useState<string | null>(null);
   // The set being edited, null for the add popup, and undefined while the popup is closed.
   const [editing, setEditing] = useState<ActivitySet | null | undefined>(undefined);
   const closeDialog = useCallback(() => setEditing(undefined), []);
+  // The id of the superset whose popup is open, and null while it is closed.
+  const [editingSuperset, setEditingSuperset] = useState<string | null>(null);
+  const closeSupersetDialog = useCallback(() => setEditingSuperset(null), []);
   const newSet = useRef<HTMLLIElement>(null);
   const shownCount = useRef<number | null>(null);
   // The ticked sets. They live only on the page, so nothing is saved until the user confirms.
@@ -68,7 +84,12 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
   });
 
   const count = sets.data?.items.length;
-  const refreshSets = () => queryClient.invalidateQueries({ queryKey: setsKey(activityId) });
+  // Sets and supersets change together, because a superset value clears the sets inside it.
+  const refreshSets = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: setsKey(activityId) }),
+      queryClient.invalidateQueries({ queryKey: supersetsKey(activityId) }),
+    ]);
   const fail = (error: Error) => setErrorText(`Could not save: ${error.message}`);
 
   // The empty panel stays at the end, so it scrolls into view when a set is added above it.
@@ -133,6 +154,17 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
     onError: fail,
   });
 
+  const saveSuperset = useMutation({
+    mutationFn: ({ supersetId, values }: { supersetId: string; values: SupersetValues }) =>
+      updateSuperset(activityId, supersetId, values),
+    onSuccess: async () => {
+      setErrorText(null);
+      await refreshSets();
+      show('Saved');
+    },
+    onError: fail,
+  });
+
   const ungroup = useMutation({
     mutationFn: (supersetId: string) => ungroupSuperset(activityId, supersetId),
     onSuccess: finishGrouping('Ungrouped'),
@@ -151,7 +183,7 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
     setSelection(selected.size === 0 ? NO_SELECTION : { selected, editing: selection.editing });
   };
 
-  const failed = sets.error ?? exercises.error;
+  const failed = sets.error ?? supersets.error ?? exercises.error;
   let body;
   if (failed) {
     body = (
@@ -159,10 +191,13 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
         Could not load the sets: {failed.message}
       </p>
     );
-  } else if (!sets.data || exercises.isPending) {
+  } else if (!sets.data || !supersets.data || exercises.isPending) {
     body = <p className="empty-state">Loading...</p>;
   } else {
     const items = sets.data.items;
+    const supersetData = (id: string | null): SupersetDetail | undefined =>
+      supersets.data.items.find((superset) => superset.id === id);
+    const openedSuperset = supersetData(editingSuperset);
     const rows = buildRows(items, selection);
     const renderSet = (set: ActivitySet, number: number, isInSuperset: boolean) => (
       <SetRow
@@ -184,13 +219,15 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
     body = (
       <div className="set-scroll">
         <ul className="set-list">
-          {rows.map((row) =>
+          {rows.map((row, index) =>
             row.kind === 'set' ? (
               <li key={row.set.id}>{renderSet(row.set, row.number, false)}</li>
             ) : (
               <li key={row.sets[0]?.set.id}>
                 <SupersetPanel
+                  number={rows.slice(0, index + 1).filter((r) => r.kind === 'superset').length}
                   setCount={row.sets.length}
+                  summary={supersetSummary(supersetData(row.supersetId) ?? NO_VALUES)}
                   isDraft={row.isDraft}
                   isExisting={row.supersetId !== null}
                   onConfirm={() => group.mutate(row.sets.map(({ set }) => set.id))}
@@ -204,6 +241,7 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
                     }
                   }}
                   onUngroup={() => row.supersetId && ungroup.mutate(row.supersetId)}
+                  onOpenData={() => setEditingSuperset(row.supersetId)}
                 >
                   {row.sets.map(({ set, number }) => (
                     <li key={set.id}>{renderSet(set, number, !row.isDraft)}</li>
@@ -245,10 +283,19 @@ export function SetsTab({ activityId, panelId, tabId }: SetsTabProps) {
           <SetDialog
             key={editing?.id ?? 'new'}
             set={editing}
+            locked={editing ? (supersetData(editing.supersetId) ?? null) : null}
             exercises={exercises.data.items}
             onCreateExercise={createNewExercise}
             onSave={(draft) => save.mutate({ setId: editing?.id ?? null, draft })}
             onClosed={closeDialog}
+          />
+        )}
+        {openedSuperset && (
+          <SupersetDialog
+            key={openedSuperset.id}
+            values={openedSuperset}
+            onSave={(values) => saveSuperset.mutate({ supersetId: openedSuperset.id, values })}
+            onClosed={closeSupersetDialog}
           />
         )}
       </div>

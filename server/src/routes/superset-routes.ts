@@ -1,5 +1,11 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { supersetBodySchema, supersetSchema } from '@gym-hero/shared';
+import {
+  supersetBodySchema,
+  supersetDetailSchema,
+  supersetSchema,
+  supersetsResponseSchema,
+  updateSupersetBodySchema,
+} from '@gym-hero/shared';
 import { z } from 'zod';
 import type {
   SupersetFailure,
@@ -40,6 +46,13 @@ const invalidBody = (reply: FastifyReply, error: z.ZodError) =>
 const isId = (value: string) => z.uuid().safeParse(value).success;
 
 export function registerSupersetRoutes(app: FastifyInstance, supersets: SupersetService): void {
+  app.get<{ Params: { id: string } }>('/api/activities/:id/supersets', async (request, reply) => {
+    const items = isId(request.params.id) ? await supersets.list(request.params.id) : null;
+    return items
+      ? supersetsResponseSchema.parse({ items })
+      : sendFailure(reply, 'activity_not_found');
+  });
+
   app.post<{ Params: { id: string } }>('/api/activities/:id/supersets', async (request, reply) => {
     const body = supersetBodySchema.safeParse(request.body);
     if (!body.success) {
@@ -63,6 +76,24 @@ export function registerSupersetRoutes(app: FastifyInstance, supersets: Superset
         return sendFailure(reply, 'superset_not_found');
       }
       return sendResult(reply, await supersets.replace(id, supersetId, body.data.setIds), 200);
+    },
+  );
+
+  app.patch<{ Params: { id: string; supersetId: string } }>(
+    '/api/activities/:id/supersets/:supersetId',
+    async (request, reply) => {
+      const body = updateSupersetBodySchema.safeParse(request.body);
+      if (!body.success) {
+        return invalidBody(reply, body.error);
+      }
+      const { id, supersetId } = request.params;
+      if (!isId(id) || !isId(supersetId)) {
+        return sendFailure(reply, 'superset_not_found');
+      }
+      const result = await supersets.update(id, supersetId, body.data);
+      return result.ok
+        ? supersetDetailSchema.parse(result.superset)
+        : sendFailure(reply, result.failure);
     },
   );
 

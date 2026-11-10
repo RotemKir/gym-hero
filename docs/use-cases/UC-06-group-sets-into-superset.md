@@ -40,7 +40,7 @@ The user selects sets of an activity.
 - **Buttons on the left:** the remove button of a set moves to the left of the row. The ungroup button lines up with the remove buttons of the sets inside its superset.
 - **Alignment:** a plain set's buttons sit where they will be inside a superset, so nothing jumps sideways when a set is ticked.
 - **Same size:** the checkbox and the icon buttons are one size, 2.25rem.
-- **Superset text:** the word "Superset" is plain text with an empty slot after it for a summary. UC-07 fills the slot, for example with "3 rounds | 6:00", and makes the text open the superset popup.
+- **Superset text:** the word "Superset" is plain text with an empty slot after it for a summary. UC-07 fills the slot, for example with "3 rounds x 360 s", and makes the text open the superset popup.
 - **Icons:** the remove, cancel and ungroup buttons use the red pixel minus. The confirm button uses a green pixel check. The edit button uses three pixel dots. The sketch tried a pencil, a gear and sliders, and the dots read best at this size.
 - **Green:** the check is `#2e9e5e`. The palette green `--good` looked almost black on the pale panel, so the check gets its own token.
 
@@ -52,7 +52,7 @@ The sketch was temporary and is deleted. The decisions below are the durable rec
 - A plain set's row, from the left: the remove button, the checkbox, "#N", the exercise button.
 - A ticked set has a `--line-light` face. It sits inside the edit mode panel.
 - The empty panel at the end has no checkbox and no remove button. Its number lines up with the sets above.
-- A set inside a superset has a remove button, a blank slot where the checkbox would be, "#N" and the exercise button.
+- A set inside a superset has a remove button, a disabled checkbox, "#N" and the exercise button.
 - The status message in the empty panel reads Saved, Grouped, Ungrouped, Removed or "Removed, superset dissolved". It fades after about two seconds.
 
 ### Checkbox

@@ -3,9 +3,12 @@ import {
   activitySetsResponseSchema,
   exerciseSchema,
   exercisesResponseSchema,
+  supersetDetailSchema,
   supersetSchema,
+  supersetsResponseSchema,
   type CreateSetBody,
   type UpdateSetBody,
+  type UpdateSupersetBody,
 } from '@gym-hero/shared';
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '../../api/client.ts';
 
@@ -41,3 +44,9 @@ export const replaceSupersetSets = (activityId: string, supersetId: string, setI
 
 export const ungroupSuperset = (activityId: string, supersetId: string) =>
   apiDelete(supersetPath(activityId, supersetId));
+
+export const fetchSupersets = (activityId: string) =>
+  apiGet(supersetsPath(activityId), supersetsResponseSchema);
+
+export const updateSuperset = (activityId: string, supersetId: string, body: UpdateSupersetBody) =>
+  apiPatch(supersetPath(activityId, supersetId), supersetDetailSchema, body);

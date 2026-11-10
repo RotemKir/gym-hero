@@ -13,7 +13,7 @@ function setLabel(set: ActivitySet, number: number): string {
 type SetRowProps = {
   set: ActivitySet;
   number: number;
-  // A set inside a superset has a blank slot where the checkbox would be.
+  // A set inside a superset shows its checkbox disabled. To regroup it, use the edit button of the superset.
   isInSuperset: boolean;
   isTicked: boolean;
   isCheckEnabled: boolean;
@@ -36,19 +36,15 @@ export function SetRow({
   return (
     <Panel as="div" className={className}>
       <IconButton kind="remove" label={`Remove set ${number}`} onClick={onRemove} />
-      {isInSuperset ? (
-        <span className="set-check-slot" />
-      ) : (
-        <input
-          type="checkbox"
-          className="set-check"
-          aria-label={`Select set ${number}`}
-          data-set-id={set.id}
-          checked={isTicked}
-          disabled={!isCheckEnabled}
-          onChange={(event) => onTick(event.target.checked)}
-        />
-      )}
+      <input
+        type="checkbox"
+        className="set-check"
+        aria-label={`Select set ${number}`}
+        data-set-id={set.id}
+        checked={isTicked}
+        disabled={isInSuperset || !isCheckEnabled}
+        onChange={(event) => onTick(event.target.checked)}
+      />
       <span className="set-number">#{number}</span>
       <button
         type="button"
@@ -60,7 +56,15 @@ export function SetRow({
         <InputFrame>
           <span className="set-exercise-text">
             <span className="set-exercise-name">{set.exerciseName}</span>
-            <span className="set-exercise-summary">{setSummary(set)}</span>
+            <span
+              className={
+                setSummary(set)
+                  ? 'set-exercise-summary'
+                  : 'set-exercise-summary summary-placeholder'
+              }
+            >
+              {setSummary(set) || 'Enter set data'}
+            </span>
           </span>
         </InputFrame>
       </button>

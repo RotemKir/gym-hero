@@ -16,13 +16,21 @@ import {
   type SetFormValues,
 } from './set-form.ts';
 
-export interface SetDraft extends SetFormValues {
+// A value the superset holds is left out, so the save never sends it.
+export interface SetDraft extends Omit<SetFormValues, 'rounds' | 'durationSeconds'> {
   exerciseId: string;
+  rounds?: number | null;
+  durationSeconds?: number | null;
 }
+
+// The rounds and time of the superset the set is in, each null when the superset has none.
+export type LockedValues = { rounds: number | null; durationSeconds: number | null };
 
 type SetDialogProps = {
   // The set to edit, or null to add one.
   set: ActivitySet | null;
+  // Set when the set is inside a superset. A value it holds shows locked.
+  locked: LockedValues | null;
   exercises: readonly Exercise[];
   // Saves a new exercise at once, even if the user then cancels.
   onCreateExercise: (name: string) => Promise<Exercise>;
@@ -50,7 +58,14 @@ const FIELD_LABELS: readonly {
 
 // A modal dialog to choose the exercise of a set and set its rounds, repetitions, time or weight.
 // Nothing is saved until Save, except a new exercise.
-export function SetDialog({ set, exercises, onCreateExercise, onSave, onClosed }: SetDialogProps) {
+export function SetDialog({
+  set,
+  locked,
+  exercises,
+  onCreateExercise,
+  onSave,
+  onClosed,
+}: SetDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
@@ -148,7 +163,13 @@ export function SetDialog({ set, exercises, onCreateExercise, onSave, onClosed }
       setBadField(null);
       return;
     }
-    onSave({ exerciseId: chosen.id, ...parsed.values });
+    const { rounds, durationSeconds, ...rest } = parsed.values;
+    onSave({
+      exerciseId: chosen.id,
+      ...rest,
+      ...(locked?.rounds == null ? { rounds } : {}),
+      ...(locked?.durationSeconds == null ? { durationSeconds } : {}),
+    });
     close();
   };
 
@@ -251,34 +272,48 @@ export function SetDialog({ set, exercises, onCreateExercise, onSave, onClosed }
             </div>
           </div>
           <div className="set-dialog-fields">
-            {FIELD_LABELS.map(({ field, label, name, inputMode }) => (
-              <label className="set-field" key={field}>
-                <span className="set-field-label">{label}</span>
-                <InputFrame>
-                  <input
-                    className="set-field-input"
-                    type="text"
-                    inputMode={inputMode}
-                    autoComplete="off"
-                    aria-label={name}
-                    aria-invalid={badField === field ? true : undefined}
-                    aria-describedby={error ? errorId : undefined}
-                    value={form[field]}
-                    onChange={(event) => {
-                      setForm(editForm(form, field, event.target.value));
-                      setError('');
-                      setBadField(null);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter') {
-                        event.preventDefault();
-                        save();
-                      }
-                    }}
-                  />
-                </InputFrame>
-              </label>
-            ))}
+            {FIELD_LABELS.map(({ field, label, name, inputMode }) => {
+              const lockedValue =
+                field === 'rounds' || field === 'durationSeconds'
+                  ? (locked?.[field] ?? null)
+                  : null;
+              const isLocked = lockedValue !== null;
+              const noteId = `${errorId}-${field}`;
+              return (
+                <label className="set-field" key={field}>
+                  <span className="set-field-label">{label}</span>
+                  <InputFrame>
+                    <input
+                      className="set-field-input"
+                      type="text"
+                      inputMode={inputMode}
+                      autoComplete="off"
+                      aria-label={name}
+                      aria-invalid={badField === field ? true : undefined}
+                      aria-describedby={isLocked ? noteId : error ? errorId : undefined}
+                      disabled={isLocked}
+                      value={isLocked ? String(lockedValue) : form[field]}
+                      onChange={(event) => {
+                        setForm(editForm(form, field, event.target.value));
+                        setError('');
+                        setBadField(null);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          save();
+                        }
+                      }}
+                    />
+                  </InputFrame>
+                  {isLocked && (
+                    <span className="set-field-note" id={noteId}>
+                      Set by the superset
+                    </span>
+                  )}
+                </label>
+              );
+            })}
             <div className="set-field">
               <span className="set-field-label" id={countLabelId}>
                 Weights

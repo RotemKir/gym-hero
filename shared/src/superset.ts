@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DURATION_SECONDS_MAX, ROUNDS_MAX } from './exercise.ts';
 
 // The most sets one request can name. It only bounds the body, since a list is short in practice.
 export const SUPERSET_SETS_MAX = 100;
@@ -36,3 +37,31 @@ export function isAdjacentRun(
     positions.at(-1) === first + chosen.size - 1
   );
 }
+
+const wholeNumber = (max: number) => z.number().int().min(1).max(max);
+
+// A superset with its own values. Each is null when empty, and a superset may hold both.
+export const supersetDetailSchema = z.object({
+  id: z.uuid(),
+  rounds: wholeNumber(ROUNDS_MAX).nullable(),
+  durationSeconds: wholeNumber(DURATION_SECONDS_MAX).nullable(),
+});
+
+export type SupersetDetail = z.infer<typeof supersetDetailSchema>;
+
+export const supersetsResponseSchema = z.object({ items: z.array(supersetDetailSchema) });
+
+export type SupersetsResponse = z.infer<typeof supersetsResponseSchema>;
+
+// Body of PATCH on a superset. A missing field is kept and null clears it.
+export const updateSupersetBodySchema = z
+  .object({
+    rounds: wholeNumber(ROUNDS_MAX).nullable(),
+    durationSeconds: wholeNumber(DURATION_SECONDS_MAX).nullable(),
+  })
+  .partial()
+  .refine((value) => Object.values(value).some((field) => field !== undefined), {
+    message: 'The body needs at least one field',
+  });
+
+export type UpdateSupersetBody = z.infer<typeof updateSupersetBodySchema>;

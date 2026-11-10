@@ -475,9 +475,18 @@
   padding-left: calc(3 * var(--border-step) + 0.75rem);
 }
 
-.superset-text {
-  padding: 0 0.6rem;
-  line-height: calc(var(--control-height) - 6 * var(--border-step));
+/* The title in edit mode: the button's frame structure without a frame, so the height is the same. */
+.superset-static.set-exercise {
+  /* A button resets the inherited word spacing, so this must too or the summary gets wider. */
+  word-spacing: normal;
+  cursor: default;
+}
+
+.superset-static.set-exercise .input-ring,
+.superset-static.set-exercise .input-ring-middle,
+.superset-static.set-exercise .input-ring-inner,
+.superset-static.set-exercise .set-exercise-text {
+  background: transparent;
 }
 
 .superset-name {
@@ -525,7 +534,7 @@
 
 /* The set popup (UC-04) is the picker dialog with a second column of fields. */
 .set-dialog {
-  width: min(50rem, calc(100vw - 2rem));
+  width: min(60rem, calc(100vw - 2rem));
 }
 
 .set-dialog-main {
@@ -548,7 +557,8 @@
   flex: none;
   flex-direction: column;
   gap: 0.75rem;
-  width: 17rem;
+  box-sizing: content-box;
+  width: 26rem;
   padding-left: 1.25rem;
   border-left: var(--border-step) solid var(--rule);
 }
@@ -680,4 +690,50 @@
 /* The empty panel's button always shows its frame, so hover changes the face instead. */
 .set-exercise-new:hover .set-exercise-text {
   background: var(--button-face-hover-color);
+}
+
+/* Superset rounds and time (UC-07). The header text is a button, built on the exercise button. */
+.set-exercise .summary-placeholder,
+.superset-button .summary-placeholder {
+  color: var(--muted);
+}
+
+.superset-button .superset-name {
+  color: var(--data-value-color);
+}
+
+/* The superset popup has no list column, so it is only as tall as its content. */
+.superset-dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  height: auto;
+}
+
+.superset-dialog-fields {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.superset-dialog-fields .set-field-label {
+  min-width: 0;
+}
+
+/* A locked field in the set popup: the superset's value, and why it cannot be changed. */
+.set-field-note {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--text-label);
+  line-height: 1.2;
+}
+
+.set-field-input:disabled {
+  background: var(--panel-2);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* Mixed font sizes make the line box of a title with a summary taller than one without. A fixed
+   height keeps the header the same height with and without a summary, and in edit mode. */
+.superset-head .set-exercise-text {
+  height: calc(var(--control-height) - 6 * var(--border-step));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAdjacentRun, supersetBodySchema } from './superset.ts';
+import { isAdjacentRun, supersetBodySchema, updateSupersetBodySchema } from './superset.ts';
 
 const list = ['a', 'b', 'c', 'd', 'e'];
 
@@ -31,5 +31,33 @@ describe('supersetBodySchema', () => {
 
   it.each([{}, { setIds: 'x' }, { setIds: ['nope'] }])('rejects %j', (body) => {
     expect(supersetBodySchema.safeParse(body).success).toBe(false);
+  });
+});
+
+describe('updateSupersetBodySchema', () => {
+  it.each([
+    [{ rounds: 3 }],
+    [{ durationSeconds: 360 }],
+    [{ rounds: 20, durationSeconds: 600 }],
+    [{ rounds: null }],
+    [{ rounds: null, durationSeconds: null }],
+  ])('accepts %j', (body) => {
+    expect(updateSupersetBodySchema.safeParse(body).success).toBe(true);
+  });
+
+  it.each([
+    [{}],
+    [{ rounds: 0 }],
+    [{ rounds: 21 }],
+    [{ rounds: 2.5 }],
+    [{ durationSeconds: 0 }],
+    [{ durationSeconds: 601 }],
+    [{ rounds: '3' }],
+  ])('rejects %j', (body) => {
+    expect(updateSupersetBodySchema.safeParse(body).success).toBe(false);
+  });
+
+  it('keeps a missing field missing, so the service can tell it from a null', () => {
+    expect(updateSupersetBodySchema.parse({ rounds: 3 })).toEqual({ rounds: 3 });
   });
 });

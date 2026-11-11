@@ -11,11 +11,20 @@ export class ApiError extends Error {
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
-async function send(method: Method, path: string, body?: unknown): Promise<Response> {
+async function send(
+  method: Method,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+): Promise<Response> {
   const init: RequestInit =
     body === undefined
-      ? { method }
-      : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+      ? { method, ...(Object.keys(headers).length > 0 ? { headers } : {}) }
+      : {
+          method,
+          headers: { 'content-type': 'application/json', ...headers },
+          body: JSON.stringify(body),
+        };
   const response = await fetch(path, init);
   if (!response.ok) {
     throw new ApiError(response.status, `${method} ${path} failed with ${response.status}`);
@@ -64,4 +73,38 @@ export function apiPut<T extends z.ZodType>(
 // For answers with no body, such as 204.
 export async function apiDelete(path: string): Promise<void> {
   await send('DELETE', path);
+}
+
+// An answer with its ETag, such as the workout. The ETag is kept as the server wrote it.
+export interface WithEtag<T> {
+  data: T;
+  etag: string;
+}
+
+async function readWithEtag<T extends z.ZodType>(
+  response: Response,
+  schema: T,
+): Promise<WithEtag<z.infer<T>>> {
+  const etag = response.headers.get('etag');
+  if (!etag) {
+    throw new Error('The answer has no ETag');
+  }
+  return { data: schema.parse(await response.json()), etag };
+}
+
+export async function apiGetWithEtag<T extends z.ZodType>(
+  path: string,
+  schema: T,
+): Promise<WithEtag<z.infer<T>>> {
+  return readWithEtag(await send('GET', path), schema);
+}
+
+// Replaces a resource that has an ETag. A stale etag throws ApiError with status 412.
+export async function apiPutIfMatch<T extends z.ZodType>(
+  path: string,
+  schema: T,
+  body: unknown,
+  etag: string,
+): Promise<WithEtag<z.infer<T>>> {
+  return readWithEtag(await send('PUT', path, body, { 'if-match': etag }), schema);
 }

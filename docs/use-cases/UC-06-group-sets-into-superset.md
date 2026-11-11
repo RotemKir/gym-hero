@@ -53,7 +53,7 @@ The sketch was temporary and is deleted. The decisions below are the durable rec
 - A ticked set has a `--line-light` face. It sits inside the edit mode panel.
 - The empty panel at the end has no checkbox and no remove button. Its number lines up with the sets above.
 - A set inside a superset has a remove button, a disabled checkbox, "#N" and the exercise button.
-- The status message in the empty panel reads Saved, Grouped, Ungrouped, Removed or "Removed, superset dissolved". It fades after about two seconds.
+- The status message in the empty panel reads Saved, Grouped, Ungrouped, Removed or "Removed, superset dissolved". It fades after about two seconds. (Decision 0006 replaced these with the save status in the tab row. See UC-03.)
 
 ### Checkbox
 - A square box in the three-ring style, 2.25rem wide, with a `--chartbg` face. It has no tick.
@@ -76,6 +76,8 @@ The sketch was temporary and is deleted. The decisions below are the durable rec
 - After a tick, focus stays on that checkbox when it is still enabled.
 
 ## API
+> **Replaced by [decision 0006](../decisions/0006-activity-data-model-and-api.md).** The set and superset endpoints below became `GET` and `PUT /api/activities/:id/workout`. The behaviour is unchanged. This section keeps the original design for the record.
+
 - `GET /api/activities/:id/sets` also returns `supersetId` on each set, or null for a plain set.
 - `POST /api/activities/:id/supersets` takes `setIds`, a list of two or more set ids. It returns the new superset with its id and set ids, with 201. It answers 404 for an unknown activity or set, and 422 when a set belongs to another activity, a set is already in a superset, the sets are not next to each other or fewer than two are given.
 - `PUT /api/activities/:id/supersets/:supersetId` takes `setIds` and replaces the sets of the superset. It follows the same rules as the create call, and 404 for an unknown superset. It answers 422 when fewer than two sets are given. The client ungroups instead of sending fewer.
@@ -104,6 +106,7 @@ Approved. One new table and one new column, added by one migration. The table is
 - UC-07 adds rounds and time to `activity_superset`. UC-06 adds none.
 - The service checks the rules, not the database. All sets belong to the same activity, they are adjacent, none is in another superset, and a superset left with one set is dissolved. These steps run in one transaction.
 - There is no order column. A superset shows at the place of its earliest set. UC-08 designs ordering.
+- Decision 0006 later added `activity_set.position` for the order.
 
 ## Definition of done
 - [x] I can group two or more sets into a superset.

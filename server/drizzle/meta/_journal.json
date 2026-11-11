@@ -57,6 +57,13 @@
       "when": 1794340359978,
       "tag": "0007_add_superset_rounds_and_duration",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794426740857,
+      "tag": "0008_workout_version_and_set_position",
+      "breakpoints": true
     }
   ]
 }

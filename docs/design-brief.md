@@ -112,7 +112,14 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Row panels:** a list of editable items is a vertical stack of small panels, each with the three-ring border, a `--chartbg` face and 0.75rem between them.
 - **Empty row panel:** the last panel of such a list is empty and ready for the next item. It has a `--panel-2` face, and its field always shows the frame.
 - **Icon button:** a square 2.25rem button with the button rings and a pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The face is 24px wide, so a glyph must fit in about 20px. The remove button is a red (`--bad`) minus, a bar 14px wide. It needs an accessible name and a tooltip, because it has no text. UC-06 moved it to the left of a set row.
-- **Status message:** a short `--good` message in `--text-label` inside the empty row panel, such as Saved or Removed. It fades after about two seconds and is announced as a status.
+- **Status message:** a short `--good` message in `--text-label` at the right end of the tab row (Details and Workout) on the activity page. It is announced as a status and shows the state of the save, never the action.
+  - "Saving..." shows for at least 0.7 s, so a fast save does not flash.
+  - "Saved" follows it and fades out after about two seconds.
+  - "Not saved, retrying" in `--bad` stays until a save works.
+  - Each message fades in over 0.3 s, and "Saving..." fades out over 0.3 s before the next one appears.
+  - Decision 0006 moved the message here from the empty row panel and dropped the action messages such as Removed and Grouped.
+- **Draft notice:** shown above the list when a draft is found after the workout changed elsewhere. It reads "Unsaved changes from dd/mm/yyyy hh:mm were found. Restore them or discard them." in `--bad` and `--text-label`, with plain Restore and Discard buttons at the right. The list below is dimmed to half opacity and read only until one is chosen.
+- **Tab label:** the tab is "Workout" with no count.
 
 ## Set popup and values (UC-04)
 - **Exercise button:** as wide as its text, with no caret. The name is `--text-data` in `--data-value-color`. The summary follows it in `--text-label` and `--muted`, on the same baseline, with 0.75rem between them. The empty panel's button shows "Choose an exercise" in `--muted` with its frame always visible, and its face takes `--button-face-hover-color` on hover.
@@ -197,7 +204,8 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Superset popup | `superset-dialog`, `superset-dialog-fields` | Built on `picker-dialog`. Fields reuse `set-field`. |
 | Locked field note | `set-field-note` | To the right of a disabled input in the set popup |
 | Empty summary | `summary-placeholder` | Muted text on `set-exercise-summary` and `superset-summary` |
-| Status message | `status-message` | In the empty row panel |
+| Status message | `status-message` | At the right end of the tab row. `status-message-saving`, `status-message-saved`, `status-message-warn` and `status-message-leaving` are the states. |
+| Draft notice | `workout-notice` | Above the workout list. `set-list-dimmed` dims the list while it is open. |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)

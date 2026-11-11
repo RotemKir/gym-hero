@@ -11,6 +11,7 @@ import {
   smallint,
   text,
   timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -39,6 +40,8 @@ export const activity = pgTable(
     aerobicEffect: numeric('aerobic_effect', { precision: 2, scale: 1, mode: 'number' }),
     anaerobicEffect: numeric('anaerobic_effect', { precision: 2, scale: 1, mode: 'number' }),
     sweatLossMl: integer('sweat_loss_ml'),
+    // The version of the workout, which only a workout save bumps. It is the ETag of the workout.
+    workoutVersion: integer('workout_version').notNull().default(0),
     // The full Garmin list item with owner fields removed, so later columns can be backfilled.
     rawJson: jsonb('raw_json').notNull(),
   },
@@ -139,12 +142,15 @@ export const activitySet = pgTable(
     // The kg of one weight. The count says whether there are one or two. Both are null or both set.
     weightKg: numeric('weight_kg', { precision: 4, scale: 1, mode: 'number' }),
     weightCount: smallint('weight_count').$type<1 | 2>(),
+    // The display order of the workout from 0. A superset shows at the place of its first set.
+    position: smallint().notNull(),
     supersetId: uuid('superset_id').references(() => activitySuperset.id, {
       onDelete: 'set null',
     }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
+    unique('activity_set_activity_position_unique').on(table.activityId, table.position),
     index('activity_set_exercise_id_idx').on(table.exerciseId),
     index('activity_set_superset_id_idx').on(table.supersetId),
     check('activity_set_repetitions_in_range', sql`${table.repetitions} between 1 and 100`),

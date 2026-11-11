@@ -5,7 +5,7 @@ import {
   WEIGHT_KG_MAX,
   WEIGHT_KG_MIN,
   WEIGHT_KG_STEP,
-  type ActivitySet,
+  type WorkoutSet,
 } from '@gym-hero/shared';
 
 // The default is UI logic. The database has no default, and the sets from before UC-04 have no rounds.
@@ -39,7 +39,7 @@ export type SetFormResult =
   | { ok: false; error: string; field: SetFormField };
 
 type Amounts = Pick<
-  ActivitySet,
+  WorkoutSet,
   'repetitions' | 'durationSeconds' | 'rounds' | 'weightKg' | 'weightCount'
 >;
 

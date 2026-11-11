@@ -5,6 +5,12 @@ The words below have one meaning each in the use cases, the code and the UI.
 ## Activity
 One recorded workout, usually synced from Garmin. It has a type, such as strength, and general details such as date and duration. Only strength activities can have sets for now.
 
+## Workout
+The sets and supersets of one activity, in their order. It is read and saved as a whole, and the activity page shows it on the Workout tab. Only strength activities have a workout for now. See [decision 0006](decisions/0006-activity-data-model-and-api.md).
+
+## Item
+One entry in the order of a workout: a plain set or a whole superset with its sets.
+
 ## Exercise
 A named movement from the exercise list, such as "Squat". The user picks it from a popup list and can add a new name when it does not exist. An exercise is only a name. It holds no reps, time or weight.
 

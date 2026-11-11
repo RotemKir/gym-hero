@@ -1,17 +1,17 @@
-import type { ActivitySet } from '@gym-hero/shared';
+import type { WorkoutSet } from '@gym-hero/shared';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { IconButton } from '../../ui/IconButton.tsx';
 import { Panel } from '../../ui/Panel.tsx';
 import { setSummary } from './set-form.ts';
 
 // The name for assistive technology: the set number, the exercise and the values.
-function setLabel(set: ActivitySet, number: number): string {
+function setLabel(set: WorkoutSet, number: number): string {
   const summary = setSummary(set);
   return `Set ${number}: ${set.exerciseName}${summary ? `, ${summary}` : ''}. Edit set`;
 }
 
 type SetRowProps = {
-  set: ActivitySet;
+  set: WorkoutSet;
   number: number;
   // A set inside a superset shows its checkbox disabled. To regroup it, use the edit button of the superset.
   isInSuperset: boolean;

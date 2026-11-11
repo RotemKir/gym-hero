@@ -65,6 +65,9 @@ Approved. One migration adds three columns to `activity_set`. All are nullable `
 - Existing sets get `NULL` in all three columns.
 - `rounds` is nullable because UC-07 clears the rounds of a set when its superset gets rounds.
 - The ranges are also validated in Zod and the service.
+
+> **Replaced by [decision 0006](../decisions/0006-activity-data-model-and-api.md).** The set and superset endpoints below became `GET` and `PUT /api/activities/:id/workout`. The behaviour is unchanged. This section keeps the original design for the record.
+
 - `GET` returns `repetitions`, `durationSeconds` and `rounds` on each set, each `null` when empty.
 - `POST` takes `exerciseId` and the optional `repetitions`, `durationSeconds` and `rounds`. The popup prefills rounds with 3 and sends whatever the fields hold.
 - `PATCH` takes any of `exerciseId`, `repetitions`, `durationSeconds` and `rounds`, with `null` to clear a value. The popup sends all four.

@@ -11,8 +11,8 @@ import {
 } from '@gym-hero/shared';
 import { Panel } from '../../ui/Panel.tsx';
 import { nextTabIndex } from '../../ui/tabs.ts';
-import { SetsTab } from '../sets/SetsTab.tsx';
-import { useSets } from '../sets/use-sets.ts';
+import { WorkoutTab } from '../workout/WorkoutTab.tsx';
+import { useWorkout } from '../workout/use-workout.ts';
 import { useActivity } from './use-activity.ts';
 
 const DASH = '-';
@@ -57,7 +57,7 @@ function Zones({ zonesS }: { zonesS: ActivityDetail['hrZonesS'] }) {
   );
 }
 
-type TabName = 'details' | 'sets';
+type TabName = 'details' | 'workout';
 
 const tabId = (name: TabName) => `tab-${name}`;
 const panelId = (name: TabName) => `panel-${name}`;
@@ -66,8 +66,8 @@ type DetailsPanelProps = { data: ActivityDetail; tab: TabName; setTab: (tab: Tab
 
 function DetailsPanel({ data, tab, setTab }: DetailsPanelProps) {
   const hasSets = data.type === STRENGTH_ACTIVITY_TYPE;
-  const sets = useSets(data.id, hasSets);
-  const tabs: TabName[] = ['details', 'sets'];
+  const workout = useWorkout(data.id, hasSets);
+  const tabs: TabName[] = ['details', 'workout'];
   const title = <h2 className="panel-title">{activityTypeLabel(data.type)}</h2>;
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -84,8 +84,7 @@ function DetailsPanel({ data, tab, setTab }: DetailsPanelProps) {
     if (name === 'details') {
       return 'Details';
     }
-    const count = sets.data?.items.length;
-    return count ? `Sets (${count})` : 'Sets';
+    return 'Workout';
   };
 
   return (
@@ -111,12 +110,15 @@ function DetailsPanel({ data, tab, setTab }: DetailsPanelProps) {
               </button>
             ))}
           </div>
+          <span className={workout.status.className} role="status" key={workout.status.key}>
+            {workout.status.text}
+          </span>
         </div>
       ) : (
         title
       )}
-      {tab === 'sets' && hasSets ? (
-        <SetsTab activityId={data.id} panelId={panelId('sets')} tabId={tabId('sets')} />
+      {tab === 'workout' && hasSets ? (
+        <WorkoutTab controller={workout} panelId={panelId('workout')} tabId={tabId('workout')} />
       ) : (
         <div
           className="details-scroll"

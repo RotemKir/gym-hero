@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { EXERCISE_NAME_MAX, type ActivitySet, type Exercise } from '@gym-hero/shared';
+import { EXERCISE_NAME_MAX, type WorkoutSet, type Exercise } from '@gym-hero/shared';
 import { Button } from '../../ui/Button.tsx';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { Panel } from '../../ui/Panel.tsx';
@@ -28,7 +28,7 @@ export type LockedValues = { rounds: number | null; durationSeconds: number | nu
 
 type SetDialogProps = {
   // The set to edit, or null to add one.
-  set: ActivitySet | null;
+  set: WorkoutSet | null;
   // Set when the set is inside a superset. A value it holds shows locked.
   locked: LockedValues | null;
   exercises: readonly Exercise[];

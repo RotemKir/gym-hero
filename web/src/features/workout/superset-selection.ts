@@ -1,4 +1,16 @@
-import type { ActivitySet } from '@gym-hero/shared';
+import type { WorkoutItem, WorkoutSet } from '@gym-hero/shared';
+
+// A set with the superset that holds it, or null for a plain set. The list is drawn from these.
+export type SetView = WorkoutSet & { supersetId: string | null };
+
+// The sets of the workout in their order, supersets opened up.
+export function flatSets(items: readonly WorkoutItem[]): SetView[] {
+  return items.flatMap((item): SetView[] =>
+    item.type === 'set'
+      ? [{ ...item.set, supersetId: null }]
+      : item.sets.map((set) => ({ ...set, supersetId: item.id })),
+  );
+}
 
 // The selection lives only on the page. `editing` is the superset being reopened, whose own sets
 // count as plain while it is open, so they can be ticked and unticked.
@@ -10,19 +22,19 @@ export interface Selection {
 export const NO_SELECTION: Selection = { selected: new Set(), editing: null };
 
 export type Row =
-  | { kind: 'set'; set: ActivitySet; number: number }
+  | { kind: 'set'; set: SetView; number: number }
   // `supersetId` is null for a draft that holds the ticked sets of a new superset.
   | {
       kind: 'superset';
       supersetId: string | null;
       isDraft: boolean;
-      sets: { set: ActivitySet; number: number }[];
+      sets: { set: SetView; number: number }[];
     };
 
-const isPlain = (set: ActivitySet, editing: string | null) =>
+const isPlain = (set: SetView, editing: string | null) =>
   set.supersetId === null || set.supersetId === editing;
 
-function selectedRange(items: readonly ActivitySet[], selected: ReadonlySet<string>) {
+function selectedRange(items: readonly SetView[], selected: ReadonlySet<string>) {
   const positions = items.flatMap((set, index) => (selected.has(set.id) ? [index] : []));
   const first = positions[0];
   const last = positions.at(-1);
@@ -32,7 +44,7 @@ function selectedRange(items: readonly ActivitySet[], selected: ReadonlySet<stri
 // A checkbox is on when ticking or unticking it keeps the selection one unbroken run of plain sets.
 // That means the end sets of the run can be unticked and the sets just above and below it ticked.
 export function canToggle(
-  items: readonly ActivitySet[],
+  items: readonly SetView[],
   { selected, editing }: Selection,
   setId: string,
 ): boolean {
@@ -51,7 +63,7 @@ export function canToggle(
 }
 
 // The list as it is drawn: plain sets, finished supersets and the edit mode panel around the ticked sets.
-export function buildRows(items: readonly ActivitySet[], selection: Selection): Row[] {
+export function buildRows(items: readonly SetView[], selection: Selection): Row[] {
   const { selected, editing } = selection;
   const range = selectedRange(items, selected);
   const rows: Row[] = [];
@@ -87,11 +99,4 @@ export function buildRows(items: readonly ActivitySet[], selection: Selection): 
     index = end;
   }
   return rows;
-}
-
-// The sets that stay in a superset after one is removed, which is the case of the status message.
-export function dissolvesOnRemove(items: readonly ActivitySet[], set: ActivitySet): boolean {
-  return (
-    set.supersetId !== null && items.filter((item) => item.supersetId === set.supersetId).length < 3
-  );
 }

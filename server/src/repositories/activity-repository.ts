@@ -20,9 +20,15 @@ export interface UpsertResult {
   updatedCount: number;
 }
 
-const { id: _id, garminId: _garminId, ...updatableColumns } = getTableColumns(activity);
+const {
+  id: _id,
+  garminId: _garminId,
+  // Not Garmin data. Only a workout save changes it.
+  workoutVersion: _workoutVersion,
+  ...updatableColumns
+} = getTableColumns(activity);
 
-// Every column except the keys takes the incoming value on a conflict.
+// Every Garmin column except the keys takes the incoming value on a conflict.
 const updateFromIncoming = Object.fromEntries(
   Object.entries(updatableColumns).map(([key, column]) => [
     key,

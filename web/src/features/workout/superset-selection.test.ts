@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { ActivitySet } from '@gym-hero/shared';
+import type { WorkoutItem } from '@gym-hero/shared';
 import {
   NO_SELECTION,
   buildRows,
   canToggle,
-  dissolvesOnRemove,
+  flatSets,
+  type SetView,
   type Selection,
 } from './superset-selection.ts';
 
@@ -12,7 +13,7 @@ const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0
 const SS_A = uuid(901);
 const SS_B = uuid(902);
 
-function set(n: number, supersetId: string | null = null): ActivitySet {
+function set(n: number, supersetId: string | null = null): SetView {
   return {
     id: uuid(n),
     exerciseId: uuid(100),
@@ -32,7 +33,7 @@ const pick = (editing: string | null, ...numbers: number[]): Selection => ({
 });
 
 const plain = [set(1), set(2), set(3), set(4), set(5)];
-const enabled = (items: ActivitySet[], selection: Selection) =>
+const enabled = (items: SetView[], selection: Selection) =>
   items.map((item) => canToggle(items, selection, item.id));
 
 describe('canToggle', () => {
@@ -112,18 +113,19 @@ describe('buildRows', () => {
   });
 });
 
-describe('dissolvesOnRemove', () => {
-  it('is true for a set of a two-set superset', () => {
-    const items = [set(1, SS_A), set(2, SS_A)];
-    expect(dissolvesOnRemove(items, set(1, SS_A))).toBe(true);
-  });
-
-  it('is false while two or more sets would remain', () => {
-    const items = [set(1, SS_A), set(2, SS_A), set(3, SS_A)];
-    expect(dissolvesOnRemove(items, set(1, SS_A))).toBe(false);
-  });
-
-  it('is false for a plain set', () => {
-    expect(dissolvesOnRemove([set(1)], set(1))).toBe(false);
+describe('flatSets', () => {
+  it('opens supersets up and marks each set with its superset', () => {
+    const { supersetId: _a, ...first } = set(1);
+    const { supersetId: _b, ...second } = set(2);
+    const { supersetId: _c, ...third } = set(3);
+    const items: WorkoutItem[] = [
+      { type: 'set', set: first },
+      { type: 'superset', id: SS_A, rounds: 3, durationSeconds: null, sets: [second, third] },
+    ];
+    expect(flatSets(items).map((view) => [view.id, view.supersetId])).toEqual([
+      [uuid(1), null],
+      [uuid(2), SS_A],
+      [uuid(3), SS_A],
+    ]);
   });
 });

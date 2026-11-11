@@ -42,7 +42,7 @@ The approved sketch is `docs/use-cases/UC-03-sketch.html`. Git ignores it, and i
 ### Activity details page
 - The panel fills the page height. The title row stays in place, and only the content under it scrolls. This applies to both tabs.
 - The title row holds the panel title, a vertical divider and the tabs, in that order. The divider and the tabs are hidden for activities that are not strength, and the page looks as it did in UC-02.
-- The tabs are Details and Sets, with an underline under the current one. The Sets tab shows the number of sets, such as "Sets (4)", and no number when there are none.
+- The tabs are Details and Sets, with an underline under the current one. The Sets tab shows the number of sets, such as "Sets (4)", and no number when there are none. (Decision 0006 renamed the tab to "Workout" and removed the number.)
 - The tabs follow the ARIA tab pattern. Left and Right move between them.
 - The Details tab holds the fields and the heart-rate zones from UC-02, unchanged.
 
@@ -53,7 +53,7 @@ The approved sketch is `docs/use-cases/UC-03-sketch.html`. Git ignores it, and i
 - The remove button is a square button with a red pixel minus. It has the accessible name "Remove set N". It removes at once.
 - The last panel is always an empty one for the next set. It has the next number and a tinted face. Its exercise field always shows the frame and the caret, and reads "Choose an exercise". It has no remove button.
 - Picking an exercise in the empty panel adds the set at once. The empty panel then moves down, and the list scrolls to keep it in view. There is no Add set button.
-- A short status message sits in the empty panel. It reads Saved, Removed, Exercise added or Exercise added, set saved, and fades after about two seconds.
+- A short status message sits in the empty panel. It reads Saved, Removed, Exercise added or Exercise added, set saved, and fades after about two seconds. (Decision 0006 replaced these with the save status Saving..., Saved and "Not saved, retrying" in the tab row.)
 - Loading shows "Loading..." and a failed request shows an error message in place of the list. A failed save shows its error under the list.
 
 ### Exercise picker
@@ -68,6 +68,8 @@ The approved sketch is `docs/use-cases/UC-03-sketch.html`. Git ignores it, and i
 - In a set's row, picking a name changes that set at once. In the empty panel, picking a name adds a set.
 
 ## API
+> **Replaced by [decision 0006](../decisions/0006-activity-data-model-and-api.md).** The set and superset endpoints below became `GET` and `PUT /api/activities/:id/workout`. The behaviour is unchanged. This section keeps the original design for the record. The exercise endpoints stay.
+
 - `GET /api/exercises` returns all exercises sorted by name.
 - `POST /api/exercises` takes a `name`. It returns the existing exercise when the name matches one without regard to case (status 200), and creates a new one otherwise (status 201). The name is trimmed and inner spaces collapse. An empty name or one over 60 characters is rejected with 400.
 - `GET /api/activities/:id/sets` returns the sets in the order added, each with its id and its exercise id and name. It answers 404 for an unknown activity.
@@ -99,6 +101,7 @@ Approved. Two new tables, added by one migration. The table is `activity_set` be
 There is an index on `exercise_id`.
 
 - There is no order column. Sets are listed by `created_at`, then `id`. UC-08 designs the ordering of sets and supersets, so UC-03 stores none.
+- Decision 0006 later added `activity_set.position` for the order.
 - Only strength activities can have sets. The service checks that `activity.type` is `strength_training`. The database does not.
 - Later use cases add the columns they need, such as reps, rounds and weight (UC-04, UC-05) and the superset link (UC-06).
 

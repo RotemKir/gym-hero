@@ -57,6 +57,8 @@ The approved sketch is `docs/use-cases/UC-07-sketch.html`. Git ignores it and th
 - A locked value is never sent. The save leaves the set's own rounds or time empty.
 
 ## API
+> **Replaced by [decision 0006](../decisions/0006-activity-data-model-and-api.md).** The set and superset endpoints below became `GET` and `PUT /api/activities/:id/workout`. The behaviour is unchanged. This section keeps the original design for the record.
+
 Approved. The sets and supersets are separate calls, and a single full-model activity endpoint was considered and left out of this use case.
 
 - `GET /api/activities/:id/sets` stays as in UC-04 and UC-06. It returns set data only, including `supersetId`.

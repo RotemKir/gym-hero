@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { ApiError, apiDelete, apiGet, apiPatch, apiPost } from './client.ts';
+import {
+  ApiError,
+  apiDelete,
+  apiGet,
+  apiGetWithEtag,
+  apiPatch,
+  apiPost,
+  apiPutIfMatch,
+} from './client.ts';
 
 const schema = z.object({ name: z.string() });
 
@@ -87,5 +95,45 @@ describe('apiDelete', () => {
   it('throws ApiError on a 404', async () => {
     stubFetch(new Response('', { status: 404 }));
     await expect(apiDelete('/api/thing/1')).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('apiGetWithEtag', () => {
+  it('returns the body and the ETag', async () => {
+    stubFetch(Response.json({ name: 'x' }, { headers: { etag: '"4"' } }));
+    await expect(apiGetWithEtag('/api/thing', schema)).resolves.toEqual({
+      data: { name: 'x' },
+      etag: '"4"',
+    });
+  });
+
+  it('throws when the answer has no ETag', async () => {
+    stubFetch(Response.json({ name: 'x' }));
+    await expect(apiGetWithEtag('/api/thing', schema)).rejects.toThrow('no ETag');
+  });
+});
+
+describe('apiPutIfMatch', () => {
+  it('sends the body as JSON with the If-Match header and returns the new ETag', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(Response.json({ name: 'y' }, { headers: { etag: '"5"' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(apiPutIfMatch('/api/thing', schema, { a: 1 }, '"4"')).resolves.toEqual({
+      data: { name: 'y' },
+      etag: '"5"',
+    });
+    expect(fetchMock).toHaveBeenCalledWith('/api/thing', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json', 'if-match': '"4"' },
+      body: '{"a":1}',
+    });
+  });
+
+  it('throws ApiError with status 412 for a stale ETag', async () => {
+    stubFetch(Response.json({ error: { code: 'version_mismatch' } }, { status: 412 }));
+    const error = await apiPutIfMatch('/api/thing', schema, {}, '"1"').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 412 });
   });
 });

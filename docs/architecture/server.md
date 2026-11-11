@@ -87,6 +87,20 @@ sequenceDiagram
 - `GET /api/activities/:id` answers one activity with all its details. An unknown or malformed id answers 404 `activity_not_found`.
 - The local start is returned as `yyyy-mm-ddThh:mm:ss` with no zone and is never converted. The schemas and the pure helpers (labels, durations, date range) live in `shared/src/activity.ts`.
 
+## Workout
+Decision [0006](../decisions/0006-activity-data-model-and-api.md). An activity's sets and supersets are one resource.
+- `GET /api/activities/:id/workout` answers the items in order, each a plain set or a superset with its sets. The `ETag` header is `activity.workout_version`. An unknown activity answers 404.
+- `PUT /api/activities/:id/workout` replaces the whole workout and needs `If-Match`. It answers the saved workout with the new `ETag`.
+  - 400 for a body that fails the Zod schema.
+  - 404 for an unknown activity.
+  - 412 when `If-Match` is stale.
+  - 422 with a code for a broken rule: `not_strength`, `exercise_not_found`, `superset_too_small`, `superset_value_on_set`, `duplicate_id`, `invalid_set_values` or `id_in_other_activity`.
+  - 428 when `If-Match` is missing. It is checked before the body.
+  - A refused save rolls back the version bump.
+- An `If-Match` that is not a version, such as `*`, answers 412.
+- The service runs `validateWorkout` from `shared/`. The save bumps the version with a compare on `If-Match`, then replaces the sets and supersets, all in one transaction.
+- The client creates the ids of new sets and supersets. The exercise endpoints stay separate.
+
 ## Testing seams
 - Services take injected dependencies; the Garmin client is replaced by a fake that serves the saved samples in `docs/samples/garmin/`.
 - Repository and API tests run against a real Postgres (throwaway test database/container), never mocks.

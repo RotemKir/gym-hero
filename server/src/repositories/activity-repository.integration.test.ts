@@ -34,7 +34,7 @@ describe('upsertActivities (real Postgres)', () => {
   it('stores every column of an activity', async () => {
     await upsertActivities(db, [activityRow()]);
     const [stored] = await db.select().from(activity);
-    expect(stored).toEqual({ ...activityRow(), id: stored?.id });
+    expect(stored).toEqual({ ...activityRow(), id: stored?.id, workoutVersion: 0 });
     expect(z.uuid().safeParse(stored?.id).success).toBe(true);
   });
 

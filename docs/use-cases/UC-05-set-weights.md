@@ -52,6 +52,9 @@ Approved. One migration adds two columns to `activity_set`. Both are nullable an
 - Existing sets get `NULL` in both columns.
 - Drizzle maps `weight_kg` to a number, as it does for `activity.aerobic_effect`.
 - The rules are also validated in Zod and the service.
+
+> **Replaced by [decision 0006](../decisions/0006-activity-data-model-and-api.md).** The set and superset endpoints below became `GET` and `PUT /api/activities/:id/workout`. The behaviour is unchanged. This section keeps the original design for the record.
+
 - `GET` returns `weightKg` and `weightCount` on each set, each `null` when empty.
 - `POST` and `PATCH` take `weightKg` and `weightCount`, with `null` to clear them. A weight without a count defaults to 1.
 - `POST` and `PATCH` answer 400 for a weight out of range or not a multiple of 0.5, and for a count without a weight.

@@ -5,4 +5,9 @@ Part of [architecture](../architecture.md). Visual theme: [design brief](../desi
 - Feature folders (`web/src/features/sessions`, `progress`, `activities`, `garmin`), each with its components, hooks and API calls. Shared UI primitives in `web/src/ui` (panel, tag, table, button) built on the design tokens.
 - Server state via TanStack Query; local UI state with React state. No global store.
 - React Router for pages. All API access goes through one typed fetch wrapper that validates responses with the shared schemas.
+- **Workout saving** ([decision 0006](../decisions/0006-activity-data-model-and-api.md)). The Workout tab never waits for a save.
+  - A change applies a pure change function from `shared/` to a local copy and shows at once.
+  - One `PUT` runs at a time. A change made during a save is sent as the latest local state when that save completes.
+  - Unsaved changes are kept as a draft in `localStorage`, with the `ETag` they were built on. A network error retries with a growing delay.
+  - On a version mismatch, on opening the activity or as a 412, the page shows the server's workout and offers Restore or Discard for the draft.
 - Plain CSS with the design tokens from the design brief as CSS variables; mobile-first (logging sets at the gym), desktop layout as an enhancement.

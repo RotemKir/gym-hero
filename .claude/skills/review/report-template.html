@@ -1,0 +1,200 @@
+<title>Gym Hero Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column. Reviewer cards, cleanup, filters, then a flat list of findings. */
+:root{
+  --bg:#f6f8fb; --surface:#ffffff; --surface-2:#eef2f8; --fg:#14213a; --muted:#566684; --rule:#d5ddea;
+  --accent:#1b5aa6; --accent-fg:#ffffff;
+  --crit:#a1161d; --high:#b4380f; --med:#8a5a00; --low:#1b5aa6; --info:#566684; --good:#17704b;
+  --crit-bg:#fde8e8; --high-bg:#fdebe2; --med-bg:#fbf0d6; --low-bg:#e3eefb; --info-bg:#eaeef4; --good-bg:#e0f3ea;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font-mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1626; --surface:#142038; --surface-2:#1b2a47; --fg:#e6edf8; --muted:#97a8c4; --rule:#2a3b5c;
+  --accent:#6aa9f0; --accent-fg:#0d1626;
+  --crit:#ff8d92; --high:#ffa27a; --med:#f2c25b; --low:#7db6f5; --info:#97a8c4; --good:#5fd09b;
+  --crit-bg:#3a1a20; --high-bg:#3a2218; --med-bg:#352a10; --low-bg:#16294a; --info-bg:#1f2b42; --good-bg:#12332a;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1626; --surface:#142038; --surface-2:#1b2a47; --fg:#e6edf8; --muted:#97a8c4; --rule:#2a3b5c;
+  --accent:#6aa9f0; --accent-fg:#0d1626;
+  --crit:#ff8d92; --high:#ffa27a; --med:#f2c25b; --low:#7db6f5; --info:#97a8c4; --good:#5fd09b;
+  --crit-bg:#3a1a20; --high-bg:#3a2218; --med-bg:#352a10; --low-bg:#16294a; --info-bg:#1f2b42; --good-bg:#12332a;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--font-body);margin:0;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:60rem;margin:0 auto}
+h1,h2,h3{font-family:var(--font-head);text-wrap:balance;margin:0}
+h1{font-size:2rem;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin-bottom:.6rem}
+.sub{color:var(--muted);margin:.4rem 0 0;font-family:var(--font-mono);font-size:.85rem}
+section{margin-top:2rem}
+.reviewers{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:12px}
+.rv{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px;min-width:0}
+.rv.fail{border-color:var(--crit)}
+.rv h3{font-size:1rem;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rv .tot{font-family:var(--font-mono);color:var(--muted);font-size:.85rem}
+.rv p{margin:.5rem 0 0;color:var(--muted);font-size:.85rem}
+.bars{display:flex;flex-wrap:wrap;gap:6px;margin-top:.7rem}
+.pill{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.pill b{font-variant-numeric:tabular-nums}
+.s-critical{background:var(--crit-bg);color:var(--crit)}
+.s-high{background:var(--high-bg);color:var(--high)}
+.s-medium{background:var(--med-bg);color:var(--med)}
+.s-low{background:var(--low-bg);color:var(--low)}
+.s-info{background:var(--info-bg);color:var(--info)}
+.clean{border:1px solid var(--rule);border-radius:6px;padding:14px;background:var(--surface)}
+.clean.v-clean{background:var(--good-bg)}
+.clean.v-clean strong{color:var(--good)}
+.clean.v-survivors{background:var(--crit-bg)}
+.clean.v-survivors strong{color:var(--crit)}
+.clean.v-unverified{background:var(--med-bg)}
+.clean.v-unverified strong{color:var(--med)}
+.clean ul{margin:.5rem 0 0;padding-left:1.1rem;color:var(--muted);font-size:.9rem}
+.clean code{font-family:var(--font-mono);font-size:.82rem;overflow-wrap:anywhere}
+.present{color:var(--crit);font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:16px;align-items:center;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--rule)}
+.fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fg>span{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:4px}
+button.chip{font:inherit;font-size:.82rem;border:1px solid var(--rule);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 12px;cursor:pointer}
+button.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+button.chip:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{margin-left:auto;color:var(--muted);font-size:.85rem}
+.list{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:16px;min-width:0}
+.card header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.id{font-family:var(--font-mono);font-weight:600;font-size:.85rem;background:var(--surface-2);padding:2px 8px;border-radius:4px}
+.eff{font-size:.78rem;color:var(--muted);font-family:var(--font-mono)}
+.cat{font-size:.78rem;color:var(--muted)}
+.card h3{font-size:1.05rem;margin:.5rem 0 .4rem;line-height:1.3}
+.locs{display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--font-mono);font-size:.78rem;color:var(--muted);margin:0 0 .7rem;padding:0;list-style:none}
+.locs li{overflow-wrap:anywhere}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:.7rem 0 .15rem}
+.card p{margin:0;max-width:70ch}
+.sk{margin-top:.9rem}
+.sk summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:12px;margin-top:.6rem}
+.pair figure{margin:0;min-width:0}
+.pair figcaption{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.pair iframe{width:100%;height:230px;border:1px solid var(--rule);border-radius:4px;background:#fff;display:block}
+.empty{color:var(--muted);padding:24px 0}
+</style>
+<div class="wrap">
+  <h1>Gym Hero Review</h1>
+  <p class="sub" id="meta"></p>
+  <section><h2>Reviewers</h2><div class="reviewers" id="reviewers"></div></section>
+  <section><h2>Docker cleanup</h2><div class="clean" id="cleanup"></div></section>
+  <section><h2>Findings</h2>
+    <div class="filters" role="group" aria-label="Filters">
+      <div class="fg" id="f-agent"><span>Reviewer</span></div>
+      <div class="fg" id="f-sev"><span>Severity</span></div>
+      <div class="count" id="count" aria-live="polite"></div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var state = { agent: new Set(), sev: new Set() };
+  var $ = function(id){ return document.getElementById(id); };
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+  function prefix(f){ return f.id.slice(0,2); }
+  $('meta').textContent = D.meta.date + '  ·  commit ' + D.meta.commit + '  ·  branch ' + D.meta.branch + '  ·  whole project';
+
+  // Reviewer cards
+  var rv = $('reviewers');
+  Object.keys(D.agents).forEach(function(k){
+    var a = D.agents[k], fs = D.findings.filter(function(f){ return prefix(f) === k; });
+    var c = el('div','rv');
+    var h = el('h3'); h.appendChild(el('span',null,a.name + ' (' + k + ')')); h.appendChild(el('span','tot', fs.length + ' findings'));
+    c.appendChild(h);
+    var bars = el('div','bars');
+    D.sevOrder.forEach(function(s){
+      var n = fs.filter(function(f){ return f.sev === s; }).length;
+      if(!n) return;
+      var p = el('span','pill s-' + s); p.appendChild(el('b',null,String(n))); p.appendChild(document.createTextNode(s)); bars.appendChild(p);
+    });
+    c.appendChild(bars);
+    c.appendChild(el('p',null,a.summary));
+    rv.appendChild(c);
+  });
+  D.failed.forEach(function(x){
+    var c = el('div','rv fail');
+    var h = el('h3'); h.appendChild(el('span',null,x.name)); h.appendChild(el('span','tot','FAILED'));
+    c.appendChild(h); c.appendChild(el('p',null,x.why)); rv.appendChild(c);
+  });
+
+  // Cleanup panel
+  var cl = D.cleanup, box = $('cleanup');
+  box.className = 'clean v-' + cl.verdict;
+  var head = { clean: 'Nothing left behind.', survivors: 'Resources are still present. Remove them by hand.', unverified: 'Cleanup could not be verified.' }[cl.verdict];
+  box.appendChild(el('strong',null,head));
+  var ul = el('ul'); box.appendChild(ul);
+  if(!cl.usedSandbox) ul.appendChild(el('li',null,'No reviewer used a Docker sandbox. There were no resource ids to inspect.'));
+  cl.sandboxErrors.forEach(function(e){ ul.appendChild(el('li',null,'Sandbox error, ' + e)); });
+  cl.rows.forEach(function(r){
+    var li = el('li'); li.appendChild(document.createTextNode(r.agent + ' ' + r.kind + ' '));
+    li.appendChild(el('code',null,r.id)); li.appendChild(document.createTextNode(': '));
+    li.appendChild(el('span', r.state === 'removed' ? '' : 'present', r.state)); ul.appendChild(li);
+  });
+  ul.appendChild(el('li',null,'After the run, containers, networks, volumes and images matching gh-review- were listed.'));
+  cl.leftovers.forEach(function(l){
+    var li = el('li'); li.appendChild(el('span','present','STILL PRESENT ' + l.kind + ': ')); li.appendChild(el('code',null,l.entry)); ul.appendChild(li);
+  });
+  if(!cl.leftovers.length && cl.verdict === 'clean') ul.appendChild(el('li',null,'None found.'));
+
+  // Filters
+  function chip(parent, label, set, key){
+    var b = el('button','chip',label); b.type = 'button'; b.setAttribute('aria-pressed','false');
+    b.addEventListener('click', function(){
+      if(set.has(key)) set.delete(key); else set.add(key);
+      b.setAttribute('aria-pressed', set.has(key) ? 'true' : 'false'); render();
+    });
+    parent.appendChild(b);
+  }
+  Object.keys(D.agents).forEach(function(k){ chip($('f-agent'), D.agents[k].name, state.agent, k); });
+  D.sevOrder.forEach(function(s){ if(D.findings.some(function(f){ return f.sev === s; })) chip($('f-sev'), s, state.sev, s); });
+
+  function card(f){
+    var c = el('article','card'); c.id = f.id;
+    var h = el('header');
+    h.appendChild(el('span','id',f.id));
+    h.appendChild(el('span','pill s-' + f.sev, f.sev));
+    h.appendChild(el('span','eff','effort ' + f.effort));
+    h.appendChild(el('span','cat',f.cat));
+    c.appendChild(h);
+    c.appendChild(el('h3',null,f.title));
+    var l = el('ul','locs'); f.loc.forEach(function(x){ l.appendChild(el('li',null,x)); }); c.appendChild(l);
+    c.appendChild(el('div','lbl','Problem')); c.appendChild(el('p',null,f.desc));
+    c.appendChild(el('div','lbl','Fix')); c.appendChild(el('p',null,f.rec));
+    if(f.before && f.after){
+      var d = el('details','sk'); d.appendChild(el('summary',null,'Before and after sketch'));
+      var pair = el('div','pair');
+      [['Before',f.before],['After',f.after]].forEach(function(x){
+        var fig = el('figure'); fig.appendChild(el('figcaption',null,x[0]));
+        var fr = document.createElement('iframe'); fr.setAttribute('sandbox',''); fr.setAttribute('title', f.id + ' ' + x[0].toLowerCase() + ' sketch'); fr.srcdoc = x[1];
+        fig.appendChild(fr); pair.appendChild(fig);
+      });
+      d.appendChild(pair); c.appendChild(d);
+    }
+    return c;
+  }
+
+  function render(){
+    var list = $('list'); list.textContent = '';
+    var shown = D.findings.filter(function(f){
+      return (!state.agent.size || state.agent.has(prefix(f))) && (!state.sev.size || state.sev.has(f.sev));
+    });
+    shown.forEach(function(f){ list.appendChild(card(f)); });
+    if(!shown.length) list.appendChild(el('p','empty','No findings match these filters.'));
+    $('count').textContent = shown.length + ' of ' + D.findings.length + ' findings';
+  }
+  render();
+})();
+</script>

@@ -26,3 +26,6 @@ Thumbs.db
 
 # Temporary UI sketches, never committed
 docs/use-cases/*-sketch.html
+
+# Local-only working docs such as review results
+docs/local/

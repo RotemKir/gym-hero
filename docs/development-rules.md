@@ -6,10 +6,10 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
 1. Work on one plan task at a time (`docs/plan.md` is the source of truth).
 2. Branch from `main`, never commit on `main`. Name: `<type>/<short-slug>`, where type is one of `feature`, `bug`, `doc`, `refactor`, `test`, `chore`. Plan tasks include the number: `feature/task-5-garmin-sync`.
 3. Commit in small logical steps using [Conventional Commits](https://www.conventionalcommits.org): `<type>(<optional scope>): <imperative summary>`, with types `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`. Body explains why when not obvious; mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Example: `feat(sync): add idempotent activity upsert`.
-4. **Pre-push checks** (the pre-push hook runs the first three, and CI runs all of them):
+4. **Pre-push checks** (the pre-push hook runs the first two with unit tests only, and CI runs all of them):
    - Lint and typecheck pass.
-   - All tests pass: 100% success, no skipped or flaky tests left behind.
-   - Coverage is checked and must not drop below the thresholds in the Testing section.
+   - All tests pass: 100% success, no skipped or flaky tests left behind. The hook runs the unit tests. The integration tests (real Postgres) run in CI. Do not run the whole integration suite locally. Run only the integration tests you added or changed, to check that they work, for example `npm run test:integration -w server -- src/routes/foo.integration.test.ts`. CI runs the full suite.
+   - Coverage is checked in CI and must not drop below the thresholds in the Testing section. The server thresholds count the integration tests, so a local run cannot check them.
    - `npm audit` reports no vulnerabilities at or above `moderate`, and `npm install` / `npm ci` runs clean with no errors or peer-dependency warnings left unexplained. Fix by upgrading; if a fix is impossible, record the exception in the PR.
    The pre-commit hook only formats and lints the staged files.
 5. **Rebase, then squash.** Run the version bump (see Versioning) before opening the PR and after every rebase. Keep the branch up to date by rebasing it onto `main` (`git fetch && git rebase origin/main`), never by merging `main` into it; after a rebase push with `git push --force-with-lease`, only ever on your own feature branch. Open a PR to `main` with `gh pr create`, summarising what changed and how it was verified; the task's checklist items are ticked in `plan.md` in the same branch. Merge with **squash** only (merge commits are disabled on the repo), and the squash commit title is the PR title, which must be a conventional commit. The result is a linear `main` with one conventional commit per PR. `main` always builds and passes tests.
@@ -51,7 +51,7 @@ A use case is done only when every DoD box is ticked and verified, the user has 
 ## Testing
 - **Layout:** tests are co-located with the code as `*.test.ts`; integration tests (real Postgres) use `*.integration.test.ts`. Shared test helpers live in `server/test/`.
 - **Unit tests (Vitest)** for all logic: e1RM, volume, comparison deltas, Garmin payload mapping, sync upsert decisions.
-- **Integration tests** for the API and repositories against a real Postgres (separate test database, migrated before the run). Each test starts from a known state.
+- **Integration tests** for the API and repositories against a real Postgres (one test database per Vitest worker, `gym_hero_test_1` to `gym_hero_test_4`, migrated before the run). They run in CI. Locally they are opt-in with `npm run test:integration`. Each test starts from a known state.
 - **UI:** component tests only for components with real logic (set-entry form, charts' data prep); no end-to-end suite in v1. UI is verified by running the app.
 - **Coverage (Vitest, v8):** run with `npm run test:coverage`. Thresholds, enforced by the tool: `shared/` and `server/src/services` 90% lines/branches; the rest of `server/` 80%; `web/` has no threshold. Coverage is reviewed for meaning, not just the number: every branch of calculations and sync logic is exercised.
 - A bug fix starts with a failing test that reproduces it.
@@ -77,7 +77,7 @@ Rules that a tool can enforce are enforced by a tool, set up in task 2:
 - **Git hooks (husky + lint-staged):** pre-commit runs lint/format on staged files only. commit-msg runs commitlint (Conventional Commits). Hooks are never bypassed with `--no-verify`.
 - **GitHub Actions:** on every PR, lint, typecheck, tests with coverage thresholds (Postgres service container) and `npm audit`. The repo is private on the free GitHub plan, so branch protection is unavailable: merge a PR only when CI is green.
 - **Secret scanning:** none for now (GitHub push protection is unavailable on a private free repo; a local scanner such as gitleaks was considered and deferred). Secrets stay safe by being only in the git-ignored `.env`.
-- **Pre-push hook:** runs the full lint, typecheck, test and coverage suite before anything is pushed.
+- **Pre-push hook:** runs `npm run check`: format check, lint, typecheck and the unit tests. It needs no database. CI runs the same steps and adds the integration tests and the coverage thresholds.
 
 ## Data and migrations
 - Schema changes only via generated, committed Drizzle migrations; never edit applied ones.

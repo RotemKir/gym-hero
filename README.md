@@ -4,7 +4,7 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
-Current version: `0.11.4` <!-- version -->
+Current version: `0.11.5` <!-- version -->
 
 ## Prerequisites
 - Node.js 24 (`nvm use` reads `.nvmrc`)
@@ -93,7 +93,7 @@ With the container running (`npm run db:up`), any Postgres client can connect wi
 |---|---|
 | Host | `127.0.0.1` (not `localhost`: the port is published on IPv4 only, and some clients try IPv6 first and time out) |
 | Port | `5432` |
-| Database | `POSTGRES_DB` from `.env` (`gym_hero_dev` for `npm run dev`, `gym_hero_test` for the test database) |
+| Database | `POSTGRES_DB` from `.env` (`gym_hero_dev` for `npm run dev`, `gym_hero_test_1` to `gym_hero_test_4` for the test databases) |
 | User | `APP_DB_USER` from `.env` |
 | Password | `APP_DB_PASSWORD` from `.env` |
 | SSL | off |
@@ -109,15 +109,18 @@ Run from the repo root.
 | `npm run build` | Builds `shared`, then `server` (to `server/dist`), then `web` (to `web/dist`) |
 | `npm run typecheck` | `tsc --noEmit` in all three workspaces |
 | `npm run lint`, `npm run format`, `npm run format:check` | Runs oxlint and Stylelint (CSS), then oxfmt in write mode or check-only mode |
-| `npm run test`, `npm run test:coverage` | Runs Vitest in all workspaces. The second also enforces the coverage thresholds. Both need the DB from `npm run db:up` |
-| `npm run check` | Format check, lint, typecheck and tests with coverage: the same gate as the pre-push hook and CI |
+| `npm run test:unit` | Runs the unit tests of all workspaces in parallel. Needs no database |
+| `npm run test:integration` | Runs the server integration tests against the test databases from `npm run db:up` |
+| `npm run test`, `npm run test:coverage` | Runs Vitest in all workspaces, unit and integration tests. The second also enforces the coverage thresholds. Both need the DB from `npm run db:up` |
+| `npm run check` | Format check, lint, typecheck and unit tests: the gate of the pre-push hook |
+| `npm run check:ci` | `check` with all tests and the coverage thresholds. Needs the DB. CI runs these steps one by one |
 | `npm run version:bump -- --title "<PR title>"` | Sets the version in `package.json`, `package-lock.json` and this README to the version on `origin/main` plus the bump the title implies. Without `--title` it uses the branch's commits. Rerun after a title change or a rebase |
 | `npm run version:check -- --title "<PR title>"` | Fails when the version is not the expected one. CI runs it on every PR |
 | `npm run compose -- <args>` | `docker compose` with `APP_VERSION` and `GIT_COMMIT` set from `package.json` and git |
 | `npm run db:up` | Starts the Postgres container and waits until it is healthy |
 | `npm run db:generate` | Generates a Drizzle migration from `server/src/db/schema.ts` changes |
 | `npm run db:migrate` | Applies pending migrations (re-running is a no-op) |
-| `npm run db:create-databases` | Creates the app role and the `gym_hero_dev` and `gym_hero_test` databases in an existing Postgres volume, and moves its tables to the app role (new volumes get all of this automatically) |
+| `npm run db:create-databases` | Creates the app role and the `gym_hero_dev` and `gym_hero_test_1` to `gym_hero_test_4` databases in an existing Postgres volume, and moves its tables to the app role (new volumes get all of this automatically) |
 | `npm start` | Runs the built server (`server/dist/main.js`) |
 
 Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.

@@ -1,6 +1,6 @@
 {
   "name": "gym-hero",
-  "version": "0.11.4",
+  "version": "0.11.5",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -24,14 +24,17 @@
     "lint": "oxlint --type-aware && npm run lint:css",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "test": "npm run test --workspaces",
-    "test:coverage": "npm run test:coverage --workspaces",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage",
+    "test": "concurrently -n shared,server,web,scripts \"npm run test -w shared\" \"npm run test -w server\" \"npm run test -w web\" \"npm run test -w scripts\"",
+    "test:coverage": "concurrently -n shared,server,web,scripts \"npm run test:coverage -w shared\" \"npm run test:coverage -w server\" \"npm run test:coverage -w web\" \"npm run test:coverage -w scripts\"",
+    "check": "concurrently --kill-others-on-fail -n format,lint,typecheck,test \"npm run format:check\" \"npm run lint\" \"npm run typecheck\" \"npm run test:unit\"",
     "version:bump": "node scripts/src/version-bump.ts",
     "version:check": "node scripts/src/version-bump.ts --check",
     "compose": "node scripts/src/compose.ts",
     "prepare": "husky",
-    "lint:css": "stylelint \"web/src/**/*.css\""
+    "lint:css": "stylelint \"web/src/**/*.css\"",
+    "test:unit": "concurrently -n shared,server,web,scripts \"npm run test:coverage -w shared\" \"npm run test:unit -w server\" \"npm run test:coverage -w web\" \"npm run test:coverage -w scripts\"",
+    "test:integration": "npm run test:integration -w server",
+    "check:ci": "concurrently --kill-others-on-fail -n format,lint,typecheck,test \"npm run format:check\" \"npm run lint\" \"npm run typecheck\" \"npm run test:coverage\""
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",

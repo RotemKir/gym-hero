@@ -8,7 +8,7 @@ Status: accepted (2026-11-13). Amends [0003](0003-database-connection-config.md)
 ## Decision
 - `.env` has two more variables, `APP_DB_USER` and `APP_DB_PASSWORD`. The server, the migrations and the tests connect with them.
 - `POSTGRES_USER` and `POSTGRES_PASSWORD` stay in `.env` for the container only. The server no longer reads them.
-- `db/init/01-create-databases.sh` creates the app role with `LOGIN`, no `SUPERUSER`, no `CREATEDB` and no `CREATEROLE`. It makes that role the owner of `$POSTGRES_DB`, `gym_hero_dev` and `gym_hero_test`.
+- `db/init/01-create-databases.sh` creates the app role with `LOGIN`, no `SUPERUSER`, no `CREATEDB` and no `CREATEROLE`. It makes that role the owner of `$POSTGRES_DB`, `gym_hero_dev` and `gym_hero_test_1` to `gym_hero_test_4` (one per parallel test worker).
 - The server still migrates on start, so the role needs DDL rights. Owning its databases gives it that and nothing outside them.
 - The script is idempotent. On an existing volume it also moves the tables of the superuser, and the `drizzle` schema, to the app role.
 

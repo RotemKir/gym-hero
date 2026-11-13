@@ -326,3 +326,79 @@ export function setSupersetValues(
     };
   });
 }
+
+export type MoveDirection = 'up' | 'down';
+
+// Swaps a plain set or a whole superset with the neighbouring item. A plain set that meets a
+// superset joins it, as its first set going down and as its last going up, and gives up the values
+// the superset holds. A set inside a superset is moved with moveSet, so its id does nothing here.
+export function moveItem(
+  items: readonly WorkoutItem[],
+  itemId: string,
+  direction: MoveDirection,
+): WorkoutItem[] {
+  const index = items.findIndex((item) =>
+    item.type === 'set' ? item.set.id === itemId : item.id === itemId,
+  );
+  const target = direction === 'up' ? index - 1 : index + 1;
+  const next = [...items];
+  const moved = next[index];
+  const neighbour = next[target];
+  if (!moved || !neighbour) {
+    return next;
+  }
+  if (moved.type === 'set' && neighbour.type === 'superset') {
+    const set: WorkoutSet = {
+      ...moved.set,
+      rounds: neighbour.rounds === null ? moved.set.rounds : null,
+      durationSeconds: neighbour.durationSeconds === null ? moved.set.durationSeconds : null,
+    };
+    const sets = direction === 'down' ? [set, ...neighbour.sets] : [...neighbour.sets, set];
+    next.splice(Math.min(index, target), 2, { ...neighbour, sets });
+    return next;
+  }
+  next[index] = neighbour;
+  next[target] = moved;
+  return next;
+}
+
+// Swaps a set of a superset with its neighbour in the superset. The first set moving up and the
+// last moving down leave the superset and land right above or below it. A superset left with one
+// set is dissolved, as in removeSet. A set that leaves next to another superset joins that one.
+export function moveSet(
+  items: readonly WorkoutItem[],
+  setId: string,
+  direction: MoveDirection,
+): WorkoutItem[] {
+  const left = items.flatMap((item): WorkoutItem[] => {
+    if (item.type === 'set') {
+      return [item];
+    }
+    const index = item.sets.findIndex((set) => set.id === setId);
+    const moved = item.sets[index];
+    if (!moved) {
+      return [item];
+    }
+    const target = direction === 'up' ? index - 1 : index + 1;
+    if (item.sets[target]) {
+      const sets = [...item.sets];
+      sets[index] = item.sets[target];
+      sets[target] = moved;
+      return [{ ...item, sets }];
+    }
+    const out: WorkoutItem = { type: 'set', set: moved };
+    const rest = item.sets.filter((set) => set.id !== setId);
+    const block: WorkoutItem[] =
+      rest.length < 2 ? rest.map((set) => ({ type: 'set', set })) : [{ ...item, sets: rest }];
+    return direction === 'up' ? [out, ...block] : [...block, out];
+  });
+  const wasPlain = items.some((item) => item.type === 'set' && item.set.id === setId);
+  const index = left.findIndex((item) => item.type === 'set' && item.set.id === setId);
+  if (wasPlain || index < 0) {
+    return left;
+  }
+  // The set has just left. Only a superset next to it takes it in, a plain set does not swap.
+  return left[direction === 'up' ? index - 1 : index + 1]?.type === 'superset'
+    ? moveItem(left, setId, direction)
+    : left;
+}

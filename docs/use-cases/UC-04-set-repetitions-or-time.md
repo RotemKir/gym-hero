@@ -1,6 +1,8 @@
 # UC-04: Set repetitions or time, and rounds
 
 Status: done
+
+> UC-08 replaced the remove button, the superset edit button and the name buttons with the item menu. See [UC-08](UC-08-reorder-sets-and-supersets.md) and the Item menu section of the design brief. The UI text below is the original design.
 Depends on: UC-03
 
 ## Actor and goal
@@ -39,7 +41,7 @@ The sketch was temporary and is deleted. The decisions below are the durable rec
 - The exercise button is as wide as its text. It shows the exercise name in the data value colour, then the summary in a smaller muted font on the same baseline. The colours do not change on hover.
 - The summary reads "3 rounds x 10 reps" for rounds and repetitions, and "3 rounds x 45 s" for rounds and time. It reads "10 reps" or "45 s" without rounds, and "3 rounds" with rounds only. It is empty when the set has no values.
 - The button shows its frame on hover and on keyboard focus, as in UC-03. It has no caret. On a device without hover the frame is always visible.
-- Pressing the button opens the set popup for that set. The empty panel at the end has the button "Choose an exercise", which opens the popup in add mode.
+- Pressing the button opens the set popup for that set. The empty panel at the end has the button "Add a set", which opens the popup in add mode.
 
 ### Set popup
 - A modal dialog in the panel border style. The title is "Edit set", or "Add a set" in add mode.

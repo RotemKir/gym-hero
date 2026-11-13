@@ -1,6 +1,8 @@
 # UC-03: Manage activity sets
 
 Status: done
+
+> UC-08 replaced the remove button, the superset edit button and the name buttons with the item menu. See [UC-08](UC-08-reorder-sets-and-supersets.md) and the Item menu section of the design brief. The UI text below is the original design.
 Depends on: UC-01, UC-02
 
 ## Terms
@@ -51,13 +53,13 @@ The approved sketch is `docs/use-cases/UC-03-sketch.html`. Git ignores it, and i
 - A panel holds its number as "#N", the exercise and a remove button.
 - The exercise in a set looks like plain text in the data value colour. The frame and the caret appear on hover and on keyboard focus. On a device without hover they are always visible.
 - The remove button is a square button with a red pixel minus. It has the accessible name "Remove set N". It removes at once.
-- The last panel is always an empty one for the next set. It has the next number and a tinted face. Its exercise field always shows the frame and the caret, and reads "Choose an exercise". It has no remove button.
+- The last panel is always an empty one for the next set. It has the next number and a tinted face. Its exercise field always shows the frame and the caret, and reads "Add a set". It has no remove button.
 - Picking an exercise in the empty panel adds the set at once. The empty panel then moves down, and the list scrolls to keep it in view. There is no Add set button.
 - A short status message sits in the empty panel. It reads Saved, Removed, Exercise added or Exercise added, set saved, and fades after about two seconds. (Decision 0006 replaced these with the save status Saving..., Saved and "Not saved, retrying" in the tab row.)
 - Loading shows "Loading..." and a failed request shows an error message in place of the list. A failed save shows its error under the list.
 
 ### Exercise picker
-- The exercise field is a button in the same three-ring frame as the filter inputs. It shows the exercise name, or the prompt "Choose an exercise" when none is chosen. It opens a popup.
+- The exercise field is a button in the same three-ring frame as the filter inputs. It shows the exercise name, or the prompt "Add a set" when none is chosen. It opens a popup.
 - The popup is a modal dialog titled "Choose an exercise", with a Close button. The page behind it is inert. It has a search field and the list of all exercises, A to Z, which scrolls.
 - The search field has focus when the popup opens. The list is already full, so no typing is needed.
 - Typing filters the names that contain the text, without regard to case. An exact match comes first.

@@ -1,50 +1,43 @@
+import type { MouseEvent } from 'react';
 import { ButtonRings } from './Button.tsx';
+import { PixelIcon, type PixelIconKind } from './PixelIcon.tsx';
 
-// Pixel art is a grid of whole cells, drawn two screen pixels per cell so the edges stay sharp.
-const CELL = 2;
+const GLYPH_OF = {
+  remove: 'minus',
+  confirm: 'check',
+  menu: 'caret',
+} as const satisfies Record<string, PixelIconKind>;
 
-type Glyph = { cols: number; rows: number; cells: readonly (readonly [number, number])[] };
-
-const MINUS: Glyph = {
-  cols: 7,
-  rows: 2,
-  cells: [0, 1, 2, 3, 4, 5, 6].flatMap((x) => [[x, 0] as const, [x, 1] as const]),
-};
-
-// A little larger than the first version, which was 14 x 12 px. A short arm of three columns going down, then a long arm of five going up. Each column is two cells tall.
-const CHECK: Glyph = {
-  cols: 8,
-  rows: 7,
-  // The top cell of each column.
-  cells: [3, 4, 5, 4, 3, 2, 1, 0].flatMap((top, x) => [[x, top] as const, [x, top + 1] as const]),
-};
-
-const DOTS: Glyph = {
-  cols: 8,
-  rows: 2,
-  cells: [0, 1, 3, 4, 6, 7].flatMap((x) => [[x, 0] as const, [x, 1] as const]),
-};
-
-const GLYPHS = { remove: MINUS, confirm: CHECK, edit: DOTS } as const;
-
-export type IconButtonKind = keyof typeof GLYPHS;
+export type IconButtonKind = keyof typeof GLYPH_OF;
 
 const KIND_CLASS: Record<IconButtonKind, string> = {
   remove: 'icon-button',
   confirm: 'icon-button icon-button-confirm',
-  edit: 'icon-button icon-button-edit',
+  menu: 'icon-button icon-button-menu',
 };
 
 type IconButtonProps = {
   kind: IconButtonKind;
   // The accessible name and the tooltip, because the button has no text.
   label: string;
-  onClick: () => void;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   disabled?: boolean;
+  // For a button that opens a menu.
+  hasMenu?: boolean;
+  isExpanded?: boolean;
+  // Lets the page find the button again, for example to put focus back on it.
+  menuId?: string;
 };
 
-export function IconButton({ kind, label, onClick, disabled }: IconButtonProps) {
-  const glyph = GLYPHS[kind];
+export function IconButton({
+  kind,
+  label,
+  onClick,
+  disabled,
+  hasMenu,
+  isExpanded,
+  menuId,
+}: IconButtonProps) {
   return (
     <button
       type="button"
@@ -53,19 +46,11 @@ export function IconButton({ kind, label, onClick, disabled }: IconButtonProps) 
       title={label}
       onClick={onClick}
       disabled={disabled}
+      {...(hasMenu ? { 'aria-haspopup': 'menu', 'aria-expanded': isExpanded === true } : {})}
+      data-menu-id={menuId}
     >
       <ButtonRings>
-        <svg
-          className="icon-button-glyph"
-          viewBox={`0 0 ${glyph.cols} ${glyph.rows}`}
-          width={glyph.cols * CELL}
-          height={glyph.rows * CELL}
-          aria-hidden="true"
-        >
-          {glyph.cells.map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
-          ))}
-        </svg>
+        <PixelIcon kind={GLYPH_OF[kind]} />
       </ButtonRings>
     </button>
   );

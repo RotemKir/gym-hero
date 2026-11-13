@@ -3,6 +3,8 @@ import {
   addSet,
   editSuperset,
   group,
+  moveItem,
+  moveSet,
   removeSet,
   setSupersetValues,
   ungroup,
@@ -353,5 +355,134 @@ describe('setSupersetValues', () => {
     expect(
       validateWorkout(setSupersetValues(items, id(10), { rounds: 3, durationSeconds: 90 })),
     ).toBeNull();
+  });
+});
+
+describe('moveItem', () => {
+  const items = [plain(1), superset(10, [2, 3]), plain(4)];
+
+  it('swaps a plain set with the neighbouring plain set', () => {
+    expect(shape(moveItem([plain(1), plain(2)], id(1), 'down'))).toEqual([2, 1]);
+    expect(shape(moveItem([plain(1), plain(2)], id(2), 'up'))).toEqual([2, 1]);
+  });
+
+  it('joins a plain set to the superset it meets, at the near end', () => {
+    expect(shape(moveItem(items, id(1), 'down'))).toEqual([[1, 2, 3], 4]);
+    expect(shape(moveItem(items, id(4), 'up'))).toEqual([1, [2, 3, 4]]);
+  });
+
+  it('clears the values the superset holds on the joining set and keeps the others', () => {
+    const held = [
+      plain(1, { rounds: 5, durationSeconds: 30 }),
+      superset(10, [2, 3], { rounds: 3 }),
+    ];
+    const [block] = moveItem(held, id(1), 'down');
+    expect(block?.type === 'superset' && block.sets[0]).toMatchObject({
+      id: id(1),
+      rounds: null,
+      durationSeconds: 30,
+    });
+    expect(validateWorkout(moveItem(held, id(1), 'down'))).toBeNull();
+  });
+
+  it('lets a set leave a superset and join the next one in one move', () => {
+    const two = [superset(10, [1, 2, 3]), superset(11, [4, 5])];
+    expect(shape(moveSet(two, id(3), 'down'))).toEqual([
+      [1, 2],
+      [3, 4, 5],
+    ]);
+    expect(shape(moveSet(two, id(4), 'up'))).toEqual([[1, 2, 3, 4], 5]);
+  });
+
+  it('moves a set between two supersets of two sets', () => {
+    const two = [superset(10, [1, 2]), superset(11, [3, 4])];
+    expect(shape(moveSet(two, id(2), 'down'))).toEqual([1, [2, 3, 4]]);
+    expect(shape(moveSet(two, id(3), 'up'))).toEqual([[1, 2, 3], 4]);
+  });
+
+  it('moves a superset as a block and keeps the order of its sets', () => {
+    expect(shape(moveItem(items, id(10), 'down'))).toEqual([1, 4, [2, 3]]);
+    expect(shape(moveItem(items, id(10), 'up'))).toEqual([[2, 3], 1, 4]);
+  });
+
+  it('moves a superset past another superset', () => {
+    const two = [superset(10, [1, 2]), superset(11, [3, 4])];
+    expect(shape(moveItem(two, id(10), 'down'))).toEqual([
+      [3, 4],
+      [1, 2],
+    ]);
+  });
+
+  it('does nothing at the ends of the list', () => {
+    expect(moveItem(items, id(1), 'up')).toEqual(items);
+    expect(moveItem(items, id(4), 'down')).toEqual(items);
+  });
+
+  it('does nothing for an unknown id or for a set inside a superset', () => {
+    expect(moveItem(items, id(999), 'up')).toEqual(items);
+    expect(moveItem(items, id(2), 'down')).toEqual(items);
+  });
+
+  it('does not change its input', () => {
+    const copy = structuredClone(items);
+    moveItem(items, id(1), 'down');
+    expect(items).toEqual(copy);
+  });
+});
+
+describe('moveSet', () => {
+  it('swaps a set with the neighbouring set of its superset', () => {
+    const items = [superset(10, [1, 2, 3])];
+    expect(shape(moveSet(items, id(2), 'up'))).toEqual([[2, 1, 3]]);
+    expect(shape(moveSet(items, id(2), 'down'))).toEqual([[1, 3, 2]]);
+  });
+
+  it('takes the first set out above the superset', () => {
+    expect(shape(moveSet([plain(9), superset(10, [1, 2, 3])], id(1), 'up'))).toEqual([
+      9,
+      1,
+      [2, 3],
+    ]);
+  });
+
+  it('takes the last set out below the superset', () => {
+    expect(shape(moveSet([superset(10, [1, 2, 3]), plain(9)], id(3), 'down'))).toEqual([
+      [1, 2],
+      3,
+      9,
+    ]);
+  });
+
+  it('dissolves a superset that would keep one set', () => {
+    expect(shape(moveSet([superset(10, [1, 2])], id(1), 'up'))).toEqual([1, 2]);
+    expect(shape(moveSet([superset(10, [1, 2])], id(2), 'down'))).toEqual([1, 2]);
+  });
+
+  it('keeps the values of a set that leaves, and cleared values stay empty', () => {
+    const items = [superset(10, [1, 2, 3], { rounds: 3 }, { repetitions: 8 })];
+    const [first] = moveSet(items, id(1), 'up');
+    expect(first).toEqual({ type: 'set', set: makeSet(1, { repetitions: 8 }) });
+  });
+
+  it('keeps the id and the values of the superset', () => {
+    const items = [superset(10, [1, 2, 3], { rounds: 3, durationSeconds: 60 })];
+    expect(moveSet(items, id(1), 'up')[1]).toMatchObject({ id: id(10), rounds: 3 });
+  });
+
+  it('does nothing for a plain set or an unknown id', () => {
+    const items = [plain(1), superset(10, [2, 3])];
+    expect(moveSet(items, id(1), 'down')).toEqual(items);
+    expect(moveSet(items, id(999), 'up')).toEqual(items);
+  });
+
+  it('gives a workout that passes validateWorkout', () => {
+    const items = [superset(10, [1, 2], { rounds: 3 }), plain(4)];
+    for (const [setId, direction] of [
+      [id(1), 'up'],
+      [id(2), 'down'],
+      [id(1), 'down'],
+    ] as const) {
+      expect(validateWorkout(moveSet(items, setId, direction))).toBeNull();
+    }
   });
 });

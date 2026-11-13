@@ -339,10 +339,11 @@
   background: var(--panel-2);
 }
 
+/* The column fits "#88" at 34px. The negative margin cancels the row gap and the name's own padding, so a short number sits close to the name. */
 .set-number {
   flex: none;
-  min-width: 2.25rem;
-  margin-right: -0.5rem;
+  min-width: 2.2rem;
+  margin-right: -1.75rem;
   color: var(--data-label-color);
   font-size: var(--text-label);
 }
@@ -373,24 +374,14 @@
   color: var(--confirm-glyph-color);
 }
 
-.icon-button-edit .button-face {
-  color: var(--accent-d);
-}
-
-.icon-button-glyph {
-  display: block;
-  fill: currentcolor;
-  shape-rendering: crispedges;
-}
-
+/* A disabled icon button fades as a whole, like a disabled select checkbox. */
 .icon-button:disabled {
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
 .icon-button:disabled .button-face {
   background: var(--button-face-color);
-  color: inherit;
-  opacity: 0.4;
 }
 
 /* Blank space where a button or a checkbox sits in other rows, so the numbers line up. */
@@ -439,8 +430,16 @@
   background-color: var(--line-light);
 }
 
-.set-check:checked {
-  background-color: var(--accent-d);
+/* A ticked box shows the green check of the confirm button, as a mask so the colour is a token. */
+.set-check:checked::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 14px;
+  margin: 2px 1px;
+  background: var(--confirm-glyph-color);
+  mask: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 7%27 shape-rendering=%27crispEdges%27%3E%3Crect x=%270%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%271%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%272%27 y=%275%27 width=%271%27 height=%272%27/%3E%3Crect x=%273%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%274%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%275%27 y=%272%27 width=%271%27 height=%272%27/%3E%3Crect x=%276%27 y=%271%27 width=%271%27 height=%272%27/%3E%3Crect x=%277%27 y=%270%27 width=%271%27 height=%272%27/%3E%3C/svg%3E')
+    center / 100% 100% no-repeat;
 }
 
 .set-check:focus-visible {
@@ -485,17 +484,17 @@
   padding-left: calc(3 * var(--border-step) + 0.75rem);
 }
 
-/* The title in edit mode: the button's frame structure without a frame, so the height is the same. */
-.superset-static.set-exercise {
+/* A name that is plain text: the button's frame structure without a frame, so the height is the same. */
+.set-exercise.set-exercise-static {
   /* A button resets the inherited word spacing, so this must too or the summary gets wider. */
   word-spacing: normal;
   cursor: default;
 }
 
-.superset-static.set-exercise .input-ring,
-.superset-static.set-exercise .input-ring-middle,
-.superset-static.set-exercise .input-ring-inner,
-.superset-static.set-exercise .set-exercise-text {
+.set-exercise.set-exercise-static .input-ring,
+.set-exercise.set-exercise-static .input-ring-middle,
+.set-exercise.set-exercise-static .input-ring-inner,
+.set-exercise.set-exercise-static .set-exercise-text {
   background: transparent;
 }
 
@@ -804,4 +803,83 @@
    height keeps the header the same height with and without a summary, and in edit mode. */
 .superset-head .set-exercise-text {
   height: calc(var(--control-height) - 6 * var(--border-step));
+}
+
+/* The item menu (UC-08). It is a popup that is fixed to the window, placed by script. */
+.icon-button-menu .button-face {
+  color: var(--accent-d);
+}
+
+.pixel-icon {
+  display: block;
+  fill: currentcolor;
+  shape-rendering: crispedges;
+}
+
+.popup.item-menu {
+  position: fixed;
+  z-index: 20;
+  min-width: 15rem;
+  margin-top: 0;
+}
+
+.item-menu-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem;
+  background: var(--chartbg);
+  color: var(--text);
+}
+
+.item-menu-list:focus {
+  outline: none;
+}
+
+.item-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-data);
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item-menu-item:hover:enabled,
+.item-menu-item:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+
+.item-menu-item:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.item-menu-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.item-menu-icon {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 1.5rem;
+  color: var(--accent-d);
+}
+
+.item-menu-item-remove .item-menu-icon {
+  color: var(--bad);
+}
+
+/* The empty panel's button sits so that its text lines up with the names above, not its frame. The
+   offset is the frame's three rings plus the padding of the text. */
+.set-exercise-new {
+  margin-left: calc(3 * var(--border-step) + 0.6rem);
 }

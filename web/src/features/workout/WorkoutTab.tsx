@@ -4,11 +4,14 @@ import {
   addSet,
   editSuperset,
   group,
+  moveItem,
+  moveSet,
   removeSet,
   setSupersetValues,
   ungroup,
   updateSet,
   type Exercise,
+  type MoveDirection,
   type WorkoutItem,
   type WorkoutSet,
 } from '@gym-hero/shared';
@@ -16,6 +19,8 @@ import { Button } from '../../ui/Button.tsx';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { formatDateTime } from '../../ui/format.ts';
 import { Panel } from '../../ui/Panel.tsx';
+import { ItemMenu, type MenuEntry } from './ItemMenu.tsx';
+import { moveAvailability } from './item-menu.ts';
 import { newId } from './new-id.ts';
 import { SetDialog, type SetDraft } from './SetDialog.tsx';
 import { SetRow } from './SetRow.tsx';
@@ -34,6 +39,9 @@ import { supersetSummary, type SupersetValues } from './superset-form.ts';
 import { EXERCISES_KEY, useExercises, type WorkoutController } from './use-workout.ts';
 
 const NO_VALUES: SupersetValues = { rounds: null, durationSeconds: null };
+
+// The item whose menu is open and the button it opened from.
+type OpenMenu = { kind: 'set' | 'superset'; id: string; number: number; anchor: HTMLElement };
 
 type WorkoutTabProps = { controller: WorkoutController; panelId: string; tabId: string };
 
@@ -64,6 +72,20 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
       document.querySelector<HTMLInputElement>(`input[data-set-id="${id}"]:enabled`)?.focus();
     }
   });
+
+  const [menu, setMenu] = useState<OpenMenu | null>(null);
+  // After a move the menu button of the item is at a new place, so focus is put back on it there.
+  const focusAfterMove = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const id = focusAfterMove.current;
+    focusAfterMove.current = null;
+    if (id) {
+      document.querySelector<HTMLElement>(`[data-menu-id="${id}"]`)?.focus();
+    }
+  });
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const toggleMenu = (next: OpenMenu) =>
+    setMenu((current) => (current?.id === next.id ? null : next));
 
   const count = state ? sets.length : undefined;
 
@@ -134,6 +156,13 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
     change((current) => setSupersetValues(current, supersetId, values));
   };
 
+  const move = (set: SetView | null, id: string, direction: MoveDirection) => {
+    focusAfterMove.current = id;
+    change((current) =>
+      set?.supersetId ? moveSet(current, id, direction) : moveItem(current, id, direction),
+    );
+  };
+
   const tick = (setId: string, checked: boolean) => {
     const selected = new Set(selection.selected);
     if (checked) {
@@ -163,6 +192,83 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
     };
     const openedSuperset = editingSuperset ? supersetData(editingSuperset) : undefined;
     const rows = buildRows(sets, selection);
+    const hasSelection = selection.selected.size > 0;
+    const menuEntries = (open: OpenMenu): MenuEntry[] => {
+      const { canMoveUp, canMoveDown } = moveAvailability(items, open.id);
+      if (open.kind === 'set') {
+        const set = sets.find((entry) => entry.id === open.id);
+        if (!set) {
+          return [];
+        }
+        return [
+          { key: 'edit', label: 'Edit set', icon: 'dots', onSelect: () => setEditing(set) },
+          {
+            key: 'up',
+            label: 'Move up',
+            icon: 'chevron-up',
+            isDisabled: !set.supersetId && !canMoveUp,
+            onSelect: () => move(set, set.id, 'up'),
+          },
+          {
+            key: 'down',
+            label: 'Move down',
+            icon: 'chevron-down',
+            isDisabled: !set.supersetId && !canMoveDown,
+            onSelect: () => move(set, set.id, 'down'),
+          },
+          {
+            key: 'remove',
+            label: 'Remove set',
+            icon: 'minus',
+            isDestructive: true,
+            onSelect: () => removeOne(set),
+          },
+        ];
+      }
+      return [
+        {
+          key: 'edit',
+          label: 'Edit superset',
+          icon: 'dots',
+          onSelect: () => setEditingSuperset(open.id),
+        },
+        {
+          key: 'change',
+          label: 'Change sets',
+          icon: 'plus',
+          onSelect: () =>
+            setSelection({
+              selected: new Set(
+                sets.filter((set) => set.supersetId === open.id).map((set) => set.id),
+              ),
+              editing: open.id,
+            }),
+        },
+        {
+          key: 'up',
+          label: 'Move up',
+          icon: 'chevron-up',
+          isDisabled: !canMoveUp,
+          onSelect: () => move(null, open.id, 'up'),
+        },
+        {
+          key: 'down',
+          label: 'Move down',
+          icon: 'chevron-down',
+          isDisabled: !canMoveDown,
+          onSelect: () => move(null, open.id, 'down'),
+        },
+        {
+          key: 'ungroup',
+          label: 'Ungroup superset',
+          icon: 'minus',
+          isDestructive: true,
+          onSelect: () => ungroupOne(open.id),
+        },
+      ];
+    };
+    const supersetNumber = (index: number) =>
+      rows.slice(0, index + 1).filter((r) => r.kind === 'superset').length;
     const renderSet = (set: SetView, number: number, isInSuperset: boolean) => (
       <SetRow
         set={set}
@@ -170,9 +276,10 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
         isInSuperset={isInSuperset}
         isTicked={selection.selected.has(set.id)}
         isCheckEnabled={canToggle(sets, selection, set.id)}
+        isMenuDisabled={hasSelection}
+        isMenuOpen={menu?.id === set.id}
         onTick={(checked) => tick(set.id, checked)}
-        onEdit={() => setEditing(set)}
-        onRemove={() => removeOne(set)}
+        onOpenMenu={(anchor) => toggleMenu({ kind: 'set', id: set.id, number, anchor })}
       />
     );
     body = (
@@ -199,23 +306,26 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
             ) : (
               <li key={row.sets[0]?.set.id}>
                 <SupersetPanel
-                  number={rows.slice(0, index + 1).filter((r) => r.kind === 'superset').length}
+                  number={supersetNumber(index)}
+                  supersetId={row.supersetId}
                   setCount={row.sets.length}
                   summary={supersetSummary(supersetData(row.supersetId) ?? NO_VALUES)}
                   isDraft={row.isDraft}
                   isExisting={row.supersetId !== null}
                   onConfirm={() => confirmGroup(row.sets.map(({ set }) => set.id))}
                   onCancel={() => setSelection(NO_SELECTION)}
-                  onEdit={() => {
+                  isMenuOpen={menu?.id === row.supersetId}
+                  isMenuDisabled={hasSelection}
+                  onOpenMenu={(anchor) => {
                     if (row.supersetId) {
-                      setSelection({
-                        selected: new Set(row.sets.map(({ set }) => set.id)),
-                        editing: row.supersetId,
+                      toggleMenu({
+                        kind: 'superset',
+                        id: row.supersetId,
+                        number: supersetNumber(index),
+                        anchor,
                       });
                     }
                   }}
-                  onUngroup={() => row.supersetId && ungroupOne(row.supersetId)}
-                  onOpenData={() => setEditingSuperset(row.supersetId)}
                 >
                   {row.sets.map(({ set, number }) => (
                     <li key={set.id}>{renderSet(set, number, !row.isDraft)}</li>
@@ -233,18 +343,27 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
                 type="button"
                 className="set-exercise set-exercise-new"
                 aria-haspopup="dialog"
-                aria-label={`Choose an exercise for set ${sets.length + 1}`}
+                aria-label={`Add set ${sets.length + 1}`}
                 onClick={() => setEditing(null)}
               >
                 <InputFrame>
                   <span className="set-exercise-text">
-                    <span className="set-exercise-name">Choose an exercise</span>
+                    <span className="set-exercise-name">Add a set</span>
                   </span>
                 </InputFrame>
               </button>
             </Panel>
           </li>
         </ul>
+        {menu && (
+          <ItemMenu
+            key={menu.id}
+            anchor={menu.anchor}
+            label={`Actions for ${menu.kind} ${menu.number}`}
+            entries={menuEntries(menu)}
+            onClose={closeMenu}
+          />
+        )}
         {state.error && (
           <p className="set-error" role="alert">
             Could not save: {state.error}

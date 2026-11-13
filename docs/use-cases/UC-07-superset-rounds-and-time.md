@@ -1,6 +1,8 @@
 # UC-07: Superset rounds and time
 
 Status: done
+
+> UC-08 replaced the remove button, the superset edit button and the name buttons with the item menu. See [UC-08](UC-08-reorder-sets-and-supersets.md) and the Item menu section of the design brief. The UI text below is the original design.
 Depends on: UC-04, UC-06
 
 ## Actor and goal

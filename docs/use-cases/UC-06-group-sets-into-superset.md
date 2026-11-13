@@ -1,6 +1,8 @@
 # UC-06: Group sets into a superset
 
 Status: done
+
+> UC-08 replaced the remove button, the superset edit button and the name buttons with the item menu. See [UC-08](UC-08-reorder-sets-and-supersets.md) and the Item menu section of the design brief. The UI text below is the original design.
 Depends on: UC-03
 
 ## Terms
@@ -57,7 +59,7 @@ The sketch was temporary and is deleted. The decisions below are the durable rec
 
 ### Checkbox
 - A square box in the three-ring style, 2.25rem wide, with a `--chartbg` face. It has no tick.
-- Hover turns the face `--line-light`. Checked fills it with `--accent-d`.
+- Hover turns the face `--line-light`. Checked shows the green check of the confirm button on the same face.
 - Keyboard focus turns the outer ring `--input-focus-ring-color`. A disabled box is 35% opaque with `cursor: not-allowed`.
 - The accessible name is "Select set N".
 

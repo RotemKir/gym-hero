@@ -111,7 +111,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Value field:** where an exercise picker sits inside a list row, it shows as plain text in `--data-value-color`. The frame and the field face appear on hover and on keyboard focus, and the text colour does not change. The outer ring turns `--input-focus-ring-color` on focus. On a device without hover the frame is always visible. The caret was removed in UC-04.
 - **Row panels:** a list of editable items is a vertical stack of small panels, each with the three-ring border, a `--chartbg` face and 0.75rem between them.
 - **Empty row panel:** the last panel of such a list is empty and ready for the next item. It has a `--panel-2` face, and its field always shows the frame.
-- **Icon button:** a square 2.25rem button with the button rings and a pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The face is 24px wide, so a glyph must fit in about 20px. The remove button is a red (`--bad`) minus, a bar 14px wide. It needs an accessible name and a tooltip, because it has no text. UC-06 moved it to the left of a set row.
+- **Icon button:** a square 2.25rem button with the button rings and a pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The face is 24px wide, so a glyph must fit in about 20px. The red (`--bad`) minus is a bar 14px wide. It needs an accessible name and a tooltip, because it has no text. UC-08 replaced the remove button of a set row with the item menu, so the minus now appears only in the menu and as the cancel button of a superset in edit mode.
 - **Status message:** a short `--good` message in `--text-label` at the right end of the tab row (Details and Workout) on the activity page. It is announced as a status and shows the state of the save, never the action.
   - "Saving..." shows for at least 0.7 s, so a fast save does not flash.
   - "Saved" follows it and fades out after about two seconds.
@@ -122,7 +122,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Tab label:** the tab is "Workout" with no count.
 
 ## Set popup and values (UC-04)
-- **Exercise button:** as wide as its text, with no caret. The name is `--text-data` in `--data-value-color`. The summary follows it in `--text-label` and `--muted`, on the same baseline, with 0.75rem between them. The empty panel's button shows "Choose an exercise" in `--muted` with its frame always visible, and its face takes `--button-face-hover-color` on hover.
+- **Exercise name:** as wide as its text, with no caret. The name is `--text-data` in `--data-value-color`. The summary follows it in `--text-label` and `--muted`, on the same baseline, with 0.75rem between them. In a set row it is plain text and the set popup opens from the Edit set item of the menu (UC-08). Only the empty panel's button keeps its frame. It shows "Add a set" in `--muted` with its frame always visible, and its face takes `--button-face-hover-color` on hover.
 - **Set number:** "#N" in `--text-label`, in a column that fits two digits, with a small gap before the exercise button.
 - **Set popup:** the picker dialog widened to 60rem at most (UC-07), with two columns. The left column is the search field and the exercise list. The right column is 26rem wide, with a `--rule` bar on its left, and holds Rounds, Reps, Time (s), Weight (kg) and Weights from top to bottom (UC-05). A label sits on the left of its input, in `--text-label` and `--data-label-color`, in a slot 7rem wide.
 - **Pill toggle (UC-05):** a two-state switch with "1" and "2" labels, inside the three-ring input frame and as wide as a number input. The knob is an `--accent` half that slides over 0.15s, and the label on it is `--onaccent`. The other label is `--data-label-color`. When disabled the face is `--panel-2` and the knob is `--rule`.
@@ -131,21 +131,30 @@ Components use these role tokens. They point at the palette, so a colour change 
 - On a phone the popup columns stack and the fields wrap in a row.
 
 ## Supersets (UC-06)
-- **Set row:** from the left, the remove button, the select checkbox, "#N", the exercise button. A plain set has extra left padding equal to a superset panel's border plus padding, so its buttons sit where they will be inside a superset.
-- **Select checkbox:** a square 2.25rem box in the three-ring style with a `--chartbg` face and no tick. Hover turns the face `--line-light`, and checked fills it `--accent-d`. Keyboard focus turns the outer ring `--input-focus-ring-color`. A disabled box is 35% opaque. A ticked set's row has a `--line-light` face.
+- **Set row:** from the left, the menu button (UC-08), the select checkbox, "#N", the exercise name. A plain set has extra left padding equal to a superset panel's border plus padding, so its buttons sit where they will be inside a superset.
+- **Select checkbox:** a square 2.25rem box in the three-ring style with a `--chartbg` face and no tick until it is checked. Hover turns the face `--line-light`, and checked shows the green check of the confirm button (`--confirm-glyph-color`) on the same face. Keyboard focus turns the outer ring `--input-focus-ring-color`. A disabled box is 35% opaque. A ticked set's row has a `--line-light` face.
 - **Superset panel:** the regular panel border with a `--panel-2` face. A header sits above the sets, which stack with 0.6rem between them. There is no gold or other special border, also in edit mode.
-- **Header:** two icon buttons on the left, lined up with the remove buttons of the sets inside, then the text "Superset" in `--text-data` and `--data-value-color`. The summary follows it in `--text-label` and `--muted` (UC-07).
-- **Header buttons:** in edit mode a red minus (cancel) and a green check (confirm, disabled until two sets are inside). On a finished superset a red minus (ungroup) and three pixel dots (edit). The dots are three 4px squares.
+- **Header:** the menu button on the left (UC-08), lined up with the menu buttons of the sets inside, then the text "Superset" in `--text-data` and `--data-value-color`. The summary follows it in `--text-label` and `--muted` (UC-07).
+- **Header buttons:** in edit mode the menu button gives way to a red minus (cancel) and a green check (confirm, disabled until two sets are inside). The menu buttons of all sets are disabled while sets are selected. The dots are three 4px squares and now appear only as the icon of the Edit items in the menu.
 - **Glyph size:** the minus is 14px wide and 4px tall. The check is 16px wide and 14px tall. The dots are 16px wide and 4px tall.
-- **Disabled icon button:** 40% opaque, no hover change, `cursor: not-allowed`.
+- **Disabled icon button:** 35% opaque as a whole, rings included, like a disabled select checkbox, with no hover change, `cursor: not-allowed`.
 
 ## Superset rounds and time (UC-07)
 - **Superset number:** "#1", "#2" in the set number column, counting supersets only. The title therefore starts where the exercise names of the sets below start.
-- **Header button:** "Superset" and its summary form one button that looks like the exercise button of a set. It shows plain text until hover or keyboard focus, then the input frame. Without hover the frame is always visible.
+- **Header text:** "Superset" and its summary are plain text. UC-08 moved the popup to the Edit superset item of the menu, so there is no hover frame.
 - **Summary format:** sets and supersets share it: "3 rounds x 10 reps", "3 rounds x 45 s", "360 s", "3 rounds". A superset's time is for the whole block.
 - **Empty summary:** a set with no values shows "Enter set data" and a superset shows "Enter superset data", both in `--muted` and `--text-label`.
 - **Superset popup:** the picker dialog style, 30rem wide at most, with no list column. The Rounds and Time (s) fields sit side by side in one row and wrap on a phone. Cancel and Save sit at the bottom.
 - **Locked field:** in the set popup a disabled input shows the superset's value, with a `--muted` note "Set by the superset" to its right. A disabled input has a `--panel-2` face and `--muted` text. The set popup is 60rem wide at most, with a 26rem fields column.
+
+## Item menu (UC-08)
+- **Menu button:** a square 2.25rem icon button with a small filled down-pointing triangle, 12px wide in `--accent-d`. It sits on the left of every set row and superset header. The empty panel keeps a blank slot there. It has the name "Actions for set N" or "Actions for superset N", `aria-haspopup="menu"` and `aria-expanded` while open.
+- **Menu:** a popup in the panel border style, at least 15rem wide, under the button, or above it when there is no room. It is a sibling of the rows, because their clip-path would cut it off.
+- **Items:** a set has Edit set, Move up, Move down and Remove set. A superset has Edit superset, Change sets, Move up, Move down and Ungroup superset.
+- **Item look:** an icon in a 1.5rem slot, then the label in `--text-data`. Edit items use the pixel dots in `--accent-d`. Change sets uses a pixel plus in `--accent-d`. Move items use a pixel chevron in `--accent-d`, pointing up or down. Remove and Ungroup use the red minus.
+- **Item states:** hover and keyboard focus give a `--panel-2` face. Focus also shows a 3px `--accent` inset ring. A disabled item is 40% opaque with `cursor: not-allowed`.
+- **Keyboard:** Enter or Space opens the menu and focuses the first enabled item. Up and Down arrows move between items. Escape or Tab closes it and returns focus to the button.
+- **Edit mode:** a superset in edit mode shows the cancel and confirm buttons in place of the menu button, and the menu buttons of the sets are disabled.
 
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
@@ -198,8 +207,10 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Set exercise button | `set-exercise`, `set-exercise-name`, `set-exercise-summary` | Opens the set popup. `set-exercise-new` marks the empty panel's button. |
 | Set popup | `set-dialog`, `set-dialog-main`, `set-dialog-list`, `set-dialog-fields`, `set-field`, `set-field-label`, `set-dialog-actions` | Built on `picker-dialog`. Number inputs reuse the `input-ring` frame. |
 | Pill toggle | `pill`, `pill-knob`, `pill-label` | A `button` with `role="switch"` inside `input-ring` |
-| Icon button | `icon-button` | Square, with a glyph in `icon-button-glyph`. Modifiers `icon-button-confirm` and `icon-button-edit` set the glyph colour. |
+| Icon button | `icon-button` | Square, with a `pixel-icon` glyph. Modifiers `icon-button-confirm` and `icon-button-menu` set the glyph colour. |
+| Item menu | `icon-button-menu`, `item-menu`, `item-menu-list`, `item-menu-item`, `item-menu-icon` | UC-08. The menu button is an icon button. The menu is a `popup`. The modifier `item-menu-item-remove` colours Remove and Ungroup, and a disabled item uses `:disabled`. |
 | Select checkbox | `set-check`, `set-check-slot` | The checkbox of a set in a superset is disabled. The slot is the blank space in the empty row |
+| Plain text name | `set-exercise-static` | UC-08. Modifier of `set-exercise` that removes the frame and the hover. |
 | Superset | `superset`, `superset-draft`, `superset-head`, `superset-name`, `superset-summary`, `superset-sets` | `superset-draft` marks edit mode |
 | Superset popup | `superset-dialog`, `superset-dialog-fields` | Built on `picker-dialog`. Fields reuse `set-field`. |
 | Locked field note | `set-field-note` | To the right of a disabled input in the set popup |

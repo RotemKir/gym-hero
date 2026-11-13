@@ -172,7 +172,7 @@ Each use case is a file in `docs/use-cases/` with its own definition of done. A 
 - [x] 5. [UC-05 Set weights](use-cases/UC-05-set-weights.md)
 - [x] 6. [UC-06 Group sets into a superset](use-cases/UC-06-group-sets-into-superset.md)
 - [x] 7. [UC-07 Superset rounds and time](use-cases/UC-07-superset-rounds-and-time.md)
-- [ ] 8. [UC-08 Reorder sets and supersets](use-cases/UC-08-reorder-sets-and-supersets.md)
+- [x] 8. [UC-08 Reorder sets and supersets](use-cases/UC-08-reorder-sets-and-supersets.md)
 
 ### Deferred
 The user will add more use cases once the list above is implemented. These earlier ideas have no use case yet:

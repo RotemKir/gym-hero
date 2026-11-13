@@ -6,6 +6,7 @@ import { SyncButton } from '../features/garmin/SyncButton.tsx';
 import { formatBuildInfo } from '../ui/build-info.ts';
 import { Panel } from '../ui/Panel.tsx';
 import { Wordmark } from '../ui/Wordmark.tsx';
+import { DocumentTitle } from './DocumentTitle.tsx';
 import { SideNav } from './SideNav.tsx';
 
 export function AppLayout() {
@@ -15,7 +16,8 @@ export function AppLayout() {
   const isDetails = useMatch('/activities/:id') !== null;
 
   return (
-    <main className={fillsPage ? 'page page-fill' : 'page'}>
+    <div className={fillsPage ? 'page page-fill' : 'page'}>
+      <DocumentTitle />
       <Panel as="header" className="title-panel">
         <h1>
           <Wordmark />
@@ -27,13 +29,13 @@ export function AppLayout() {
       </Panel>
       <div className="page-layout">
         <SideNav />
-        <div className="page-content">
+        <main className="page-content">
           <Outlet />
-        </div>
+        </main>
       </div>
       {health && (
         <footer className="build-info">{formatBuildInfo(health.version, health.commit)}</footer>
       )}
-    </main>
+    </div>
   );
 }

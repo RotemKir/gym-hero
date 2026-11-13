@@ -33,6 +33,7 @@ interface DateDraft {
 }
 
 const RANGE_ERROR_ID = 'range-error';
+const RANGE_ERROR_TEXT = 'To must be on or after From.';
 
 export function ActivitiesPage() {
   const [params, setParams] = useSearchParams();
@@ -98,11 +99,11 @@ export function ActivitiesPage() {
     <Panel className="panel-fill">
       <h2 className="panel-title">Activities</h2>
       <div className="filter-bar">
-        <TypeFilter
-          available={types.data?.types ?? []}
-          selected={filters.types}
-          onChange={(selected) => change({ types: selected })}
-        />
+        <div className="filter-field">
+          <Button onClick={() => apply(defaultFilters(new Date()))}>Reset filters</Button>
+        </div>
+      </div>
+      <div className="filter-bar filter-dates-row">
         <DateFilter
           id="from"
           label="From"
@@ -111,7 +112,7 @@ export function ActivitiesPage() {
           disabledAfter={filters.to}
           rangeFrom={filters.from}
           rangeTo={filters.to}
-          isInvalid={false}
+          isInvalid={hasRangeError}
           errorId={RANGE_ERROR_ID}
           onText={(text) => setDateText('from', text)}
           onPick={(date) => change({ from: date })}
@@ -129,25 +130,29 @@ export function ActivitiesPage() {
           onText={(text) => setDateText('to', text)}
           onPick={(date) => change({ to: date })}
         />
-        <div className="filter-field">
-          <Button onClick={() => apply(defaultFilters(new Date()))}>Reset filters</Button>
-        </div>
-      </div>
-      {hasRangeError && (
-        <p className="filter-error" id={RANGE_ERROR_ID} role="alert">
-          To must be on or after From.
-        </p>
-      )}
-      <div className="filter-chips-row">
-        {filters.types.length === 0 ? (
-          <span className="filter-chip filter-chip-all">All types</span>
-        ) : (
-          filters.types.map((type) => (
-            <span className="filter-chip" key={type}>
-              {activityTypeLabel(type)}
-            </span>
-          ))
+        {hasRangeError && (
+          <p className="filter-error" id={RANGE_ERROR_ID} role="alert">
+            {RANGE_ERROR_TEXT}
+          </p>
         )}
+      </div>
+      <div className="filter-types-row">
+        <TypeFilter
+          available={types.data?.types ?? []}
+          selected={filters.types}
+          onChange={(selected) => change({ types: selected })}
+        />
+        <div className="filter-chips-row">
+          {filters.types.length === 0 ? (
+            <span className="filter-chip filter-chip-all">All types</span>
+          ) : (
+            filters.types.map((type) => (
+              <span className="filter-chip" key={type}>
+                {activityTypeLabel(type)}
+              </span>
+            ))
+          )}
+        </div>
       </div>
       <div className="filter-rule" />
 

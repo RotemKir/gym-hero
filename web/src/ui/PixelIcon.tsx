@@ -49,6 +49,19 @@ const CHEVRON_DOWN: Glyph = {
   cells: CHEVRON_UP.cells.map(([x, y]) => [x, 3 - y] as const),
 };
 
+// Turned a quarter: the tip is on the left or the right, for the calendar's previous and next buttons.
+const CHEVRON_LEFT: Glyph = {
+  cols: 4,
+  rows: 8,
+  cells: CHEVRON_UP.cells.map(([x, y]) => [y, x] as const),
+};
+
+const CHEVRON_RIGHT: Glyph = {
+  cols: 4,
+  rows: 8,
+  cells: CHEVRON_LEFT.cells.map(([x, y]) => [3 - x, y] as const),
+};
+
 export const GLYPHS = {
   minus: MINUS,
   check: CHECK,
@@ -57,6 +70,8 @@ export const GLYPHS = {
   caret: CARET,
   'chevron-up': CHEVRON_UP,
   'chevron-down': CHEVRON_DOWN,
+  'chevron-left': CHEVRON_LEFT,
+  'chevron-right': CHEVRON_RIGHT,
 } as const;
 
 export type PixelIconKind = keyof typeof GLYPHS;

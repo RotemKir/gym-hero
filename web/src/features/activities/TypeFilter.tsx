@@ -1,6 +1,7 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { activityTypeLabel } from '@gym-hero/shared';
 import { InputFrame } from '../../ui/InputFrame.tsx';
+import { IconButton } from '../../ui/IconButton.tsx';
 import { Popup } from '../../ui/Popup.tsx';
 import { useDismiss } from '../../ui/use-dismiss.ts';
 
@@ -30,15 +31,22 @@ export function TypeFilter({ available, selected, onChange }: TypeFilterProps) {
         <InputFrame>
           <button
             type="button"
-            className="filter-input"
+            className="text-input filter-input"
             aria-labelledby={labelId}
             aria-haspopup="true"
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
           >
-            Choose types &#9662;
+            Choose types
           </button>
         </InputFrame>
+        <IconButton
+          kind="menu"
+          label="Open type menu"
+          hasMenu
+          isExpanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+        />
         {isOpen && (
           <Popup>
             <div className="type-menu" role="group" aria-label="Activity types">
@@ -47,6 +55,7 @@ export function TypeFilter({ available, selected, onChange }: TypeFilterProps) {
                 <label className="type-option" key={type}>
                   <input
                     type="checkbox"
+                    className="select-check"
                     checked={selected.includes(type)}
                     onChange={() => toggle(type)}
                   />

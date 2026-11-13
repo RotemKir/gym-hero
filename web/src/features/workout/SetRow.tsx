@@ -44,7 +44,7 @@ export function SetRow({
       />
       <input
         type="checkbox"
-        className="set-check"
+        className="select-check"
         aria-label={`Select set ${number}`}
         data-set-id={set.id}
         checked={isTicked}

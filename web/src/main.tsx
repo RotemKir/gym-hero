@@ -13,10 +13,6 @@ import './ui/components.css';
 import './ui/lists.css';
 import './ui/sets.css';
 
-if (import.meta.env.DEV) {
-  document.title = `DEV - ${document.title}`;
-}
-
 const queryClient = new QueryClient();
 const root = document.getElementById('root');
 if (!root) {

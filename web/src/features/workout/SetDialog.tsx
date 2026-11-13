@@ -224,7 +224,7 @@ export function SetDialog({
               <InputFrame>
                 <input
                   ref={search}
-                  className="picker-search-input"
+                  className="text-input picker-search-input"
                   type="text"
                   role="combobox"
                   autoComplete="off"
@@ -284,7 +284,7 @@ export function SetDialog({
                   <span className="set-field-label">{label}</span>
                   <InputFrame>
                     <input
-                      className="set-field-input"
+                      className="text-input set-field-input"
                       type="text"
                       inputMode={inputMode}
                       autoComplete="off"

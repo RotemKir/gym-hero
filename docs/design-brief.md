@@ -7,14 +7,15 @@ Reference draft: `docs/ui-draft.html`.
 - Pixel flavour on chrome only: thick bordered panels and buttons with stepped corners, square chart markers, grid background.
 - No Pokemon terminology or official art in the UI. Visual inspiration only.
 - No Hebrew text displayed. Hebrew in plan images is translated to English exercise names on import.
+- Streamlined first: the app interrupts the user as little as it can. Actions take effect at once, with no confirmation dialog, no undo and no action message. The only feedback is the save state. This may change later if lost data becomes a real problem.
 
 ## Palette (Sapphire)
 - `--bg` #0f2a4a, `--grid` #143760, `--onbg` #dff0ff
 - `--panel` #e8f1fb, `--panel-2` #d9e7f6, `--text` #0b1d33, `--line` #102f55
-- `--accent` #2f7fd6, `--accent-d` #1b5aa6, `--onaccent` #ffffff
+- `--accent` #2a72c3, `--accent-d` #1b5aa6, `--onaccent` #ffffff
 - `--gold` #f4c542, `--ongold` #352700 (tags, highlights, PR markers)
-- `--line-light` #9cc9f5 (middle ring of borders and the button hover face), `--muted` #4f6a88, `--rule` #c7d7ea, `--chartbg` #f7fbff
-- `--good` #1b7f56 (increase, success), `--bad` #b3261e (decrease, error)
+- `--line-light` #9cc9f5 (middle ring of borders and the button hover face), `--muted` #4a6584, `--rule` #c7d7ea, `--chartbg` #f7fbff
+- `--good` #17704b (increase, success), `--bad` #b3261e (decrease, error)
 - `--confirm` #2e9e5e (the check of a confirm button). `--good` looked almost black on the pale panel, so this green is lighter.
 - `--neutral` #8a8f98 (a run in progress)
 
@@ -51,6 +52,14 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--status-error-color` | `--bad` | Status dot and text for a failed run |
 | `--status-syncing-color` | `--neutral` | Status dot while a run is in progress |
 | `--status-idle-color` | `--muted` | Status dot when there is no run yet |
+| `--message-error-color` | `--bad` | Error and warning text such as the set error, the workout notice and the filter error |
+| `--message-success-color` | `--good` | The save status message |
+| `--tab-current-color` | `--accent-d` | Text, underline and focus ring of the current or focused tab |
+| `--menu-icon-color` | `--accent-d` | Icon of the item menu and its trigger |
+| `--menu-focus-ring-color` | `--accent` | Inset ring of a focused item menu entry |
+| `--picker-option-color` | `--accent-d` | The selected option and the "new" option of a picker |
+| `--disabled-face-color` | `--rule` | Face of a disabled button |
+| `--disabled-text-color` | `--muted` | Text of a disabled button |
 | `--button-face-color` | `--panel` | Button face |
 | `--button-face-hover-color` | `--line-light` | Button face on hover |
 | `--button-face-pressed-color` | `--panel-2` | Button face while pressed |
@@ -68,7 +77,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 ## Brand and layout (decided, see `style-guide.html`)
 - Wordmark: plain "Gym Hero" in Jersey 25 at 48px, white on `--accent` with a 3px hard `--line` shadow bottom-right. No drawn logo mark.
 - Favicon: white pixel H with the same navy shadow on `--accent`, navy border (`web/public/favicon.svg`, 180px `apple-touch-icon.png`). The SVG hard-codes the hex values because a favicon cannot read CSS variables (the only colours allowed outside `tokens.css`).
-- Border: three 3px rings with stepped corners, shared by panels and buttons. There is no drop shadow.
+- Border: three 3px rings with stepped corners, shared by panels, buttons, input frames and popups. The corner shape is the `--stepped-corners` token. There is no drop shadow.
   - Outer ring: `--line`.
   - Middle ring: `--line-light` (#9cc9f5).
   - Inner ring: `--accent-d`, then the body or button face.
@@ -77,6 +86,8 @@ Components use these role tokens. They point at the palette, so a colour change 
   - Below it, a left navigation column (11rem) sits beside the content column. Content panels stack in the content column.
   - Under 700px the navigation becomes a row above the content.
   - The page fills the window with 1rem of padding.
+  - Landmarks: the title panel is the page banner, the navigation is a `nav`, the content column is the one `main` and the version line is the footer. Only the content column is inside `main`.
+  - The document title names the page: `Activities - Gym Hero`, `Garmin - Gym Hero` or `<Activity type> - Gym Hero` on a details page. A native dev run adds the `DEV - ` prefix.
 - Dates are written `dd/mm/yyyy`, with a 24-hour `hh:mm` time when the time matters. Never "Today" or "Yesterday".
 
 ## Buttons
@@ -84,15 +95,17 @@ Components use these role tokens. They point at the palette, so a colour change 
 - Hover: the face turns `--line-light`.
 - Pressed: the whole button moves 2px down and right, and the face turns `--panel-2`.
 - Focus (keyboard only): the outer ring turns `--onaccent`. An outline cannot be used because the stepped-corner `clip-path` cuts it off.
-- Disabled while an action runs: grey face, muted label, `cursor: progress`, no hover or press effect.
+- Disabled: grey face, muted label, `cursor: not-allowed`, no hover or press effect. While its own action runs (`button-busy`, set through the `isBusy` prop) the cursor is `progress` instead.
 - The navigation button of the current page uses `--accent` with a white label.
 
 ## Filters, inputs and popups (UC-02)
-- A filter bar is one line. Each label sits on the left of its control. It wraps on a phone.
+- The filters take three lines. The first has Reset. The second has From and To, with a range error to their right. The third has the type dropdown with the chosen types as chips to its right. Each label sits on the left of its control. Each line wraps on a phone.
 - Inputs, dropdown buttons and the Reset button share one height token, `--control-height` (3.25rem), with 24px text (`--text-data`).
-- An input uses the same three-ring stepped border as a button. The outer ring turns `--input-focus-ring-color` on keyboard focus. An invalid input shows a `--bad` inset border and an error message in `--bad` under the bar.
-- Selected filter values show as chips (`--accent` face, white text, `--text-label`) on a row under the bar.
+- An input uses the same three-ring stepped border as a button. The outer ring turns `--input-focus-ring-color` on keyboard focus. An invalid input shows a `--bad` inset border and an error message in `--bad`. A date range error marks both date inputs and shows to their right.
+- Selected filter values show as chips (`--accent` face, white text, `--text-label`) to the right of the type dropdown.
 - Popups, such as the type menu and the calendar, use the panel border style and sit under their input. The popup is a sibling of the input frame, because the frame's clip-path would cut it off.
+- **Dropdown buttons:** the From, To and Type fields each have the menu button of the item menu (a square icon button with a down-pointing triangle) on their right. The button toggles the popup. A press on the field itself opens it too. A press on a date input only opens the calendar and never closes it, so a user can fix a digit with it open. From, To and Type share one frame width of 14rem. The type field has no caret in its text.
+- **Keyboard:** ArrowDown in a date input opens the calendar and moves focus to the selected day, or to today. Escape closes the popup and puts focus back on the input.
 - Calendar: 24px text, week starts on Monday, today has an outline, the selected day is `--accent` with white text, days between From and To are `--panel-2`, and disabled days are `--rule` and struck through. The Clear date and Today links use `--text-heading`.
 
 ## Activity details navigation (UC-02)
@@ -111,7 +124,8 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Value field:** where an exercise picker sits inside a list row, it shows as plain text in `--data-value-color`. The frame and the field face appear on hover and on keyboard focus, and the text colour does not change. The outer ring turns `--input-focus-ring-color` on focus. On a device without hover the frame is always visible. The caret was removed in UC-04.
 - **Row panels:** a list of editable items is a vertical stack of small panels, each with the three-ring border, a `--chartbg` face and 0.75rem between them.
 - **Empty row panel:** the last panel of such a list is empty and ready for the next item. It has a `--panel-2` face, and its field always shows the frame.
-- **Icon button:** a square 2.25rem button with the button rings and a pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The face is 24px wide, so a glyph must fit in about 20px. The red (`--bad`) minus is a bar 14px wide. It needs an accessible name and a tooltip, because it has no text. UC-08 replaced the remove button of a set row with the item menu, so the minus now appears only in the menu and as the cancel button of a superset in edit mode.
+- **Touch target:** `--touch-target` is 2.25rem, and 2.75rem when the pointer is coarse (a finger). It sizes the icon buttons, the select checkboxes, their blank slots and the calendar buttons. The glyph keeps its size and only the rings grow.
+- **Icon button:** a square button of `--touch-target` with the button rings and a pixel glyph, drawn as whole-pixel rectangles so it stays sharp. The face is 24px wide, so a glyph must fit in about 20px. The red (`--bad`) minus is a bar 14px wide. It needs an accessible name and a tooltip, because it has no text. UC-08 replaced the remove button of a set row with the item menu, so the minus now appears only in the menu and as the cancel button of a superset in edit mode.
 - **Status message:** a short `--good` message in `--text-label` at the right end of the tab row (Details and Workout) on the activity page. It is announced as a status and shows the state of the save, never the action.
   - "Saving..." shows for at least 0.7 s, so a fast save does not flash.
   - "Saved" follows it and fades out after about two seconds.
@@ -132,7 +146,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 
 ## Supersets (UC-06)
 - **Set row:** from the left, the menu button (UC-08), the select checkbox, "#N", the exercise name. A plain set has extra left padding equal to a superset panel's border plus padding, so its buttons sit where they will be inside a superset.
-- **Select checkbox:** a square 2.25rem box in the three-ring style with a `--chartbg` face and no tick until it is checked. Hover turns the face `--line-light`, and checked shows the green check of the confirm button (`--confirm-glyph-color`) on the same face. Keyboard focus turns the outer ring `--input-focus-ring-color`. A disabled box is 35% opaque. A ticked set's row has a `--line-light` face.
+- **Select checkbox:** a square box of `--touch-target` in the three-ring style with a `--chartbg` face and no tick until it is checked. Hover turns the face `--line-light`, and checked shows the green check of the confirm button (`--confirm-glyph-color`) on the same face. Keyboard focus turns the outer ring `--input-focus-ring-color`. A disabled box is 35% opaque. A ticked set's row has a `--line-light` face.
 - **Superset panel:** the regular panel border with a `--panel-2` face. A header sits above the sets, which stack with 0.6rem between them. There is no gold or other special border, also in edit mode.
 - **Header:** the menu button on the left (UC-08), lined up with the menu buttons of the sets inside, then the text "Superset" in `--text-data` and `--data-value-color`. The summary follows it in `--text-label` and `--muted` (UC-07).
 - **Header buttons:** in edit mode the menu button gives way to a red minus (cancel) and a green check (confirm, disabled until two sets are inside). The menu buttons of all sets are disabled while sets are selected. The dots are three 4px squares and now appear only as the icon of the Edit items in the menu.
@@ -148,8 +162,9 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Locked field:** in the set popup a disabled input shows the superset's value, with a `--muted` note "Set by the superset" to its right. A disabled input has a `--panel-2` face and `--muted` text. The set popup is 60rem wide at most, with a 26rem fields column.
 
 ## Item menu (UC-08)
-- **Menu button:** a square 2.25rem icon button with a small filled down-pointing triangle, 12px wide in `--accent-d`. It sits on the left of every set row and superset header. The empty panel keeps a blank slot there. It has the name "Actions for set N" or "Actions for superset N", `aria-haspopup="menu"` and `aria-expanded` while open.
+- **Menu button:** a square icon button of `--touch-target` with a small filled down-pointing triangle, 12px wide in `--accent-d`. It sits on the left of every set row and superset header. The empty panel keeps a blank slot there. It has the name "Actions for set N" or "Actions for superset N", `aria-haspopup="menu"` and `aria-expanded` while open.
 - **Menu:** a popup in the panel border style, at least 15rem wide, under the button, or above it when there is no room. It is a sibling of the rows, because their clip-path would cut it off.
+- **Instant actions:** Remove set and Ungroup superset run at once. There is no confirmation and no undo, by choice (see Look and feel). The set values, or the superset rounds and time, are lost.
 - **Items:** a set has Edit set, Move up, Move down and Remove set. A superset has Edit superset, Change sets, Move up, Move down and Ungroup superset.
 - **Item look:** an icon in a 1.5rem slot, then the label in `--text-data`. Edit items use the pixel dots in `--accent-d`. Change sets uses a pixel plus in `--accent-d`. Move items use a pixel chevron in `--accent-d`, pointing up or down. Remove and Ungroup use the red minus.
 - **Item states:** hover and keyboard focus give a `--panel-2` face. Focus also shows a 3px `--accent` inset ring. A disabled item is 40% opaque with `cursor: not-allowed`.
@@ -186,15 +201,17 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Page grid | `page-layout`, `page-content` | Navigation plus content |
 | Side navigation | `side-nav`, `side-nav-item`, `side-nav-item-current` | |
 | Button | `button`, `button-ring-middle`, `button-ring-inner`, `button-face` | `button` is the outer ring |
-| Button variants | `button-current` | |
+| Button variants | `button-current`, `button-busy` | `button-busy` is set while the action of the button runs |
 | Status bar | `status-bar` | The status fields on one line, without a title |
 | Status field | `status-field`, `status-field-label`, `status-field-value` | |
 | Status indicator | `status-indicator`, `status-dot` | Dot modifiers: `status-dot-synced`, `status-dot-error`, `status-dot-syncing`, `status-dot-idle` |
 | Error message | `error-message` | |
 | Data table | `data-table`, `data-table-header-row`, `data-table-header-cell`, `data-table-row`, `data-table-cell` | Numeric columns add `data-table-cell-number` |
 | Empty state | `empty-state` | |
+| Hidden text | `visually-hidden` | Text for screen readers only, such as the Sync status heading on the Garmin page |
 | Filter bar | `filter-bar`, `filter-field`, `filter-label`, `filter-input`, `filter-reset`, `filter-chips-row`, `filter-chip`, `filter-error` | |
 | Input frame | `input-ring`, `input-ring-middle`, `input-ring-inner` | Same rings as a button |
+| Text input | `text-input` | The field inside the frame. `filter-input`, `picker-search-input` and `set-field-input` extend it and set only their width, alignment and cursor |
 | Popup | `popup`, `popup-ring-middle`, `popup-ring-inner` | Wraps `type-menu` or `date-picker` |
 | Calendar | `date-picker`, `date-picker-day`, `date-picker-day-selected`, `date-picker-day-today`, `date-picker-day-range` | Also `date-picker-nav`, `date-picker-link` |
 | Scrolling area | `grid-scroll`, `details-scroll` | |
@@ -209,7 +226,7 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Pill toggle | `pill`, `pill-knob`, `pill-label` | A `button` with `role="switch"` inside `input-ring` |
 | Icon button | `icon-button` | Square, with a `pixel-icon` glyph. Modifiers `icon-button-confirm` and `icon-button-menu` set the glyph colour. |
 | Item menu | `icon-button-menu`, `item-menu`, `item-menu-list`, `item-menu-item`, `item-menu-icon` | UC-08. The menu button is an icon button. The menu is a `popup`. The modifier `item-menu-item-remove` colours Remove and Ungroup, and a disabled item uses `:disabled`. |
-| Select checkbox | `set-check`, `set-check-slot` | The checkbox of a set in a superset is disabled. The slot is the blank space in the empty row |
+| Select checkbox | `select-check`, `set-check-slot` | The checkbox of a set in a superset is disabled. The slot is the blank space in the empty row |
 | Plain text name | `set-exercise-static` | UC-08. Modifier of `set-exercise` that removes the frame and the hover. |
 | Superset | `superset`, `superset-draft`, `superset-head`, `superset-name`, `superset-summary`, `superset-sets` | `superset-draft` marks edit mode |
 | Superset popup | `superset-dialog`, `superset-dialog-fields` | Built on `picker-dialog`. Fields reuse `set-field`. |

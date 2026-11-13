@@ -36,6 +36,7 @@ export function GarminPage() {
   return (
     <>
       <Panel>
+        <h2 className="visually-hidden">Sync status</h2>
         <div className="status-bar">
           <div className="status-fields">
             <div className="status-field">

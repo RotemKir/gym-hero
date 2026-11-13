@@ -24,7 +24,7 @@ The user opens the activities page.
 - The Garmin activity name is not shown anywhere. It is almost always the type in friendlier words, such as "Strength" for `strength_training`. The column stays in the database.
 - Paging uses Previous and Next controls with 10 rows per page. Filters apply to all stored activities, not only to the current page.
 - The date filter has an optional From date and an optional To date. Both are inclusive and compare against the local start date of the activity. Either can be empty.
-- To must be on or after From. The calendar enforces it by disabling the days that would break it. A typed range that breaks it shows the error "To must be on or after From." and the grid keeps its last result until the range is valid.
+- To must be on or after From. The calendar enforces it by disabling the days that would break it. A typed range that breaks it marks both dates and shows the error "To must be on or after From." to their right, and the grid keeps its last result until the range is valid.
 - The type filter is a multi-select dropdown with no text input. It lists the types that exist in the stored data. An activity matches when its type is any of the ticked types. No ticked type means all types.
 - The filters and page live in the URL query string. The browser Back button from the details page returns to the same filtered view, and a reload keeps it. The Activities navigation entry opens the grid without filters.
 - Changing a filter returns to page 1.
@@ -45,9 +45,9 @@ The approved sketch is `docs/use-cases/UC-02-sketch.html`. Git ignores it, and i
 ### Activities page
 - A new navigation entry, Activities, replaces Home and sits before Garmin. The root path `/` redirects to `/activities`, so Activities is the default page.
 - One panel titled Activities fills the page height. The title, the filters and the pager stay in place and only the grid scrolls inside the panel. The header row of the grid is sticky.
-- The filter bar is one line. Each filter has its label on the left of its control.
+- The filters take three lines: Reset filters, then From and To, then the type dropdown with the chosen types as chips to its right. Each filter has its label on the left of its control. From, To and the type dropdown each have a dropdown button on their right, and share one width.
 - The controls and the Reset filters button share one height of 3.25rem (52px) with 24px text. Inputs use the button-style three-ring border, and the outer ring turns white on keyboard focus.
-- The selected types show as chips on a separate row under the filter bar. The row keeps a fixed minimum height, so the layout never shifts when the chips change. With no type ticked, the row shows one muted chip, "All types".
+- The selected types show as chips to the right of the type dropdown. With no type ticked, one muted chip shows, "All types".
 - The type menu and the calendar are popups with the panel border style.
 - The calendar is 24px text, starts the week on Monday and has a weekday header. Today has an outline, the selected day is solid, and the days between From and To are shaded. Disabled days are greyed and struck through. Its Clear date and Today links are 24px.
 - The pager shows "Showing 1-10 of N" on the left and Previous and Next on the right. Previous is disabled on the first page and Next on the last.

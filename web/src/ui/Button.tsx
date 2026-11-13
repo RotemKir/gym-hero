@@ -15,11 +15,18 @@ type ButtonProps = {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
+  // True while the action of this button runs, so the disabled button shows a progress cursor.
+  isBusy?: boolean;
 };
 
-export function Button({ children, onClick, disabled }: ButtonProps) {
+export function Button({ children, onClick, disabled, isBusy }: ButtonProps) {
   return (
-    <button type="button" className="button" onClick={onClick} disabled={disabled}>
+    <button
+      type="button"
+      className={isBusy ? 'button button-busy' : 'button'}
+      onClick={onClick}
+      disabled={disabled}
+    >
       <ButtonRings>{children}</ButtonRings>
     </button>
   );

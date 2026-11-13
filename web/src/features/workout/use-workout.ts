@@ -64,6 +64,8 @@ export function useWorkout(activityId: string, isEnabled: boolean): WorkoutContr
       saver.open(data);
     }
   }, [saver, data]);
+  // Leaving the activity ends the retries. The draft stays and the next visit offers it.
+  useEffect(() => () => saver?.dispose(), [saver]);
 
   const state = useSyncExternalStore(
     saver ? saver.subscribe : noSubscription,

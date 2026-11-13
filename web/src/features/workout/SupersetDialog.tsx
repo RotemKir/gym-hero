@@ -117,7 +117,7 @@ export function SupersetDialog({ values, onSave, onClosed }: SupersetDialogProps
               <InputFrame>
                 <input
                   ref={index === 0 ? firstInput : undefined}
-                  className="set-field-input"
+                  className="text-input set-field-input"
                   type="text"
                   inputMode="numeric"
                   autoComplete="off"

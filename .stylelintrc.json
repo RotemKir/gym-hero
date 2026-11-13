@@ -17,7 +17,9 @@
       "font-family": ["/^var\\(--/"]
     },
     "declaration-property-value-disallowed-list": {
-      "font-weight": ["/bold/", "/^[6-9]00$/"]
+      "font-weight": ["/bold/", "/^[6-9]00$/"],
+      "/^border/": ["/[0-9]+px/"],
+      "box-shadow": ["/[0-9]+px/"]
     },
     "selector-class-pattern": [
       "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",

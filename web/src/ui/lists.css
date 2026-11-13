@@ -56,8 +56,8 @@
 .details-scroll::-webkit-scrollbar,
 .set-scroll::-webkit-scrollbar,
 .picker-results::-webkit-scrollbar {
-  width: 18px;
-  height: 18px;
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
 }
 
 .grid-scroll::-webkit-scrollbar-track,
@@ -138,8 +138,16 @@
   color: var(--data-label-color);
 }
 
+/* Date inputs and the type dropdown share one width. */
+.input-wrap .input-ring {
+  width: 14rem;
+}
+
 .input-wrap {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .input-ring,
@@ -147,20 +155,7 @@
 .input-ring-inner {
   display: block;
   padding: var(--border-step);
-  clip-path: polygon(
-    0 var(--border-step),
-    var(--border-step) var(--border-step),
-    var(--border-step) 0,
-    calc(100% - var(--border-step)) 0,
-    calc(100% - var(--border-step)) var(--border-step),
-    100% var(--border-step),
-    100% calc(100% - var(--border-step)),
-    calc(100% - var(--border-step)) calc(100% - var(--border-step)),
-    calc(100% - var(--border-step)) 100%,
-    var(--border-step) 100%,
-    var(--border-step) calc(100% - var(--border-step)),
-    0 calc(100% - var(--border-step))
-  );
+  clip-path: var(--stepped-corners);
 }
 
 .input-ring {
@@ -184,17 +179,6 @@
   align-items: center;
   width: 100%;
   min-width: 13rem;
-  height: calc(var(--control-height) - 6 * var(--border-step));
-  padding: 0 0.75rem;
-  border: 0;
-  border-radius: 0;
-  outline: none;
-  background: var(--chartbg);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-data);
-  letter-spacing: inherit;
-  text-align: left;
   cursor: pointer;
 }
 
@@ -212,18 +196,28 @@
 }
 
 .filter-error {
-  margin: 0.5rem 0 0;
-  color: var(--bad);
+  margin: 0;
+  color: var(--message-error-color);
   font-size: var(--text-label);
+}
+
+.filter-dates-row {
+  margin-top: 0.75rem;
+}
+
+/* The second line of filters: the type dropdown with the chosen types to its right. */
+.filter-types-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.75rem;
 }
 
 .filter-chips-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  /* Fixed, so the layout never shifts when the chips change. */
-  min-height: 1.7rem;
-  margin-top: 0.5rem;
 }
 
 .filter-chip {
@@ -251,20 +245,7 @@
 .popup-ring-inner {
   display: block;
   padding: var(--border-step);
-  clip-path: polygon(
-    0 var(--border-step),
-    var(--border-step) var(--border-step),
-    var(--border-step) 0,
-    calc(100% - var(--border-step)) 0,
-    calc(100% - var(--border-step)) var(--border-step),
-    100% var(--border-step),
-    100% calc(100% - var(--border-step)),
-    calc(100% - var(--border-step)) calc(100% - var(--border-step)),
-    calc(100% - var(--border-step)) 100%,
-    var(--border-step) 100%,
-    var(--border-step) calc(100% - var(--border-step)),
-    0 calc(100% - var(--border-step))
-  );
+  clip-path: var(--stepped-corners);
 }
 
 .popup {
@@ -272,7 +253,7 @@
   top: 100%;
   left: 0;
   z-index: 3;
-  margin-top: 4px;
+  margin-top: var(--popup-gap);
   background: var(--line);
 }
 
@@ -307,13 +288,6 @@
   cursor: pointer;
 }
 
-.type-option input {
-  width: 1.1rem;
-  height: 1.1rem;
-  margin: 0;
-  accent-color: var(--accent-d);
-}
-
 /* Calendar (react-day-picker with our class names) */
 .date-picker {
   position: relative;
@@ -332,7 +306,7 @@
 .date-picker-head {
   display: flex;
   align-items: center;
-  height: 2.2rem;
+  height: var(--touch-target);
   margin-bottom: 0.5rem;
 }
 
@@ -348,38 +322,15 @@
   gap: 0.25rem;
 }
 
-.date-picker-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  padding: 0;
-  border: var(--border-step) solid var(--line);
-  background: var(--panel);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.date-picker-nav:hover {
-  background: var(--line-light);
-}
-
-.date-picker-chevron {
-  width: 1rem;
-  height: 1rem;
-  fill: currentcolor;
-}
-
 .date-picker-grid {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 2px;
+  border-spacing: var(--rule-width);
 }
 
 .date-picker-weekday {
   padding-bottom: 0.2rem;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: var(--rule-width) solid var(--rule);
   color: var(--muted);
   font-size: var(--text-label);
   font-weight: 400;
@@ -395,7 +346,7 @@
   width: 100%;
   height: 2.4rem;
   padding: 0;
-  border: 2px solid transparent;
+  border: var(--rule-width) solid transparent;
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -409,7 +360,7 @@
 
 .date-picker-day:focus-visible {
   outline: var(--border-step) solid var(--accent-d);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--rule-width));
 }
 
 .date-picker-day-outside .date-picker-day {
@@ -441,7 +392,7 @@
   justify-content: space-between;
   margin-top: 0.5rem;
   padding-top: 0.5rem;
-  border-top: 2px solid var(--rule);
+  border-top: var(--rule-width) solid var(--rule);
 }
 
 .date-picker-link {
@@ -481,10 +432,6 @@
   gap: 0.75rem;
 }
 
-.pager .button:disabled {
-  cursor: not-allowed;
-}
-
 /* Details */
 .details-grid {
   display: grid;
@@ -497,7 +444,7 @@
   display: flex;
   flex-direction: column;
   padding-bottom: 0.4rem;
-  border-bottom: 2px solid var(--rule);
+  border-bottom: var(--rule-width) solid var(--rule);
 }
 
 .details-field dt {
@@ -533,7 +480,7 @@
   display: flex;
   flex-direction: column;
   padding-top: 0.25rem;
-  border-top: 6px solid var(--zone-color);
+  border-top: var(--zone-bar-width) solid var(--zone-color);
 }
 
 .zone-1 {
@@ -581,4 +528,9 @@
   .zone-columns {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* The calendar's previous and next buttons are icon buttons with a dark glyph, not the red minus. */
+.icon-button.date-picker-nav .button-face {
+  color: var(--text);
 }

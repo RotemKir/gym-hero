@@ -7,6 +7,8 @@ export interface StatusLine {
   text: string;
   className: string;
   key: string;
+  // A failed save is announced at once. The other messages wait for the reader to finish.
+  isUrgent: boolean;
 }
 
 // Saving stays at least this long, so a fast save does not flash between two messages.
@@ -17,10 +19,14 @@ export const SAVED_MS = 2250;
 export const LEAVE_MS = 300;
 
 const LINES: Record<SaveState, Omit<StatusLine, 'key'>> = {
-  idle: { text: '', className: 'status-message status-message-idle' },
-  saving: { text: 'Saving...', className: 'status-message status-message-saving' },
-  saved: { text: 'Saved', className: 'status-message status-message-saved' },
-  retrying: { text: 'Not saved, retrying', className: 'status-message status-message-warn' },
+  idle: { text: '', className: 'status-message status-message-idle', isUrgent: false },
+  saving: { text: 'Saving...', className: 'status-message status-message-saving', isUrgent: false },
+  saved: { text: 'Saved', className: 'status-message status-message-saved', isUrgent: false },
+  retrying: {
+    text: 'Not saved, retrying',
+    className: 'status-message status-message-warn',
+    isUrgent: true,
+  },
 };
 
 // Turns the state of the saver into the line to show. Leaving Saving waits until it has been
@@ -69,7 +75,7 @@ export function useStatusLine(state: SaveState): StatusLine {
   const line = LINES[shown];
   return isLeaving
     ? {
-        text: line.text,
+        ...line,
         className: `${line.className} status-message-leaving`,
         key: `${shown}-leaving`,
       }

@@ -110,9 +110,16 @@ function DetailsPanel({ data, tab, setTab }: DetailsPanelProps) {
               </button>
             ))}
           </div>
-          <span className={workout.status.className} role="status" key={workout.status.key}>
-            {workout.status.text}
-          </span>
+          {/* The region stays mounted, because a screen reader announces changes inside it and not a new one. */}
+          <div className="status-region" role="status" aria-live="polite">
+            <span
+              className={workout.status.className}
+              role={workout.status.isUrgent ? 'alert' : undefined}
+              key={workout.status.key}
+            >
+              {workout.status.text}
+            </span>
+          </div>
         </div>
       ) : (
         title

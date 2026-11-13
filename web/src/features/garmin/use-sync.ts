@@ -1,5 +1,7 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef } from 'react';
 import { fetchSyncRuns, startSync } from './sync-api.ts';
+import { invalidateSyncedData, syncJustEnded } from './sync-refresh.ts';
 
 const SYNC_RUNS_KEY = ['sync-runs'];
 const SYNC_MUTATION_KEY = ['sync'];
@@ -20,8 +22,22 @@ export function useStartSync() {
     mutationKey: SYNC_MUTATION_KEY,
     mutationFn: startSync,
     // Failed runs are saved too, so the history is refreshed whatever the outcome.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: SYNC_RUNS_KEY }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: SYNC_RUNS_KEY }),
+        invalidateSyncedData(queryClient),
+      ]),
   });
+}
+
+// Refreshes the synced data when a sync started elsewhere finishes while this page is open.
+export function useRefreshWhenSyncEnds(isRunning: boolean | undefined): void {
+  const queryClient = useQueryClient();
+  const wasRunning = useRef(isRunning);
+  useEffect(() => {
+    if (syncJustEnded(wasRunning.current, isRunning)) void invalidateSyncedData(queryClient);
+    wasRunning.current = isRunning;
+  }, [isRunning, queryClient]);
 }
 
 // True while this browser waits for its own sync, which the server list cannot show yet.

@@ -1,9 +1,38 @@
-import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type KeyboardEvent,
+} from 'react';
 import { DayPicker } from 'react-day-picker';
 import { formatIsoDate, fromIsoDate, toIsoDate } from '@gym-hero/shared';
+import { ButtonRings } from '../../ui/Button.tsx';
+import { IconButton } from '../../ui/IconButton.tsx';
 import { InputFrame } from '../../ui/InputFrame.tsx';
+import { PixelIcon, type PixelIconKind } from '../../ui/PixelIcon.tsx';
 import { Popup } from '../../ui/Popup.tsx';
 import { useDismiss } from '../../ui/use-dismiss.ts';
+
+// The calendar's previous and next buttons use the button rings and a pixel chevron.
+function monthButton(kind: PixelIconKind) {
+  return function MonthButton({
+    className: _className,
+    ...props
+  }: ButtonHTMLAttributes<HTMLButtonElement>) {
+    return (
+      <button {...props} type="button" className="button icon-button date-picker-nav">
+        <ButtonRings>
+          <PixelIcon kind={kind} />
+        </ButtonRings>
+      </button>
+    );
+  };
+}
+
+const PreviousMonthButton = monthButton('chevron-left');
+const NextMonthButton = monthButton('chevron-right');
 
 type DateFilterProps = {
   id: string;
@@ -41,7 +70,26 @@ export function DateFilter({
   const container = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const close = useCallback(() => setIsOpen(false), []);
-  useDismiss(container, isOpen, close);
+  const focusInput = useCallback(() => input.current?.focus(), []);
+  useDismiss(container, isOpen, close, focusInput);
+  // Set when the keyboard or the calendar button opens the picker, so focus moves into it.
+  const shouldFocusDay = useRef(false);
+  useEffect(() => {
+    if (!isOpen || !shouldFocusDay.current) {
+      return;
+    }
+    shouldFocusDay.current = false;
+    const day =
+      container.current?.querySelector<HTMLElement>(
+        '.date-picker-day-selected .date-picker-day, .date-picker-day-today .date-picker-day',
+      ) ?? container.current?.querySelector<HTMLElement>('.date-picker-day:not(:disabled)');
+    day?.focus();
+  }, [isOpen]);
+
+  const openWithFocus = () => {
+    shouldFocusDay.current = true;
+    setIsOpen(true);
+  };
 
   const [today] = useState(() => toIsoDate(new Date()));
   const isTodayAllowed =
@@ -56,7 +104,7 @@ export function DateFilter({
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setIsOpen(true);
+      openWithFocus();
     }
   };
 
@@ -70,7 +118,7 @@ export function DateFilter({
           <input
             ref={input}
             id={id}
-            className="filter-input"
+            className="text-input filter-input"
             type="text"
             inputMode="numeric"
             autoComplete="off"
@@ -79,10 +127,18 @@ export function DateFilter({
             aria-invalid={isInvalid || undefined}
             aria-describedby={isInvalid ? errorId : undefined}
             onChange={(event) => onText(event.target.value)}
-            onClick={() => setIsOpen(!isOpen)}
+            onClick={() => (isOpen ? undefined : setIsOpen(true))}
             onKeyDown={onKeyDown}
           />
         </InputFrame>
+        <IconButton
+          kind="menu"
+          label={`Open ${label} calendar`}
+          hasMenu
+          popup="dialog"
+          isExpanded={isOpen}
+          onClick={() => (isOpen ? setIsOpen(false) : openWithFocus())}
+        />
         {isOpen && (
           <Popup>
             <div className="date-picker" role="dialog" aria-label={`Choose ${label} date`}>
@@ -104,15 +160,13 @@ export function DateFilter({
                       : [],
                 }}
                 modifiersClassNames={{ inRange: 'date-picker-day-range' }}
+                components={{ PreviousMonthButton, NextMonthButton }}
                 classNames={{
                   root: 'date-picker-root',
                   months: 'date-picker-months',
                   month_caption: 'date-picker-head',
                   caption_label: 'date-picker-title',
                   nav: 'date-picker-nav-bar',
-                  button_previous: 'date-picker-nav',
-                  button_next: 'date-picker-nav',
-                  chevron: 'date-picker-chevron',
                   month_grid: 'date-picker-grid',
                   weekday: 'date-picker-weekday',
                   day: 'date-picker-cell',

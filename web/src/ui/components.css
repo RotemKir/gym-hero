@@ -9,20 +9,23 @@
 .button-ring-inner {
   display: block;
   padding: var(--border-step);
-  clip-path: polygon(
-    0 var(--border-step),
-    var(--border-step) var(--border-step),
-    var(--border-step) 0,
-    calc(100% - var(--border-step)) 0,
-    calc(100% - var(--border-step)) var(--border-step),
-    100% var(--border-step),
-    100% calc(100% - var(--border-step)),
-    calc(100% - var(--border-step)) calc(100% - var(--border-step)),
-    calc(100% - var(--border-step)) 100%,
-    var(--border-step) 100%,
-    var(--border-step) calc(100% - var(--border-step)),
-    0 calc(100% - var(--border-step))
-  );
+  clip-path: var(--stepped-corners);
+}
+
+/* The text field inside an input ring. The classes that extend it set only what differs. */
+.text-input {
+  display: block;
+  height: calc(var(--control-height) - 6 * var(--border-step));
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: var(--chartbg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-data);
+  letter-spacing: inherit;
+  text-align: left;
 }
 
 .panel,
@@ -117,12 +120,16 @@
 }
 
 .button:disabled {
+  cursor: not-allowed;
+}
+
+.button-busy:disabled {
   cursor: progress;
 }
 
 .button:disabled .button-face {
-  background: var(--rule);
-  color: var(--muted);
+  background: var(--disabled-face-color);
+  color: var(--disabled-text-color);
 }
 
 .button-current .button-face,
@@ -237,7 +244,7 @@
 
 .data-table-cell {
   padding: 0.5rem;
-  border-bottom: 2px solid var(--table-row-rule-color);
+  border-bottom: var(--rule-width) solid var(--table-row-rule-color);
   color: var(--data-value-color);
   font-size: var(--text-data);
 }
@@ -255,4 +262,74 @@
   margin: 0;
   color: var(--data-label-color);
   font-size: var(--text-data);
+}
+
+/* The select checkbox, shared by the set rows and the type filter: a pixel box in the three-ring style with no tick. */
+.select-check {
+  display: block;
+  flex: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin: 0;
+  padding: calc(3 * var(--border-step));
+  background-color: var(--chartbg);
+  background-clip: content-box;
+  background-origin: content-box;
+  box-shadow:
+    inset 0 0 0 var(--border-step) var(--line),
+    inset 0 0 0 calc(2 * var(--border-step)) var(--line-light),
+    inset 0 0 0 calc(3 * var(--border-step)) var(--accent-d);
+  clip-path: polygon(
+    0 var(--border-step-small),
+    var(--border-step-small) var(--border-step-small),
+    var(--border-step-small) 0,
+    calc(100% - var(--border-step-small)) 0,
+    calc(100% - var(--border-step-small)) var(--border-step-small),
+    100% var(--border-step-small),
+    100% calc(100% - var(--border-step-small)),
+    calc(100% - var(--border-step-small)) calc(100% - var(--border-step-small)),
+    calc(100% - var(--border-step-small)) 100%,
+    var(--border-step-small) 100%,
+    var(--border-step-small) calc(100% - var(--border-step-small)),
+    0 calc(100% - var(--border-step-small))
+  );
+  cursor: pointer;
+}
+
+.select-check:hover:not(:disabled, :checked) {
+  background-color: var(--line-light);
+}
+
+/* A ticked box shows the green check of the confirm button, as a mask so the colour is a token. */
+.select-check:checked::before {
+  content: '';
+  display: block;
+  width: var(--check-glyph-width);
+  height: var(--check-glyph-height);
+  margin: 2px 1px;
+  background: var(--confirm-glyph-color);
+  mask: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 7%27 shape-rendering=%27crispEdges%27%3E%3Crect x=%270%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%271%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%272%27 y=%275%27 width=%271%27 height=%272%27/%3E%3Crect x=%273%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%274%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%275%27 y=%272%27 width=%271%27 height=%272%27/%3E%3Crect x=%276%27 y=%271%27 width=%271%27 height=%272%27/%3E%3Crect x=%277%27 y=%270%27 width=%271%27 height=%272%27/%3E%3C/svg%3E')
+    center / 100% 100% no-repeat;
+}
+
+.select-check:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 var(--border-step) var(--input-focus-ring-color),
+    inset 0 0 0 calc(2 * var(--border-step)) var(--line-light),
+    inset 0 0 0 calc(3 * var(--border-step)) var(--accent-d);
+}
+
+.select-check:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button-face {
+    transition: none;
+  }
 }

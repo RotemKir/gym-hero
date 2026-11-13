@@ -22,8 +22,9 @@ type IconButtonProps = {
   label: string;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   disabled?: boolean;
-  // For a button that opens a menu.
+  // For a button that opens a menu or another popup.
   hasMenu?: boolean;
+  popup?: 'menu' | 'dialog';
   isExpanded?: boolean;
   // Lets the page find the button again, for example to put focus back on it.
   menuId?: string;
@@ -35,6 +36,7 @@ export function IconButton({
   onClick,
   disabled,
   hasMenu,
+  popup = 'menu',
   isExpanded,
   menuId,
 }: IconButtonProps) {
@@ -46,7 +48,7 @@ export function IconButton({
       title={label}
       onClick={onClick}
       disabled={disabled}
-      {...(hasMenu ? { 'aria-haspopup': 'menu', 'aria-expanded': isExpanded === true } : {})}
+      {...(hasMenu ? { 'aria-haspopup': popup, 'aria-expanded': isExpanded === true } : {})}
       data-menu-id={menuId}
     >
       <ButtonRings>

@@ -18,7 +18,8 @@
 }
 
 /* The save status sits at the right end of the tab row. */
-.title-row .status-message {
+.title-row .status-region {
+  display: flex;
   align-self: center;
   margin-left: auto;
 }
@@ -54,15 +55,15 @@
 
 .tab:hover,
 .tab[aria-selected='true'] {
-  color: var(--accent-d);
+  color: var(--tab-current-color);
 }
 
 .tab[aria-selected='true'] {
-  border-bottom-color: var(--accent-d);
+  border-bottom-color: var(--tab-current-color);
 }
 
 .tab:focus-visible {
-  outline: var(--border-step) solid var(--accent-d);
+  outline: var(--border-step) solid var(--tab-current-color);
   outline-offset: calc(-1 * var(--border-step));
 }
 
@@ -74,20 +75,8 @@
 
 /* The search field of the set popup (UC-03, UC-04). */
 .picker-search-input {
-  display: block;
   width: 100%;
   min-width: 13rem;
-  height: calc(var(--control-height) - 6 * var(--border-step));
-  padding: 0 0.75rem;
-  border: 0;
-  border-radius: 0;
-  outline: none;
-  background: var(--chartbg);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-data);
-  letter-spacing: inherit;
-  text-align: left;
   text-overflow: ellipsis;
 }
 
@@ -186,7 +175,7 @@
 }
 
 .picker-option[aria-selected='true'] {
-  color: var(--accent-d);
+  color: var(--picker-option-color);
 }
 
 .picker-option[aria-selected='true']::before {
@@ -196,8 +185,8 @@
 .picker-option-new {
   margin-top: 0.2rem;
   padding-top: 0.3rem;
-  border-top: 2px solid var(--rule);
-  color: var(--accent-d);
+  border-top: var(--rule-width) solid var(--rule);
+  color: var(--picker-option-color);
 }
 
 /* The exercise button of a set (UC-04). It reads as plain text until hover or keyboard focus. */
@@ -310,7 +299,7 @@
 
 .set-error {
   margin: 0.75rem 0 0;
-  color: var(--bad);
+  color: var(--message-error-color);
   font-size: var(--text-label);
 }
 
@@ -351,8 +340,8 @@
 /* Square button with a pixel glyph. It is the same size as the select checkbox. */
 .icon-button {
   flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--touch-target);
+  height: var(--touch-target);
 }
 
 .icon-button .button-ring-middle,
@@ -367,7 +356,7 @@
   width: 100%;
   height: 100%;
   padding: 0;
-  color: var(--bad);
+  color: var(--message-error-color);
 }
 
 .icon-button-confirm .button-face {
@@ -388,71 +377,8 @@
 .set-button-slot,
 .set-check-slot {
   flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-/* The select checkbox: a pixel box in the three-ring style with no tick. */
-.set-check {
-  display: block;
-  flex: none;
-  appearance: none;
-  box-sizing: border-box;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin: 0;
-  padding: calc(3 * var(--border-step));
-  background-color: var(--chartbg);
-  background-clip: content-box;
-  background-origin: content-box;
-  box-shadow:
-    inset 0 0 0 var(--border-step) var(--line),
-    inset 0 0 0 calc(2 * var(--border-step)) var(--line-light),
-    inset 0 0 0 calc(3 * var(--border-step)) var(--accent-d);
-  clip-path: polygon(
-    0 2px,
-    2px 2px,
-    2px 0,
-    calc(100% - 2px) 0,
-    calc(100% - 2px) 2px,
-    100% 2px,
-    100% calc(100% - 2px),
-    calc(100% - 2px) calc(100% - 2px),
-    calc(100% - 2px) 100%,
-    2px 100%,
-    2px calc(100% - 2px),
-    0 calc(100% - 2px)
-  );
-  cursor: pointer;
-}
-
-.set-check:hover:not(:disabled, :checked) {
-  background-color: var(--line-light);
-}
-
-/* A ticked box shows the green check of the confirm button, as a mask so the colour is a token. */
-.set-check:checked::before {
-  content: '';
-  display: block;
-  width: 16px;
-  height: 14px;
-  margin: 2px 1px;
-  background: var(--confirm-glyph-color);
-  mask: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 7%27 shape-rendering=%27crispEdges%27%3E%3Crect x=%270%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%271%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%272%27 y=%275%27 width=%271%27 height=%272%27/%3E%3Crect x=%273%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%274%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%275%27 y=%272%27 width=%271%27 height=%272%27/%3E%3Crect x=%276%27 y=%271%27 width=%271%27 height=%272%27/%3E%3Crect x=%277%27 y=%270%27 width=%271%27 height=%272%27/%3E%3C/svg%3E')
-    center / 100% 100% no-repeat;
-}
-
-.set-check:focus-visible {
-  outline: none;
-  box-shadow:
-    inset 0 0 0 var(--border-step) var(--input-focus-ring-color),
-    inset 0 0 0 calc(2 * var(--border-step)) var(--line-light),
-    inset 0 0 0 calc(3 * var(--border-step)) var(--accent-d);
-}
-
-.set-check:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+  width: var(--touch-target);
+  height: var(--touch-target);
 }
 
 /* A plain set's buttons sit where they will be inside a superset, so nothing jumps when a set is
@@ -526,7 +452,7 @@
    It keeps its height, so the row never shifts. */
 .status-message {
   min-height: 1.5rem;
-  color: var(--good);
+  color: var(--message-success-color);
   font-size: var(--text-label);
   animation: status-fade-in 0.3s ease-out;
 }
@@ -540,7 +466,7 @@
 }
 
 .status-message-warn {
-  color: var(--bad);
+  color: var(--message-error-color);
 }
 
 /* The notice of a draft that was found after the workout changed somewhere else. */
@@ -551,7 +477,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   margin: 0 0 0.75rem;
-  color: var(--bad);
+  color: var(--message-error-color);
   font-size: var(--text-label);
 }
 
@@ -596,6 +522,25 @@
 
   100% {
     opacity: 0;
+  }
+}
+
+/* The timers in use-status-line.ts and the dialog fallback timers do the hiding, so dropping the
+   fades only removes the motion. A zero duration still ends the dialog fade. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dialog-fade-duration: 0s;
+  }
+
+  .status-message,
+  .status-message-saved,
+  .status-message-leaving {
+    animation: none;
+  }
+
+  .pill-label,
+  .pill-knob {
+    transition: none;
   }
 }
 
@@ -644,18 +589,8 @@
 }
 
 .set-field-input {
-  display: block;
   width: 5rem;
-  height: calc(var(--control-height) - 6 * var(--border-step));
   padding: 0 0.6rem;
-  border: 0;
-  border-radius: 0;
-  outline: none;
-  background: var(--chartbg);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-data);
-  letter-spacing: inherit;
   text-align: center;
 }
 
@@ -727,7 +662,7 @@
   flex: none;
   min-height: 1.5rem;
   margin: 0.5rem 0 0;
-  color: var(--bad);
+  color: var(--message-error-color);
   font-size: var(--text-label);
 }
 
@@ -807,7 +742,7 @@
 
 /* The item menu (UC-08). It is a popup that is fixed to the window, placed by script. */
 .icon-button-menu .button-face {
-  color: var(--accent-d);
+  color: var(--menu-icon-color);
 }
 
 .pixel-icon {
@@ -858,7 +793,7 @@
 }
 
 .item-menu-item:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--accent);
+  box-shadow: inset 0 0 0 var(--border-step) var(--menu-focus-ring-color);
 }
 
 .item-menu-item:disabled {
@@ -871,7 +806,7 @@
   flex: none;
   justify-content: center;
   width: 1.5rem;
-  color: var(--accent-d);
+  color: var(--menu-icon-color);
 }
 
 .item-menu-item-remove .item-menu-icon {

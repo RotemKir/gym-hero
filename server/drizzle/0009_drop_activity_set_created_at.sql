@@ -1,0 +1,1 @@
+ALTER TABLE "activity_set" DROP COLUMN "created_at";

@@ -54,7 +54,7 @@ The use cases and the deferred ideas split clearly:
 - Import uses the same `PUT`, so imported data passes the same checks.
 - Cross-activity analytics stay plain SQL on `activity_set`.
 - Two tabs cannot overwrite each other. The second save fails with 412 and reloads.
-- A save rewrites one activity's sets, a few dozen rows at most. `created_at` on a set is reset unless the repository keeps it.
+- A save rewrites one activity's sets, a few dozen rows at most. Nothing is lost by this, because migrations 0009 and 0010 dropped `created_at` from `activity_set` and `activity_superset`, which a save would have reset.
 - The clearing rules run on the client. A client bug surfaces as a 422, not as bad data.
 - Error messages name the broken rule, not the action the user took.
 - UC-03 to UC-07 keep their behaviour. Their API sections are marked as replaced by this record.

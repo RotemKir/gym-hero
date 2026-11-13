@@ -234,6 +234,56 @@ describe('createGarminClient failures', () => {
     expect(errorMessage(error)).toContain('did not answer');
   });
 
+  // A response whose body never finishes. It fails when the request signal aborts or when told to.
+  function stalledBody(signal: AbortSignal | null | undefined, failWith?: unknown): Response {
+    return new Response(
+      new ReadableStream({
+        start(controller) {
+          if (failWith !== undefined) {
+            controller.error(failWith);
+            return;
+          }
+          signal?.addEventListener('abort', () => controller.error(signal.reason));
+        },
+      }),
+      { status: 200 },
+    );
+  }
+
+  it('fails with a timeout when the activity list body does not finish in time', async () => {
+    const { instance } = client((_url, init) => stalledBody(init.signal), { timeoutMs: 20 });
+    const error = await rejectionOf(collect(instance, null));
+    expect(error).toMatchObject({ code: 'timeout' });
+    expect(errorMessage(error)).toContain('did not answer');
+  });
+
+  it('fails with unreachable when the connection drops during the activity list body', async () => {
+    const { instance } = client((_url, init) =>
+      stalledBody(init.signal, new TypeError('terminated')),
+    );
+    expect(await rejectionOf(collect(instance, null))).toMatchObject({ code: 'unreachable' });
+  });
+
+  it('fails with a timeout when the token body does not finish in time', async () => {
+    const instance = createGarminClient({
+      apiKey: KEY,
+      baseUrl: BASE,
+      timeoutMs: 20,
+      fetch: async (_input, init) => stalledBody(init?.signal),
+    });
+    expect(await rejectionOf(collect(instance, null))).toMatchObject({ code: 'timeout' });
+  });
+
+  it('fails with unreachable when the connection drops during the token body', async () => {
+    const instance = createGarminClient({
+      apiKey: KEY,
+      baseUrl: BASE,
+      timeoutMs: 5000,
+      fetch: async (_input, init) => stalledBody(init?.signal, new TypeError('terminated')),
+    });
+    expect(await rejectionOf(collect(instance, null))).toMatchObject({ code: 'unreachable' });
+  });
+
   it('never puts the key or the token in an error message', async () => {
     const { instance } = client(() => new Response('', { status: 500 }));
     const message = errorMessage(await rejectionOf(collect(instance, null)));

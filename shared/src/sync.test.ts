@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { activeCalories, syncRunSchema, syncRunsResponseSchema } from './sync.ts';
+import {
+  activeCalories,
+  syncRunSchema,
+  syncRunsQuerySchema,
+  syncRunsResponseSchema,
+} from './sync.ts';
 
 const run = {
   id: '3f2b8a52-6d0e-4f0e-9d5e-0c1c2b3a4d5e',
@@ -63,5 +68,18 @@ describe('activeCalories', () => {
     ['the result would be negative', 50, 83],
   ])('is null when %s', (_label, calories, bmr) => {
     expect(activeCalories(calories, bmr)).toBeNull();
+  });
+});
+
+describe('syncRunsQuerySchema', () => {
+  it('defaults the limit to 50 and coerces a string', () => {
+    expect(syncRunsQuerySchema.parse({})).toEqual({ limit: 50 });
+    expect(syncRunsQuerySchema.parse({ limit: '7' })).toEqual({ limit: 7 });
+  });
+
+  it('rejects a limit outside 1 to 200, a fraction or text', () => {
+    for (const limit of ['0', '201', '1.5', 'abc']) {
+      expect(syncRunsQuerySchema.safeParse({ limit }).success).toBe(false);
+    }
   });
 });

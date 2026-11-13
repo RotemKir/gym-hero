@@ -115,7 +115,6 @@ export const activitySuperset = pgTable(
     // Both are null when empty and may be set together. The time is for the whole block.
     rounds: smallint(),
     durationSeconds: smallint('duration_seconds'),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
     check('activity_superset_rounds_in_range', sql`${table.rounds} between 1 and 20`),
@@ -147,7 +146,6 @@ export const activitySet = pgTable(
     supersetId: uuid('superset_id').references(() => activitySuperset.id, {
       onDelete: 'set null',
     }),
-    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
     unique('activity_set_activity_position_unique').on(table.activityId, table.position),

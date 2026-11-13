@@ -14,11 +14,13 @@ import {
 } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
 import { activity, type ActivityRow, type NewActivityRow } from '../db/schema.ts';
-
-export interface UpsertResult {
-  newCount: number;
-  updatedCount: number;
-}
+import type {
+  ActivityFilter,
+  ActivityMatch,
+  ActivityPage,
+  Neighbours,
+} from '../services/activity-store.ts';
+import type { UpsertResult } from '../services/sync-service.ts';
 
 const {
   id: _id,
@@ -60,23 +62,6 @@ export async function upsertActivities(
   return { newCount, updatedCount: written.length - newCount };
 }
 
-export interface ActivityMatch {
-  types: string[];
-  // Inclusive local dates as yyyy-mm-dd.
-  from?: string | undefined;
-  to?: string | undefined;
-}
-
-export interface ActivityFilter extends ActivityMatch {
-  limit: number;
-  offset: number;
-}
-
-export interface ActivityPage {
-  rows: ActivityRow[];
-  total: number;
-}
-
 const matches = ({ types, from, to }: ActivityMatch) =>
   and(
     types.length > 0 ? inArray(activity.type, types) : undefined,
@@ -115,13 +100,6 @@ export async function listActivityTypes(db: Database): Promise<string[]> {
 export async function findActivity(db: Database, id: string): Promise<ActivityRow | null> {
   const [row] = await db.select().from(activity).where(eq(activity.id, id));
   return row ?? null;
-}
-
-export interface Neighbours {
-  // The nearest newer activity that matches the filters.
-  previousId: string | null;
-  // The nearest older activity that matches the filters.
-  nextId: string | null;
 }
 
 // The grid order is start time then id, both descending. The open activity need not match the filters itself.

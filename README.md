@@ -4,7 +4,7 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
-Current version: `0.11.1` <!-- version -->
+Current version: `0.11.2` <!-- version -->
 
 ## Prerequisites
 - Node.js 24 (`nvm use` reads `.nvmrc`)
@@ -32,7 +32,6 @@ npm run db:migrate
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | yes | Credentials and name for the Postgres container; the server and migration tools connect with the same values |
 | `POSTGRES_HOST` | no | Where the server finds Postgres (default `localhost`; Docker Compose sets it to `db`) |
 | `POSTGRES_PORT` | no | Postgres port (default `5432`) |
-| `NODE_ENV` | no | `development` (default), `production` or `test` |
 | `GARMIN_API_KEY` | for sync | Personal API key from Garmin Connect (Settings, Personal API Key). The app starts without it and a sync then fails with a clear message. It expires after 30 to 365 days, and Garmin emails a reminder. The key is only read by the server and never shown |
 | `GARMIN_API_BASE_URL` | no | Garmin API host (default `https://personal.connectapi.garmin.com`) |
 | `GARMIN_REQUEST_TIMEOUT_MS` | no | Milliseconds to wait for Garmin before a sync fails (default `30000`) |

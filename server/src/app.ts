@@ -1,12 +1,14 @@
 import fastifyStatic from '@fastify/static';
 import fastifySwagger, { type FastifyStaticSwaggerOptions } from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { healthResponseSchema } from '@gym-hero/shared';
 import { pingDatabase, type Database } from './db/client.ts';
 import { createUnconfiguredGarminClient, type GarminClient } from './garmin/garmin-client.ts';
 import { buildOpenApiDocument } from './openapi.ts';
+import { createActivityStore } from './repositories/activity-store.ts';
 import { createSyncStore } from './repositories/sync-store.ts';
+import { createWorkoutStore } from './repositories/workout-store.ts';
 import { registerActivityRoutes } from './routes/activity-routes.ts';
 import { registerExerciseRoutes } from './routes/exercise-routes.ts';
 import { registerWorkoutRoutes } from './routes/workout-routes.ts';
@@ -69,10 +71,10 @@ export function buildApp(
     return healthResponseSchema.parse({ status: 'ok', database: 'ok', ...buildInfo });
   });
 
-  registerActivityRoutes(app, createActivityService(db));
+  registerActivityRoutes(app, createActivityService(createActivityStore(db)));
 
   registerExerciseRoutes(app, createExerciseService(db));
-  registerWorkoutRoutes(app, createWorkoutService(db));
+  registerWorkoutRoutes(app, createWorkoutService(createWorkoutStore(db)));
 
   registerSyncRoutes(
     app,
@@ -87,6 +89,20 @@ export function buildApp(
   if (webRoot) {
     void app.register(fastifyStatic, { root: webRoot });
   }
+
+  // Framework errors (bad JSON, body too large) and unexpected failures use the documented shape.
+  // A 5xx never sends the error text, because database errors carry the failed SQL and its parameters.
+  app.setErrorHandler((error: FastifyError, request, reply) => {
+    const status = typeof error.statusCode === 'number' ? error.statusCode : 500;
+    if (status >= 500) {
+      request.log.error(error, 'request failed');
+      return reply
+        .code(500)
+        .send({ error: { code: 'internal_error', message: 'Something went wrong' } });
+    }
+    const code = status === 413 ? 'payload_too_large' : 'invalid_request';
+    return reply.code(status).send({ error: { code, message: error.message } });
+  });
 
   app.setNotFoundHandler((request, reply) => {
     const isApi = request.url === '/api' || request.url.startsWith('/api/');

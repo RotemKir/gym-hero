@@ -98,12 +98,11 @@ Approved. Two new tables, added by one migration. The table is `activity_set` be
 | `id` | uuid | PK, `gen_random_uuid()` |
 | `activity_id` | uuid | not null, FK to `activity.id`, on delete cascade |
 | `exercise_id` | uuid | not null, FK to `exercise.id`, on delete restrict |
-| `created_at` | timestamptz | not null, default `now()` |
 
 There is an index on `exercise_id`.
 
 - There is no order column. Sets are listed by `created_at`, then `id`. UC-08 designs the ordering of sets and supersets, so UC-03 stores none.
-- Decision 0006 later added `activity_set.position` for the order.
+- Decision 0006 later added `activity_set.position` for the order. Migration 0009 then dropped `activity_set.created_at`.
 - Only strength activities can have sets. The service checks that `activity.type` is `strength_training`. The database does not.
 - Later use cases add the columns they need, such as reps, rounds and weight (UC-04, UC-05) and the superset link (UC-06).
 

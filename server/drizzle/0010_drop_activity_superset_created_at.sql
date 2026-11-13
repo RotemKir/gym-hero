@@ -1,0 +1,1 @@
+ALTER TABLE "activity_superset" DROP COLUMN "created_at";

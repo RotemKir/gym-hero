@@ -59,4 +59,20 @@ describe('buildOpenApiDocument', () => {
     expect(put?.requestBody).toBeDefined();
     expect(Object.keys(put?.responses ?? {})).toEqual(['200', '400', '404', '412', '422', '428']);
   });
+
+  it('names every 422 code of a workout save, and not the one the body schema answers with 400', () => {
+    const put = document.paths['/api/activities/{id}/workout']?.put;
+    const description = JSON.stringify(put?.responses?.['422']);
+    for (const code of [
+      'not_strength',
+      'exercise_not_found',
+      'superset_too_small',
+      'superset_value_on_set',
+      'duplicate_id',
+      'id_in_other_activity',
+    ]) {
+      expect(description).toContain(code);
+    }
+    expect(description).not.toContain('invalid_set_values');
+  });
 });

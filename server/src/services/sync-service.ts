@@ -1,7 +1,12 @@
+import type { SyncRun } from '@gym-hero/shared';
 import type { NewActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
 import type { GarminClient } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
-import type { UpsertResult } from '../repositories/activity-repository.ts';
+
+export interface UpsertResult {
+  newCount: number;
+  updatedCount: number;
+}
 
 export interface SyncStore {
   findLastSuccess(): Promise<SyncRunRow | null>;
@@ -12,13 +17,13 @@ export interface SyncStore {
 
 export interface SyncStatus {
   isRunning: boolean;
-  lastSuccess: SyncRunRow | null;
-  runs: SyncRunRow[];
+  lastSuccess: SyncRun | null;
+  runs: SyncRun[];
 }
 
 export interface SyncService {
   // Always resolves with the saved run, including a failed one. Rejects only when the run cannot be saved.
-  run(): Promise<SyncRunRow>;
+  run(): Promise<SyncRun>;
   status(limit: number): Promise<SyncStatus>;
 }
 
@@ -36,8 +41,10 @@ export class SyncInProgressError extends Error {
   }
 }
 
-// A re-fetched day before the last run catches activities Garmin uploaded late. The upsert makes it safe.
-const OVERLAP_MS = 24 * 60 * 60 * 1000;
+// The activity list is sorted by start time, not upload time. A watch that syncs to Garmin days after
+// the activity (travel, phone off) would fall behind a short cutoff and never be fetched. Re-fetching
+// seven days before the last run covers that. The upsert makes the repeat safe.
+const OVERLAP_MS = 7 * 24 * 60 * 60 * 1000;
 const UNEXPECTED_ERROR_MESSAGE = 'Sync failed unexpectedly. Check the server log for details.';
 
 export function createSyncService({
@@ -66,7 +73,7 @@ export function createSyncService({
     return total;
   }
 
-  async function run(): Promise<SyncRunRow> {
+  async function run(): Promise<SyncRun> {
     if (running) {
       throw new SyncInProgressError();
     }
@@ -84,7 +91,7 @@ export function createSyncService({
         error = describeFailure(failure.cause, log);
       }
       const finished = clock();
-      return await store.saveRun({
+      const saved = await store.saveRun({
         startedAt,
         // A clock that moves backwards must not break the finished-after-started rule.
         finishedAt: finished < startedAt ? startedAt : finished,
@@ -92,6 +99,7 @@ export function createSyncService({
         error,
         ...counts,
       });
+      return toSyncRun(saved);
     } finally {
       running = false;
     }
@@ -104,8 +112,24 @@ export function createSyncService({
         store.findLastSuccess(),
         store.listRuns(limit),
       ]);
-      return { isRunning: running, lastSuccess, runs };
+      return {
+        isRunning: running,
+        lastSuccess: lastSuccess ? toSyncRun(lastSuccess) : null,
+        runs: runs.map(toSyncRun),
+      };
     },
+  };
+}
+
+function toSyncRun(row: SyncRunRow): SyncRun {
+  return {
+    id: row.id,
+    startedAt: row.startedAt.toISOString(),
+    finishedAt: row.finishedAt.toISOString(),
+    isSuccess: row.isSuccess,
+    error: row.error,
+    newCount: row.newCount,
+    updatedCount: row.updatedCount,
   };
 }
 

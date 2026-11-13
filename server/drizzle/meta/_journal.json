@@ -64,6 +64,20 @@
       "when": 1794426740857,
       "tag": "0008_workout_version_and_set_position",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794582758867,
+      "tag": "0009_drop_activity_set_created_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794582913549,
+      "tag": "0010_drop_activity_superset_created_at",
+      "breakpoints": true
     }
   ]
 }

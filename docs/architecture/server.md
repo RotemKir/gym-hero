@@ -37,7 +37,7 @@ flowchart LR
 ## API conventions
 - REST + JSON under `/api`, plural nouns (`/api/sessions`, `/api/exercises`, `/api/activities`), actions as sub-resources (`POST /api/sync`).
 - **No version prefix** (`/api/...`, not `/api/v1/...`): the web app is the only client and ships in the same container as the API, and the shared Zod schemas turn a breaking change into a build error. If an external client (script, phone shortcut) is ever added, introduce `/api/v1` before it is written and move the existing routes under it.
-- Errors: `{ "error": { "code": "...", "message": "..." } }` with the right status; Zod failures return 400 with field details.
+- Errors: `{ "error": { "code": "...", "message": "..." } }` with the right status; Zod failures return 400 with field details. A central error handler in `buildApp` gives framework errors the same shape (`invalid_request` for malformed JSON, `payload_too_large` for 413). Any 5xx is logged and answers `internal_error` with a fixed message, because database errors carry the failed SQL.
 - No pagination until a list needs it; list endpoints that can grow take `limit`/`offset`.
 
 ## API docs
@@ -80,7 +80,7 @@ sequenceDiagram
 ```
 
 - Server-side only; the key never reaches the browser. Token fetched on demand, cached in memory until shortly before expiry, refetched on 401.
-- Sync pages through the activity list with `start`/`limit` (newest first) and stops after the page that reaches back past the last successful run minus one day. It upserts each page by `garmin_id`, so activities stored before a failure stay stored. Re-running is always safe.
+- Sync pages through the activity list with `start`/`limit` (newest first) and stops after the page that reaches back past the last successful run minus seven days. The list is sorted by start time, so the overlap catches activities that Garmin received late. It upserts each page by `garmin_id`, so activities stored before a failure stay stored. Re-running is always safe.
 - A run is saved in `sync_run` only when it ends with a result: success, an error or a timeout. Garmin error messages are fixed text without the key or a token. Anything unexpected is logged and saved as a generic message.
 - One run at a time: a second `POST /api/sync` while one runs answers 409 `sync_in_progress`. `GET /api/sync-runs` returns `isRunning`, the last successful run and the runs, newest first.
 - Settings: `GARMIN_API_KEY` (optional, a missing key fails the sync with a clear message), `GARMIN_API_BASE_URL` and `GARMIN_REQUEST_TIMEOUT_MS`.
@@ -99,7 +99,7 @@ Decision [0006](../decisions/0006-activity-data-model-and-api.md). An activity's
   - 400 for a body that fails the Zod schema.
   - 404 for an unknown activity.
   - 412 when `If-Match` is stale.
-  - 422 with a code for a broken rule: `not_strength`, `exercise_not_found`, `superset_too_small`, `superset_value_on_set`, `duplicate_id`, `invalid_set_values` or `id_in_other_activity`.
+  - 422 with a code for a broken rule: `not_strength`, `exercise_not_found`, `superset_too_small`, `superset_value_on_set`, `duplicate_id` or `id_in_other_activity`. Bad set values (both repetitions and time, or a weight without its count) never reach this point, because the body schema answers them with 400.
   - 428 when `If-Match` is missing. It is checked before the body.
   - A refused save rolls back the version bump.
 - An `If-Match` that is not a version, such as `*`, answers 412.

@@ -96,7 +96,6 @@ Approved. One new table and one new column, added by one migration. The table is
 |---|---|---|
 | `id` | uuid | PK, `gen_random_uuid()` |
 | `activity_id` | uuid | not null, FK to `activity.id`, on delete cascade |
-| `created_at` | timestamptz | not null, default `now()` |
 
 **`activity_set`** gets one column:
 

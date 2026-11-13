@@ -9,12 +9,19 @@ import {
   exercisesResponseSchema,
   healthResponseSchema,
   syncRunSchema,
+  syncRunsQuerySchema,
   syncRunsResponseSchema,
   workoutBodySchema,
   workoutSchema,
 } from '@gym-hero/shared';
 import { z } from 'zod';
-import { syncRunsQuerySchema } from './routes/sync-routes.ts';
+import { workoutFailures } from './routes/workout-failures.ts';
+
+// The Zod schema of a set body already rejects bad set values with a 400, so that 422 is never sent.
+const workout422Codes = Object.entries(workoutFailures)
+  .filter(([code, { status }]) => status === 422 && code !== 'invalid_set_values')
+  .map(([code]) => '`' + code + '`')
+  .join(', ');
 
 export type OpenApiDocument = Record<string, unknown>;
 
@@ -154,9 +161,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
             '400': failure('The body is not valid'),
             '404': failure('The activity does not exist'),
             '412': failure('The workout changed since it was read'),
-            '422': failure(
-              'The workout breaks a rule. The code names it, such as `not_strength`, `exercise_not_found`, `superset_too_small`, `duplicate_id` or `invalid_set_values`.',
-            ),
+            '422': failure(`The workout breaks a rule. The code names it: ${workout422Codes}.`),
             '428': failure('The If-Match header is missing'),
           },
         },

@@ -77,6 +77,7 @@ export { healthResponseSchema, type HealthResponse } from './health.ts';
 export {
   activeCalories,
   syncRunSchema,
+  syncRunsQuerySchema,
   syncRunsResponseSchema,
   type SyncRun,
   type SyncRunsResponse,

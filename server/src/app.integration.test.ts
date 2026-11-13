@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { testDatabaseUrl } from '../test/test-database.ts';
 import { buildApp } from './app.ts';
 import { createDatabase } from './db/client.ts';
@@ -94,6 +95,46 @@ describe('not found handling', () => {
     const app = buildApp(connection.db);
     const response = await app.inject('/some/route');
     expect(response.statusCode).toBe(404);
+    await app.close();
+  });
+});
+
+const errorBodySchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+
+describe('error handling', () => {
+  it('answers malformed JSON with 400 in the error shape', async () => {
+    const app = buildApp(connection.db);
+    const response = await app.inject({
+      method: 'PUT',
+      url: '/api/activities/00000000-0000-4000-8000-000000000001/workout',
+      headers: { 'content-type': 'application/json' },
+      payload: '{not json',
+    });
+    expect(response.statusCode).toBe(400);
+    expect(errorBodySchema.parse(response.json()).error.code).toBe('invalid_request');
+    await app.close();
+  });
+
+  it('answers an over-limit body with 413 in the error shape', async () => {
+    const app = buildApp(connection.db);
+    const response = await app.inject({
+      method: 'PUT',
+      url: '/api/activities/00000000-0000-4000-8000-000000000001/workout',
+      headers: { 'content-type': 'application/json' },
+      payload: JSON.stringify({ padding: 'x'.repeat(2 * 1024 * 1024) }),
+    });
+    expect(response.statusCode).toBe(413);
+    expect(errorBodySchema.parse(response.json()).error.code).toBe('payload_too_large');
+    await app.close();
+  });
+
+  it('hides the cause of an unexpected failure behind a generic 500', async () => {
+    const app = buildApp(unreachable.db);
+    const response = await app.inject('/api/activities');
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({
+      error: { code: 'internal_error', message: 'Something went wrong' },
+    });
     await app.close();
   });
 });

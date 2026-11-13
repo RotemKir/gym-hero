@@ -3,8 +3,12 @@ import { activityRow } from '../../test/activity-fixtures.ts';
 import type { NewActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
 import type { GarminClient } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
-import type { UpsertResult } from '../repositories/activity-repository.ts';
-import { createSyncService, SyncInProgressError, type SyncStore } from './sync-service.ts';
+import {
+  createSyncService,
+  SyncInProgressError,
+  type SyncStore,
+  type UpsertResult,
+} from './sync-service.ts';
 
 function savedRun(row: NewSyncRunRow, index = 0): SyncRunRow {
   return {
@@ -72,7 +76,7 @@ function garminWith(
 }
 
 const START = new Date('2026-11-06T16:42:00.000Z');
-const DAY_MS = 24 * 60 * 60 * 1000;
+const OVERLAP_MS = 7 * 24 * 60 * 60 * 1000;
 
 function service(store: SyncStore, garmin: GarminClient, extra: { clock?: () => Date } = {}) {
   const log = { error: vi.fn() };
@@ -117,7 +121,7 @@ describe('sync service run', () => {
     expect(garmin.since).toEqual([null]);
   });
 
-  it('asks for activities since the last successful run, minus a day of overlap', async () => {
+  it('asks for activities since the last successful run, minus seven days of overlap', async () => {
     const lastStart = new Date('2026-11-03T19:10:00.000Z');
     const lastSuccess = savedRun({
       startedAt: lastStart,
@@ -126,7 +130,7 @@ describe('sync service run', () => {
     });
     const garmin = garminWith([]);
     await service(fakeStore({ lastSuccess }), garmin).sync.run();
-    expect(garmin.since).toEqual([new Date(lastStart.getTime() - DAY_MS)]);
+    expect(garmin.since).toEqual([new Date(lastStart.getTime() - OVERLAP_MS)]);
   });
 
   it('records the time the run started, not when it ended', async () => {

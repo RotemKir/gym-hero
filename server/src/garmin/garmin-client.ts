@@ -36,6 +36,24 @@ export function createGarminClient({
 }: GarminClientOptions): GarminClient {
   let cachedToken: { value: string; expiresAt: number } | undefined;
 
+  // A timeout covers the whole exchange, body included. So a body read can time out too.
+  function transportError(error: unknown): GarminError {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      return new GarminError(
+        'timeout',
+        `Garmin did not answer within ${Math.round(timeoutMs / 1000)} seconds`,
+        { cause: error },
+      );
+    }
+    return new GarminError(
+      'unreachable',
+      'Could not reach Garmin. Check the internet connection.',
+      {
+        cause: error,
+      },
+    );
+  }
+
   // Every error thrown here is a GarminError with a fixed message, so nothing secret can leak into it.
   async function request(path: string, init: RequestInit): Promise<Response> {
     try {
@@ -44,20 +62,20 @@ export function createGarminClient({
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'TimeoutError') {
-        throw new GarminError(
-          'timeout',
-          `Garmin did not answer within ${Math.round(timeoutMs / 1000)} seconds`,
-          { cause: error },
-        );
+      throw transportError(error);
+    }
+  }
+
+  // Only a SyntaxError means the body arrived but could not be parsed. Any other failure is the
+  // connection or the timeout cutting the body short.
+  async function readBody<T>(read: () => Promise<T>, invalidMessage: string): Promise<T> {
+    try {
+      return await read();
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        throw new GarminError('unexpected_response', invalidMessage, { cause: error });
       }
-      throw new GarminError(
-        'unreachable',
-        'Could not reach Garmin. Check the internet connection.',
-        {
-          cause: error,
-        },
-      );
+      throw transportError(error);
     }
   }
 
@@ -76,7 +94,7 @@ export function createGarminClient({
       );
     }
     // The body is the raw JWT, not JSON.
-    const value = (await response.text()).trim();
+    const value = (await readBody(() => response.text(), 'Garmin sent an unreadable token')).trim();
     if (value === '') {
       throw new GarminError('unexpected_response', 'Garmin sent an empty token');
     }
@@ -109,17 +127,7 @@ export function createGarminClient({
         `Garmin answered the activity request with status ${response.status}`,
       );
     }
-    try {
-      return await response.json();
-    } catch (error) {
-      throw new GarminError(
-        'unexpected_response',
-        'Garmin sent activities that are not valid JSON',
-        {
-          cause: error,
-        },
-      );
-    }
+    return readBody(() => response.json(), 'Garmin sent activities that are not valid JSON');
   }
 
   return {

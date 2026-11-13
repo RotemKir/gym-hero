@@ -3,28 +3,17 @@ import {
   validateWorkout,
   type Workout,
   type WorkoutBody,
+  type WorkoutIssueCode,
+  type WorkoutItem,
 } from '@gym-hero/shared';
-import type { Database } from '../db/client.ts';
-import { findActivity } from '../repositories/activity-repository.ts';
-import {
-  bumpWorkoutVersion,
-  countExercises,
-  deleteWorkoutRows,
-  insertWorkoutRows,
-  isIdOfOtherActivity,
-  readWorkoutItems,
-  readWorkoutVersion,
-} from '../repositories/workout-repository.ts';
 
+// The rule codes come from the shared validator. The rest can only be found with the stored data.
 export type WorkoutFailure =
+  | WorkoutIssueCode
   | 'activity_not_found'
   | 'version_mismatch'
   | 'not_strength'
   | 'exercise_not_found'
-  | 'superset_too_small'
-  | 'superset_value_on_set'
-  | 'duplicate_id'
-  | 'invalid_set_values'
   | 'id_in_other_activity';
 
 export interface StoredWorkout {
@@ -41,6 +30,33 @@ export interface WorkoutService {
   save(activityId: string, expectedVersion: number, body: WorkoutBody): Promise<SaveResult>;
 }
 
+// The reads and writes of one save. They all run in one database transaction.
+export interface WorkoutTransaction {
+  // Adds one to the version when it is the expected one. Returns the new version, or null on a mismatch.
+  bumpVersion(activityId: string, expected: number): Promise<number | null>;
+  // Null when the activity does not exist.
+  findActivityType(activityId: string): Promise<string | null>;
+  // How many of these exercises exist.
+  countExercises(exerciseIds: string[]): Promise<number>;
+  deleteRows(activityId: string): Promise<void>;
+  // Whether any of these ids is a set or a superset of another activity.
+  isIdOfOtherActivity(
+    activityId: string,
+    setIds: string[],
+    supersetIds: string[],
+  ): Promise<boolean>;
+  insertRows(activityId: string, items: WorkoutBody['items']): Promise<void>;
+  readItems(activityId: string): Promise<WorkoutItem[]>;
+}
+
+export interface WorkoutStore {
+  // Null when the activity does not exist.
+  readVersion(activityId: string): Promise<number | null>;
+  readItems(activityId: string): Promise<WorkoutItem[]>;
+  // Rolls back when `work` throws.
+  transaction<T>(work: (tx: WorkoutTransaction) => Promise<T>): Promise<T>;
+}
+
 // Thrown inside the transaction so that a refused save also undoes the version bump.
 class SaveRefused extends Error {
   readonly failure: WorkoutFailure;
@@ -51,27 +67,27 @@ class SaveRefused extends Error {
   }
 }
 
-export function createWorkoutService(db: Database): WorkoutService {
+export function createWorkoutService(store: WorkoutStore): WorkoutService {
   return {
     get: async (activityId) => {
-      const version = await readWorkoutVersion(db, activityId);
+      const version = await store.readVersion(activityId);
       if (version === null) {
         return null;
       }
-      return { version, workout: { activityId, items: await readWorkoutItems(db, activityId) } };
+      return { version, workout: { activityId, items: await store.readItems(activityId) } };
     },
     save: async (activityId, expectedVersion, body) => {
       try {
-        return await db.transaction(async (tx): Promise<SaveResult> => {
-          const version = await bumpWorkoutVersion(tx, activityId, expectedVersion);
-          const activity = await findActivity(tx, activityId);
-          if (!activity) {
+        return await store.transaction(async (tx): Promise<SaveResult> => {
+          const version = await tx.bumpVersion(activityId, expectedVersion);
+          const activityType = await tx.findActivityType(activityId);
+          if (activityType === null) {
             throw new SaveRefused('activity_not_found');
           }
           if (version === null) {
             throw new SaveRefused('version_mismatch');
           }
-          if (activity.type !== STRENGTH_ACTIVITY_TYPE) {
+          if (activityType !== STRENGTH_ACTIVITY_TYPE) {
             throw new SaveRefused('not_strength');
           }
           const issue = validateWorkout(body.items);
@@ -80,21 +96,21 @@ export function createWorkoutService(db: Database): WorkoutService {
           }
           const sets = body.items.flatMap((item) => (item.type === 'set' ? [item.set] : item.sets));
           const exerciseIds = [...new Set(sets.map((set) => set.exerciseId))];
-          if ((await countExercises(tx, exerciseIds)) !== exerciseIds.length) {
+          if ((await tx.countExercises(exerciseIds)) !== exerciseIds.length) {
             throw new SaveRefused('exercise_not_found');
           }
-          await deleteWorkoutRows(tx, activityId);
+          await tx.deleteRows(activityId);
           // The rows of this activity are gone, so an id that still exists belongs to another one.
           const supersetIds = body.items.flatMap((item) =>
             item.type === 'superset' ? [item.id] : [],
           );
           const setIds = sets.map((set) => set.id);
-          if (await isIdOfOtherActivity(tx, activityId, setIds, supersetIds)) {
+          if (await tx.isIdOfOtherActivity(activityId, setIds, supersetIds)) {
             throw new SaveRefused('id_in_other_activity');
           }
-          await insertWorkoutRows(tx, activityId, body.items);
+          await tx.insertRows(activityId, body.items);
           // The rows are read back, so the reply is what a later GET answers.
-          const items = await readWorkoutItems(tx, activityId);
+          const items = await tx.readItems(activityId);
           return { ok: true, version, workout: { activityId, items } };
         });
       } catch (error) {

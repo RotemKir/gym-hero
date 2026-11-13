@@ -9,6 +9,11 @@ Walks through the newest review under `docs/local/reviews/`. One finding at a ti
 
 Do not tick `docs/plan.md` or use case boxes here. Do not bump the version here. The `ship` skill does that.
 
+## Approval rule
+- Every finding goes through steps 3 and 4 in full, every time. This includes the second, third and later findings in the same session.
+- Only an answer to the step 4 question for that finding allows a code change or an Ignore mark. Nothing else counts as approval. In particular, "Next finding" in step 9 only means "show me the next finding". It never means "fix it".
+- Never edit code, run a fix or mark a finding in the checklist before the user has answered step 4 for that finding.
+
 ## 1. Find the review
 - List `docs/local/reviews/review-*.md`. Ignore the `archive/` folder.
 - Stop and say so if there is none. Tell the user to run `/review`.
@@ -31,7 +36,11 @@ Show:
 
 Keep it short. Check that the locations still match the code. If the code has changed and the finding no longer applies, say so and recommend Ignore.
 
+Write the whole presentation as regular chat text before the question. Do not repeat it inside the question. The question text is one short line that names the finding id and asks what to do. Use AskUserQuestion only for the decision.
+
 ## 4. Ask what to do
+Stop after the question and wait for the answer. Do not start work in the same turn.
+
 Use AskUserQuestion with these options:
 - **Fix as suggested**: implement the suggested fix.
 - **Ignore**: mark the finding done and change nothing.
@@ -53,7 +62,7 @@ The user can also type an alternative fix through the "Other" answer. Treat that
 ## 7. Verify
 Do not say the fix works until you have seen it work.
 - Run the tests that cover the change.
-- Run `npm run check`.
+- Run `npm run check`. Read its exit code in the same command, for example `npm run check; echo "CHECK_EXIT=$?"`. Do not call it passed from the tail of the output or from the exit code of a background wrapper.
 - For a finding about a bug, reproduce it first or write a test that fails before the fix and passes after.
 - For a UI change, check it in Chrome against `npm run dev`. Compare with the after sketch if there is one.
 - The Docker instance holds the real data. Look at it if you must, but never write to it. Use `npm run dev` for anything that writes.
@@ -74,7 +83,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 
 ## 9. Continue or stop
 Use AskUserQuestion with these options:
-- **Next finding**: go back to step 2.
+- **Next finding**: go back to step 2, then present the finding (step 3) and ask Fix or Ignore (step 4). Do not fix anything yet.
 - **Stop**: end here.
 
 If the user stops and there are fix commits that are not shipped, ask whether to ship them now. If yes, go to step 11. The report stays in place with its open items.

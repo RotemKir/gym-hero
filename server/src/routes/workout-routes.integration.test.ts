@@ -242,7 +242,7 @@ describe('PUT workout', () => {
     it('answers 412 for a stale or malformed If-Match and keeps the workout and version', async () => {
       const { id, exerciseId } = await strengthActivity();
       await put(id, body(plain(exerciseId)), 0);
-      for (const stale of [0, 5, 'abc', '*', '']) {
+      for (const stale of [0, 5, 'abc', '*', '', 2147483648, '"99999999999999999999999"']) {
         const response = await put(id, body(), stale);
         expect(response.statusCode).toBe(412);
         expect(errorCode(response.json())).toBe('version_mismatch');

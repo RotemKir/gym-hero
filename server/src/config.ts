@@ -14,13 +14,11 @@ const databaseConfigSchema = z.object({
 });
 
 const configSchema = databaseConfigSchema.extend({
-  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce
     .number({ error: 'PORT must be a number between 1 and 65535' })
     .int()
     .min(1)
     .max(65535),
-  // Set by the Docker build. Native runs keep the defaults.
   // Optional so the app starts without it, and an empty `GARMIN_API_KEY=` line counts as unset.
   // A sync then fails with a clear message.
   GARMIN_API_KEY: z.preprocess(
@@ -33,6 +31,7 @@ const configSchema = databaseConfigSchema.extend({
     .int()
     .min(1000)
     .default(30000),
+  // Set by the Docker build. Native runs keep the defaults.
   APP_VERSION: z.string().min(1).default('dev'),
   GIT_COMMIT: z.string().min(1).default('unknown'),
 });

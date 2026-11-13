@@ -1,0 +1,2 @@
+ALTER TABLE "activity" ADD CONSTRAINT "activity_workout_version_non_negative" CHECK ("activity"."workout_version" >= 0);--> statement-breakpoint
+ALTER TABLE "activity_set" ADD CONSTRAINT "activity_set_position_non_negative" CHECK ("activity_set"."position" >= 0);

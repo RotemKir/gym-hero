@@ -4,7 +4,7 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
-Current version: `0.11.3` <!-- version -->
+Current version: `0.11.4` <!-- version -->
 
 ## Prerequisites
 - Node.js 24 (`nvm use` reads `.nvmrc`)
@@ -20,6 +20,8 @@ PORT=5817
 POSTGRES_USER=gym_hero
 POSTGRES_PASSWORD=<choose one>
 POSTGRES_DB=gym_hero
+APP_DB_USER=gym_hero_app
+APP_DB_PASSWORD=<choose another one>
 ```
 Then start the database and apply migrations:
 ```
@@ -29,7 +31,8 @@ npm run db:migrate
 | Variable | Required | Meaning |
 |---|---|---|
 | `PORT` | yes | Port the Fastify server listens on; the web dev proxy uses it too |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | yes | Credentials and name for the Postgres container; the server and migration tools connect with the same values |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | yes | Superuser and database name for the Postgres container. Only the container and its init script use the superuser |
+| `APP_DB_USER`, `APP_DB_PASSWORD` | yes | The role the server, the migrations and the tests connect with. The container creates it as a non-superuser that owns the databases ([decision 0007](docs/decisions/0007-app-database-role.md)) |
 | `POSTGRES_HOST` | no | Where the server finds Postgres (default `localhost`; Docker Compose sets it to `db`) |
 | `POSTGRES_PORT` | no | Postgres port (default `5432`) |
 | `GARMIN_API_KEY` | for sync | Personal API key from Garmin Connect (Settings, Personal API Key). The app starts without it and a sync then fails with a clear message. It expires after 30 to 365 days, and Garmin emails a reminder. The key is only read by the server and never shown |
@@ -50,7 +53,7 @@ npm run dev
 - **Web:** Vite with hot reload, proxying `/api` to the API.
 - Loads `.env.development` after `.env`, which sets the dev ports and database.
 - The UI shows a DEV banner and a `DEV -` tab title; production builds have neither.
-- On an existing Postgres volume, run `npm run db:create-databases` once to create `gym_hero_dev`.
+- On an existing Postgres volume, add `APP_DB_USER` and `APP_DB_PASSWORD` to `.env`, run `npm run db:up` and then `npm run db:create-databases` once. It creates the app role and `gym_hero_dev`, and moves the existing tables to the app role.
 
 | | Local development |
 |---|---|
@@ -91,8 +94,8 @@ With the container running (`npm run db:up`), any Postgres client can connect wi
 | Host | `127.0.0.1` (not `localhost`: the port is published on IPv4 only, and some clients try IPv6 first and time out) |
 | Port | `5432` |
 | Database | `POSTGRES_DB` from `.env` (`gym_hero_dev` for `npm run dev`, `gym_hero_test` for the test database) |
-| User | `POSTGRES_USER` from `.env` |
-| Password | `POSTGRES_PASSWORD` from `.env` |
+| User | `APP_DB_USER` from `.env` |
+| Password | `APP_DB_PASSWORD` from `.env` |
 | SSL | off |
 
 The port is bound to `127.0.0.1`, so the database is reachable only from this machine.
@@ -114,7 +117,7 @@ Run from the repo root.
 | `npm run db:up` | Starts the Postgres container and waits until it is healthy |
 | `npm run db:generate` | Generates a Drizzle migration from `server/src/db/schema.ts` changes |
 | `npm run db:migrate` | Applies pending migrations (re-running is a no-op) |
-| `npm run db:create-databases` | Creates the `gym_hero_dev` and `gym_hero_test` databases in an existing Postgres volume (new volumes get them automatically) |
+| `npm run db:create-databases` | Creates the app role and the `gym_hero_dev` and `gym_hero_test` databases in an existing Postgres volume, and moves its tables to the app role (new volumes get all of this automatically) |
 | `npm start` | Runs the built server (`server/dist/main.js`) |
 
 Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.

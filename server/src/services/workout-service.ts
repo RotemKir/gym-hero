@@ -50,9 +50,9 @@ export interface WorkoutTransaction {
 }
 
 export interface WorkoutStore {
+  // The version and the items as of one moment, so a save in between cannot split them.
   // Null when the activity does not exist.
-  readVersion(activityId: string): Promise<number | null>;
-  readItems(activityId: string): Promise<WorkoutItem[]>;
+  readSnapshot(activityId: string): Promise<{ version: number; items: WorkoutItem[] } | null>;
   // Rolls back when `work` throws.
   transaction<T>(work: (tx: WorkoutTransaction) => Promise<T>): Promise<T>;
 }
@@ -70,11 +70,11 @@ class SaveRefused extends Error {
 export function createWorkoutService(store: WorkoutStore): WorkoutService {
   return {
     get: async (activityId) => {
-      const version = await store.readVersion(activityId);
-      if (version === null) {
+      const snapshot = await store.readSnapshot(activityId);
+      if (snapshot === null) {
         return null;
       }
-      return { version, workout: { activityId, items: await store.readItems(activityId) } };
+      return { version: snapshot.version, workout: { activityId, items: snapshot.items } };
     },
     save: async (activityId, expectedVersion, body) => {
       try {

@@ -42,7 +42,7 @@ One `app` container serves the API under `/api` and the built SPA as static file
 
 - **`.env` is never mounted or copied into an image.** Compose passes it with `env_file: .env` on the `app` service (values become environment variables); `.env` is listed in `.dockerignore`. Natively, the server loads it with Node's `--env-file` flag.
 - **Config is parsed once at startup** by a Zod schema (see [server layers](architecture/server.md#layers)) and the app fails fast on missing values.
-- **`POSTGRES_HOST`** differs by mode: `localhost` (default) natively, `db` inside compose. `.env` holds the database user, password and name once; the server builds the connection URL from them in `config.ts`, so there is one source of truth.
+- **`POSTGRES_HOST`** differs by mode: `localhost` (default) natively, `db` inside compose. `.env` holds the app role (`APP_DB_USER`, `APP_DB_PASSWORD`) and the database name once, and the server builds the connection URL from them in `config.ts`. The app role is not a superuser ([decision 0007](decisions/0007-app-database-role.md)). `POSTGRES_USER` and `POSTGRES_PASSWORD` are for the container only.
 - **State:** Postgres data lives in a named Docker volume; the Garmin access token is cached in memory only.
 - `.env.example` (committed, no values) documents every variable.
 

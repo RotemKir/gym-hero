@@ -33,8 +33,8 @@ jobs:
       PORT: 3000
       POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432
-      POSTGRES_USER: ci
-      POSTGRES_PASSWORD: ci
+      APP_DB_USER: ci_app
+      APP_DB_PASSWORD: ci_app
       POSTGRES_DB: gym_hero
     steps:
       - uses: actions/checkout@v7.0.1
@@ -50,8 +50,12 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
           npm run version:check -- --title "$PR_TITLE"
-      - name: Create test database
-        run: PGPASSWORD=ci psql -h localhost -U ci -d gym_hero -c 'CREATE DATABASE gym_hero_test'
+      - name: Create the app role and the test database
+        run: sh db/init/01-create-databases.sh
+        env:
+          PGHOST: localhost
+          PGPASSWORD: ci
+          POSTGRES_USER: ci
       - name: Format
         run: npm run format:check
       - name: Lint

@@ -3,8 +3,8 @@ import { buildDatabaseUrl, loadConfig, parseConfig, parseDatabaseConfig } from '
 
 const validEnv = {
   PORT: '3000',
-  POSTGRES_USER: 'user',
-  POSTGRES_PASSWORD: 'secret',
+  APP_DB_USER: 'user',
+  APP_DB_PASSWORD: 'secret',
   POSTGRES_DB: 'gym',
 };
 
@@ -18,8 +18,8 @@ describe('parseConfig', () => {
       PORT: 3000,
       POSTGRES_HOST: 'localhost',
       POSTGRES_PORT: 5432,
-      POSTGRES_USER: 'user',
-      POSTGRES_PASSWORD: 'secret',
+      APP_DB_USER: 'user',
+      APP_DB_PASSWORD: 'secret',
       POSTGRES_DB: 'gym',
     });
   });
@@ -55,7 +55,7 @@ describe('parseConfig', () => {
     expect(parseConfig({ ...validEnv, GARMIN_API_KEY: value }).GARMIN_API_KEY).toBeUndefined();
   });
 
-  it.each(['PORT', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB'])(
+  it.each(['PORT', 'APP_DB_USER', 'APP_DB_PASSWORD', 'POSTGRES_DB'])(
     'rejects a missing %s',
     (name) => {
       const env: Record<string, string | undefined> = { ...validEnv };
@@ -82,8 +82,8 @@ describe('buildDatabaseUrl', () => {
   it('builds a URL and URL-encodes the credentials', () => {
     const config = parseDatabaseConfig({
       ...validEnv,
-      POSTGRES_USER: 'a@b',
-      POSTGRES_PASSWORD: 'p:/ss',
+      APP_DB_USER: 'a@b',
+      APP_DB_PASSWORD: 'p:/ss',
       POSTGRES_HOST: 'db',
       POSTGRES_PORT: '5433',
     });

@@ -68,8 +68,8 @@ function fake(options: FakeOptions = {}): Fake {
     readItems: async () => [storedSet(SET_A)],
   };
   const store: WorkoutStore = {
-    readVersion: async () => bumped,
-    readItems: async () => [storedSet(SET_A)],
+    readSnapshot: async () =>
+      bumped === null ? null : { version: bumped, items: [storedSet(SET_A)] },
     transaction: async (work) => {
       try {
         return await work(tx);

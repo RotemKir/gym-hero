@@ -8,8 +8,8 @@ const databaseConfigSchema = z.object({
     .min(1)
     .max(65535)
     .default(5432),
-  POSTGRES_USER: z.string().min(1),
-  POSTGRES_PASSWORD: z.string().min(1),
+  APP_DB_USER: z.string().min(1),
+  APP_DB_PASSWORD: z.string().min(1),
   POSTGRES_DB: z.string().min(1),
 });
 
@@ -48,8 +48,8 @@ export function parseDatabaseConfig(env: Record<string, string | undefined>): Da
 }
 
 export function buildDatabaseUrl(config: DatabaseConfig): string {
-  const user = encodeURIComponent(config.POSTGRES_USER);
-  const password = encodeURIComponent(config.POSTGRES_PASSWORD);
+  const user = encodeURIComponent(config.APP_DB_USER);
+  const password = encodeURIComponent(config.APP_DB_PASSWORD);
   return `postgres://${user}:${password}@${config.POSTGRES_HOST}:${config.POSTGRES_PORT}/${config.POSTGRES_DB}`;
 }
 

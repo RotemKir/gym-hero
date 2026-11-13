@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -46,9 +47,12 @@ export const activity = pgTable(
     rawJson: jsonb('raw_json').notNull(),
   },
   (table) => [
-    index('activity_start_at_idx').on(table.startAt.desc()),
+    // The date filter of the list works on the local start. The list sorts by start_at and id, which no
+    // index covers, and EXPLAIN on 20000 rows showed the old start_at index was never used.
+    index('activity_start_local_idx').on(table.startLocal),
     check('activity_raw_json_is_object', sql`jsonb_typeof(${table.rawJson}) = 'object'`),
     check('activity_duration_non_negative', sql`${table.durationS} >= 0`),
+    check('activity_workout_version_non_negative', sql`${table.workoutVersion} >= 0`),
     check(
       'activity_hr_zones_non_negative',
       sql`coalesce(${table.hrZone1S}, 0) >= 0 and coalesce(${table.hrZone2S}, 0) >= 0 and coalesce(${table.hrZone3S}, 0) >= 0 and coalesce(${table.hrZone4S}, 0) >= 0 and coalesce(${table.hrZone5S}, 0) >= 0`,
@@ -117,6 +121,8 @@ export const activitySuperset = pgTable(
     durationSeconds: smallint('duration_seconds'),
   },
   (table) => [
+    // Lets a set reference the superset together with its activity.
+    unique('activity_superset_id_activity_unique').on(table.id, table.activityId),
     check('activity_superset_rounds_in_range', sql`${table.rounds} between 1 and 20`),
     check('activity_superset_duration_in_range', sql`${table.durationSeconds} between 1 and 600`),
   ],
@@ -143,14 +149,21 @@ export const activitySet = pgTable(
     weightCount: smallint('weight_count').$type<1 | 2>(),
     // The display order of the workout from 0. A superset shows at the place of its first set.
     position: smallint().notNull(),
-    supersetId: uuid('superset_id').references(() => activitySuperset.id, {
-      onDelete: 'set null',
-    }),
+    supersetId: uuid('superset_id'),
   },
   (table) => [
+    // The composite key forces a set and its superset into the same activity. Drizzle cannot write
+    // the column list of ON DELETE SET NULL (superset_id), so the migration has it by hand.
+    // It keeps activity_id, which is not null.
+    foreignKey({
+      name: 'activity_set_superset_activity_fk',
+      columns: [table.supersetId, table.activityId],
+      foreignColumns: [activitySuperset.id, activitySuperset.activityId],
+    }).onDelete('set null'),
     unique('activity_set_activity_position_unique').on(table.activityId, table.position),
     index('activity_set_exercise_id_idx').on(table.exerciseId),
     index('activity_set_superset_id_idx').on(table.supersetId),
+    check('activity_set_position_non_negative', sql`${table.position} >= 0`),
     check('activity_set_repetitions_in_range', sql`${table.repetitions} between 1 and 100`),
     check('activity_set_duration_in_range', sql`${table.durationSeconds} between 1 and 600`),
     check('activity_set_rounds_in_range', sql`${table.rounds} between 1 and 20`),

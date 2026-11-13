@@ -27,8 +27,17 @@ function bindTransaction(db: Database): WorkoutTransaction {
 // Binds the repositories to one database, so the workout service never sees SQL or a connection.
 export function createWorkoutStore(db: Database): WorkoutStore {
   return {
-    readVersion: (activityId) => readWorkoutVersion(db, activityId),
-    readItems: (activityId) => readWorkoutItems(db, activityId),
+    readSnapshot: (activityId) =>
+      db.transaction(
+        async (tx) => {
+          const version = await readWorkoutVersion(tx, activityId);
+          if (version === null) {
+            return null;
+          }
+          return { version, items: await readWorkoutItems(tx, activityId) };
+        },
+        { isolationLevel: 'repeatable read', accessMode: 'read only' },
+      ),
     transaction: (work) => db.transaction((tx) => work(bindTransaction(tx))),
   };
 }

@@ -1,8 +1,11 @@
 import fastifyStatic from '@fastify/static';
+import fastifySwagger, { type FastifyStaticSwaggerOptions } from '@fastify/swagger';
+import fastifySwaggerUi from '@fastify/swagger-ui';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { healthResponseSchema } from '@gym-hero/shared';
 import { pingDatabase, type Database } from './db/client.ts';
 import { createUnconfiguredGarminClient, type GarminClient } from './garmin/garmin-client.ts';
+import { buildOpenApiDocument } from './openapi.ts';
 import { createSyncStore } from './repositories/sync-store.ts';
 import { registerActivityRoutes } from './routes/activity-routes.ts';
 import { registerExerciseRoutes } from './routes/exercise-routes.ts';
@@ -12,6 +15,11 @@ import { createActivityService } from './services/activity-service.ts';
 import { createExerciseService } from './services/exercise-service.ts';
 import { createWorkoutService } from './services/workout-service.ts';
 import { createSyncService } from './services/sync-service.ts';
+
+type StaticDocument = Extract<
+  NonNullable<FastifyStaticSwaggerOptions['specification']>,
+  { document: unknown }
+>['document'];
 
 export interface AppOptions {
   // Built SPA to serve; absent in `npm run dev`, where Vite serves it.
@@ -37,6 +45,17 @@ export function buildApp(
   }: AppOptions = {},
 ): FastifyInstance {
   const app = Fastify({ logger: true });
+
+  // The spec is at /api/docs/json and the UI at /api/docs. Both sit under /api, so the SPA fallback skips them.
+  void app.register(fastifySwagger, {
+    mode: 'static',
+    // The plugin types only name OpenAPI 2 and 3.0, but it passes a 3.1 document through unchanged.
+    specification: {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      document: buildOpenApiDocument(buildInfo.version) as unknown as StaticDocument,
+    },
+  });
+  void app.register(fastifySwaggerUi, { routePrefix: '/api/docs' });
 
   app.get('/api/health', async (request, reply) => {
     try {

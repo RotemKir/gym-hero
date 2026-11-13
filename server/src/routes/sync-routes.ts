@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { SyncRunRow } from '../db/schema.ts';
 import { SyncInProgressError, type SyncService } from '../services/sync-service.ts';
 
-const listQuerySchema = z.object({
+export const syncRunsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
 
@@ -36,7 +36,7 @@ export function registerSyncRoutes(app: FastifyInstance, sync: SyncService): voi
   });
 
   app.get('/api/sync-runs', async (request, reply) => {
-    const query = listQuerySchema.safeParse(request.query);
+    const query = syncRunsQuerySchema.safeParse(request.query);
     if (!query.success) {
       return reply.code(400).send({
         error: {

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { buildOpenApiDocument } from './openapi.ts';
+
+const documentSchema = z.object({
+  openapi: z.string(),
+  info: z.object({ version: z.string() }),
+  paths: z.record(
+    z.string(),
+    z.record(
+      z.string(),
+      z.object({
+        parameters: z
+          .array(z.object({ name: z.string(), in: z.string(), required: z.boolean() }))
+          .optional(),
+        requestBody: z.unknown().optional(),
+        responses: z.record(z.string(), z.unknown()),
+      }),
+    ),
+  ),
+});
+
+const document = documentSchema.parse(buildOpenApiDocument('1.2.3'));
+
+describe('buildOpenApiDocument', () => {
+  it('carries the app version', () => {
+    expect(document.openapi).toBe('3.1.0');
+    expect(document.info.version).toBe('1.2.3');
+  });
+
+  it('describes every route of the API', () => {
+    const operations = Object.entries(document.paths).flatMap(([path, methods]) =>
+      Object.keys(methods).map((method) => `${method.toUpperCase()} ${path}`),
+    );
+    expect(operations.toSorted()).toEqual([
+      'GET /api/activities',
+      'GET /api/activities/types',
+      'GET /api/activities/{id}',
+      'GET /api/activities/{id}/workout',
+      'GET /api/exercises',
+      'GET /api/health',
+      'GET /api/sync-runs',
+      'POST /api/exercises',
+      'POST /api/sync',
+      'PUT /api/activities/{id}/workout',
+    ]);
+  });
+
+  it('turns the query schemas into query parameters', () => {
+    const names = document.paths['/api/activities']?.get?.parameters?.map(({ name }) => name);
+    expect(names?.toSorted()).toEqual(['from', 'limit', 'offset', 'to', 'types']);
+  });
+
+  it('requires If-Match and a body to save a workout', () => {
+    const put = document.paths['/api/activities/{id}/workout']?.put;
+    expect(put?.parameters).toContainEqual(
+      expect.objectContaining({ name: 'If-Match', in: 'header', required: true }),
+    );
+    expect(put?.requestBody).toBeDefined();
+    expect(Object.keys(put?.responses ?? {})).toEqual(['200', '400', '404', '412', '422', '428']);
+  });
+});

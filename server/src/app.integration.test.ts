@@ -17,6 +17,28 @@ afterAll(async () => {
   rmSync(webRoot, { recursive: true, force: true });
 });
 
+describe('API docs', () => {
+  it('serves the OpenAPI document with the app version', async () => {
+    const app = buildApp(connection.db, { buildInfo: { version: '1.2.3', commit: 'abc1234' } });
+    const response = await app.inject('/api/docs/json');
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      openapi: '3.1.0',
+      info: { title: 'Gym Hero API', version: '1.2.3' },
+    });
+    await app.close();
+  });
+
+  it('serves the Swagger UI, also next to the built web app', async () => {
+    const app = buildApp(connection.db, { webRoot });
+    const response = await app.inject('/api/docs/');
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['content-type']).toContain('text/html');
+    expect(response.body).toContain('swagger-ui');
+    await app.close();
+  });
+});
+
 describe('GET /api/health', () => {
   it('reports ok with a reachable database', async () => {
     const app = buildApp(connection.db);

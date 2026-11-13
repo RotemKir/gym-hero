@@ -40,6 +40,11 @@ flowchart LR
 - Errors: `{ "error": { "code": "...", "message": "..." } }` with the right status; Zod failures return 400 with field details.
 - No pagination until a list needs it; list endpoints that can grow take `limit`/`offset`.
 
+## API docs
+- `GET /api/docs` is the Swagger UI and `GET /api/docs/json` is the OpenAPI 3.1 document. Both are always on, in dev and in Docker.
+- `server/src/openapi.ts` builds the document by hand from the Zod schemas in `shared/`, using `z.toJSONSchema`. Routes attach no schema to Fastify, so validation and error shapes are unchanged.
+- A new route needs an entry in `openapi.ts` and in the operation list of `openapi.test.ts`. Nothing yet checks that the document matches the registered routes.
+
 ## Build info
 - The Docker build takes the args `APP_VERSION` and `GIT_COMMIT` and exposes them as environment variables. `npm run compose` sets them from `package.json` and `git rev-parse HEAD`.
 - `config.ts` parses them with the defaults `dev` and `unknown`, which native runs keep.

@@ -80,3 +80,6 @@ Approved. One migration adds three columns to `activity_set`. All are nullable `
 - [x] A set can have set time in seconds.
 - [x] A set can have a number of rounds.
 - [x] Full definition of done from `docs/development-rules.md` met.
+
+## Changed in UC-10
+The workout layout changed in UC-10. "Add a set" is a button at the top left of the workout panel and stays in view while the list scrolls. There is no empty panel at the end. A set reads "Set #N - name" and a superset reads "Superset #N", with no number column. A run of plain sets shares one panel, and a superset is one panel with a header band. The text sits on the bottom edge of the row buttons. `docs/design-brief.md` holds the styles. This overrides the older layout lines above.

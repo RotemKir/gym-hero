@@ -35,7 +35,7 @@ The user chooses a strength activity.
 - The exercise is chosen in a popup with a search field and the full scrolling list, because there can be dozens of exercises. An inline dropdown felt wrong, and a popup suits a phone better.
 - A set is added by picking an exercise in an empty panel that is always last. There is no separate add row or Add set button. This saves a step per set.
 - The tab is local to the page and is not in the URL. The page opens on Details, and Previous and Next return to Details.
-- Exercises are created when the user picks `Add "name"`. The new exercise is saved at once, even if the user then does not add a set.
+- Exercises are created when the user presses Add next to the search field (changed in UC-10). The new exercise is saved at once, even if the user then does not add a set.
 - There is no limit on the number of sets. An exercise name is at most 60 characters.
 
 ## UI
@@ -63,7 +63,7 @@ The approved sketch is `docs/use-cases/UC-03-sketch.html`. Git ignores it, and i
 - The popup is a modal dialog titled "Choose an exercise", with a Close button. The page behind it is inert. It has a search field and the list of all exercises, A to Z, which scrolls.
 - The search field has focus when the popup opens. The list is already full, so no typing is needed.
 - Typing filters the names that contain the text, without regard to case. An exact match comes first.
-- When no name matches exactly, the last row reads `Add "text"`. Choosing it creates the exercise.
+- When no name matches exactly, the Add button next to the search field is enabled. Pressing it creates the exercise (changed in UC-10).
 - The current name has a `>` before it. The row under the mouse or the arrow keys is highlighted.
 - Arrow keys move through the rows and wrap around. Enter picks the highlighted row. Escape, Close and a press on the backdrop close the popup without a change.
 - When the popup closes, focus returns to the exercise field.
@@ -112,3 +112,6 @@ There is an index on `exercise_id`.
 - [x] I can add a new exercise name when it does not exist.
 - [x] Activities of other types cannot get sets.
 - [x] Full definition of done from `docs/development-rules.md` met.
+
+## Changed in UC-10
+The workout layout changed in UC-10. "Add a set" is a button at the top left of the workout panel and stays in view while the list scrolls. There is no empty panel at the end. A set reads "Set #N - name" and a superset reads "Superset #N", with no number column. A run of plain sets shares one panel, and a superset is one panel with a header band. The text sits on the bottom edge of the row buttons. `docs/design-brief.md` holds the styles. This overrides the older layout lines above.

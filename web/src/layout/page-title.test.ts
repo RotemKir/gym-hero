@@ -7,6 +7,11 @@ describe('pageTitle', () => {
     expect(pageTitle('/garmin', null, false)).toBe('Garmin - Gym Hero');
   });
 
+  it('names the exercises list and an exercise page', () => {
+    expect(pageTitle('/exercises', null, false)).toBe('Exercises - Gym Hero');
+    expect(pageTitle('/exercises/abc', null, false)).toBe('Exercises - Gym Hero');
+  });
+
   it('names the activity type on a details page and falls back while it loads', () => {
     expect(pageTitle('/activities/abc', 'strength_training', false)).toBe(
       'Strength training - Gym Hero',

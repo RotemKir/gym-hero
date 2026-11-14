@@ -33,13 +33,16 @@ describe('buildOpenApiDocument', () => {
       Object.keys(methods).map((method) => `${method.toUpperCase()} ${path}`),
     );
     expect(operations.toSorted()).toEqual([
+      'DELETE /api/exercises/{id}',
       'GET /api/activities',
       'GET /api/activities/types',
       'GET /api/activities/{id}',
       'GET /api/activities/{id}/workout',
       'GET /api/exercises',
+      'GET /api/exercises/{id}',
       'GET /api/health',
       'GET /api/sync-runs',
+      'PATCH /api/exercises/{id}',
       'POST /api/exercises',
       'POST /api/sync',
       'PUT /api/activities/{id}/workout',

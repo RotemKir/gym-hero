@@ -71,13 +71,11 @@ export function SupersetPanel({
             onClick={(event) => onOpenMenu(event.currentTarget)}
           />
         )}
-        {/* The same number column as a set row, so the title lines up with the exercise names. */}
-        <span className="set-number">#{number}</span>
         {/* The same frame as the button of a set, with no hover, so the header keeps its height. */}
         <span className="set-exercise set-exercise-static">
           <InputFrame>
             <span className="set-exercise-text">
-              <span className="superset-name">Superset</span>
+              <span className="superset-name">{`Superset #${number}`}</span>
               {/* A superset that is being grouped for the first time has no data to show yet. */}
               {(summary || isExisting || !isDraft) && (
                 <span

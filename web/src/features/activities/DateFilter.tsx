@@ -111,7 +111,7 @@ export function DateFilter({
   return (
     <div className="filter-field" ref={container}>
       <label className="filter-label" htmlFor={id}>
-        {label}
+        {label}:
       </label>
       <div className="input-wrap">
         <InputFrame>

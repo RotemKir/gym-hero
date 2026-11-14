@@ -116,3 +116,6 @@ Approved. One new table and one new column, added by one migration. The table is
 - [x] Removing a set from a two-set superset dissolves the superset.
 - [x] Sets that are not next to each other cannot be grouped.
 - [x] Full definition of done from `docs/development-rules.md` met.
+
+## Changed in UC-10
+The workout layout changed in UC-10. "Add a set" is a button at the top left of the workout panel and stays in view while the list scrolls. There is no empty panel at the end. A set reads "Set #N - name" and a superset reads "Superset #N", with no number column. A run of plain sets shares one panel, and a superset is one panel with a header band. The text sits on the bottom edge of the row buttons. `docs/design-brief.md` holds the styles. This overrides the older layout lines above.

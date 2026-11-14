@@ -24,5 +24,9 @@ function DetailsTitle({ pathname, id }: { pathname: string; id: string }) {
 export function DocumentTitle() {
   const { pathname } = useLocation();
   const { id } = useParams();
-  return id ? <DetailsTitle pathname={pathname} id={id} /> : <RouteTitle pathname={pathname} />;
+  return id && pathname.startsWith('/activities/') ? (
+    <DetailsTitle pathname={pathname} id={id} />
+  ) : (
+    <RouteTitle pathname={pathname} />
+  );
 }

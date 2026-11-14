@@ -5,6 +5,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { createQueryClient } from './api/query-client.ts';
 import { ActivitiesPage } from './features/activities/ActivitiesPage.tsx';
 import { ActivityDetailsPage } from './features/activities/ActivityDetailsPage.tsx';
+import { ExerciseDetailPage } from './features/exercises/ExerciseDetailPage.tsx';
+import { ExercisesPage } from './features/exercises/ExercisesPage.tsx';
 import { GarminPage } from './features/garmin/GarminPage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { DevBanner } from './ui/DevBanner.tsx';
@@ -14,6 +16,7 @@ import './ui/base.css';
 import './ui/components.css';
 import './ui/lists.css';
 import './ui/sets.css';
+import './ui/exercises.css';
 
 const queryClient = createQueryClient();
 const root = document.getElementById('root');
@@ -31,6 +34,8 @@ createRoot(root).render(
             <Route index element={<Navigate to="/activities" replace />} />
             <Route path="activities" element={<ActivitiesPage />} />
             <Route path="activities/:id" element={<ActivityDetailsPage />} />
+            <Route path="exercises" element={<ExercisesPage />} />
+            <Route path="exercises/:id" element={<ExerciseDetailPage />} />
             <Route path="garmin" element={<GarminPage />} />
           </Route>
         </Routes>

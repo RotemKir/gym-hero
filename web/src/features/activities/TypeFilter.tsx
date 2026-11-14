@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { activityTypeLabel } from '@gym-hero/shared';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { IconButton } from '../../ui/IconButton.tsx';
@@ -15,7 +15,6 @@ type TypeFilterProps = {
 export function TypeFilter({ available, selected, onChange }: TypeFilterProps) {
   const [isOpen, setIsOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
-  const labelId = useId();
   const close = useCallback(() => setIsOpen(false), []);
   useDismiss(container, isOpen, close);
 
@@ -24,15 +23,12 @@ export function TypeFilter({ available, selected, onChange }: TypeFilterProps) {
 
   return (
     <div className="filter-field" ref={container}>
-      <span className="filter-label" id={labelId}>
-        Type
-      </span>
       <div className="input-wrap">
         <InputFrame>
           <button
             type="button"
             className="text-input filter-input"
-            aria-labelledby={labelId}
+            aria-label="Activity types"
             aria-haspopup="true"
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}

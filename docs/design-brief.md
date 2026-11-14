@@ -7,7 +7,8 @@ Reference draft: `docs/ui-draft.html`.
 - Pixel flavour on chrome only: thick bordered panels and buttons with stepped corners, square chart markers, grid background.
 - No Pokemon terminology or official art in the UI. Visual inspiration only.
 - No Hebrew text displayed. Hebrew in plan images is translated to English exercise names on import.
-- Streamlined first: the app interrupts the user as little as it can. Actions take effect at once, with no confirmation dialog, no undo and no action message. The only feedback is the save state. This may change later if lost data becomes a real problem.
+- Streamlined first: the app interrupts the user as little as it can. Actions on a workout take effect at once, with no confirmation dialog, no undo and no action message. The only feedback is the save state. This may change later if lost data becomes a real problem.
+- The one exception is removing an exercise (UC-10), which asks for confirmation because it cannot be undone and other pages depend on it.
 
 ## Palette (Sapphire)
 - `--bg` #0f2a4a, `--grid` #143760, `--onbg` #dff0ff
@@ -129,7 +130,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Page fill:** the panel fills the window height. The title row stays in place and only the content under it scrolls, with the themed scrollbar.
 - **Exercise picker:** a button in the input frame, with a caret on its right. It shows the value, or a prompt in `--data-label-color` when empty. It opens a modal dialog, because an inline dropdown is too cramped for a long list and for a phone.
 - **Picker dialog:** a panel, 36rem wide at most and 34rem tall at most, centred horizontally and 6vh from the top. A backdrop in `--dialog-backdrop-color` at 85% opacity covers the page. The panel holds a title row (the panel title only, because Cancel closes the popup), a search field in the input frame, then the scrolling list with the themed scrollbar. The height is fixed, so the dialog does not change size while the list is filtered. The dialog and its backdrop fade in and out over `--dialog-fade-duration` (0.2s). The dialog stays on screen until the fade out ends, and it ignores input meanwhile.
-- **Picker rows:** a matching row is plain text, the current choice has a `>` before it, the row under the cursor or arrow key is `--panel-2`, and the `Add "text"` row sits under a `--rule` line in `--accent-d`.
+- **Picker rows:** a matching row is plain text, the current choice has a `>` before it, the row under the cursor or arrow key is `--panel-2`, and an Add button sits to the right of the search field (UC-10).
 - **Value field:** where an exercise picker sits inside a list row, it shows as plain text in `--data-value-color`. The frame and the field face appear on hover and on keyboard focus, and the text colour does not change. The outer ring turns `--input-focus-ring-color` on focus. On a device without hover the frame is always visible. The caret was removed in UC-04.
 - **Row panels:** a list of editable items is a vertical stack of small panels, each with the three-ring border, a `--chartbg` face and 0.75rem between them.
 - **Empty row panel:** the last panel of such a list is empty and ready for the next item. It has a `--panel-2` face, and its field always shows the frame.
@@ -145,8 +146,10 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Tab label:** the tab is "Workout" with no count.
 
 ## Set popup and values (UC-04)
-- **Exercise name:** as wide as its text, with no caret. The name is `--text-data` in `--data-value-color`. The summary follows it in `--text-label` and `--muted`, on the same baseline, with 0.75rem between them. In a set row it is plain text and the set popup opens from the Edit set item of the menu (UC-08). The empty panel's "Add a set" is a normal button (see Buttons), placed after the number.
-- **Set number:** "#N" in `--text-label`, in a column that fits two digits, with a small gap before the exercise button.
+- **Exercise name:** as wide as its text, with no caret. The name is `--text-data` in `--data-value-color`. The summary follows it in `--text-label` and `--muted`, on the same baseline, with 0.75rem between them. In a set row it is plain text and the set popup opens from the Edit set item of the menu (UC-08). The name reads "Set #N - name", with N the running number of the set.
+- **Sets share panels:** a run of plain sets sits in one panel, and a superset is one panel with a `--panel-2` header band (3px `--accent-d` rule under it) above its sets. Rows are separated by a 2px `--rule` line. A ticked row has a `--line-light` face. Classes: `set-group`, `set-group-rows`, `set-row`, `set-row-ticked`.
+- **Add a set:** a normal button (see Buttons) at the top left of the workout panel, above the list. It stays in view while the list scrolls.
+- **Row text alignment:** the set name and the superset title sit on the bottom edge of the buttons in their row, above the button lip.
 - **Set popup:** the picker dialog widened to 60rem at most (UC-07), with two columns. The left column is the search field and the exercise list. The right column is as wide as its content, so it sits against the right padding, with a `--rule` bar on its left, and holds Rounds, Reps, Time (s), Weight (kg) and Weights from top to bottom (UC-05). A label sits on the left of its input, in `--text-label` and `--data-label-color`, in a slot 7rem wide.
 - **Pill toggle (UC-05):** a two-state switch with "1" and "2" labels, inside the input frame and as wide as a number input. The knob is an `--accent` half that slides over 0.15s, and the label on it is `--onaccent`. The other label is `--data-label-color`. When disabled the face is `--panel-2` and the knob is `--rule`.
 - **Number input:** the input frame, 5rem wide, with right-aligned text. An invalid input shows the `--bad` inset border.
@@ -154,7 +157,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 - On a phone the popup columns stack and the fields wrap in a row.
 
 ## Supersets (UC-06)
-- **Set row:** from the left, the menu button (UC-08), the select checkbox, "#N", the exercise name. A plain set has extra left padding equal to a superset panel's border plus padding, so its buttons sit where they will be inside a superset.
+- **Set row:** from the left, the menu button (UC-08), the select checkbox, "Set #N - name" and the summary.
 - **Select checkbox:** a small keycap of `--touch-target`, styled like a button: a `--button-frame-color` frame, a `--button-face-color` face and a `--button-lip-color` lip, with no tick until it is checked. Hover turns the face `--button-face-hover-color`. A press sinks it onto its lip. Checked shows the green check of the confirm button (`--confirm-glyph-color`). Keyboard focus turns the frame and lip `--input-focus-ring-color`. A disabled box has a `--disabled-face-color` face, a `--disabled-frame-color` frame and a `--disabled-lip-color` lip. A ticked set's row has a `--line-light` face.
 - **Superset panel:** the regular panel border with a `--panel-2` face. A header sits above the sets, which stack with 0.6rem between them. There is no gold or other special border, also in edit mode.
 - **Header:** the menu button on the left (UC-08), lined up with the menu buttons of the sets inside, then the text "Superset" in `--text-data` and `--data-value-color`. The summary follows it in `--text-label` and `--muted` (UC-07).
@@ -163,12 +166,12 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Disabled icon button:** 35% opaque as a whole, with the grey lip of a disabled button, and no hover change, `cursor: not-allowed`.
 
 ## Superset rounds and time (UC-07)
-- **Superset number:** "#1", "#2" in the set number column, counting supersets only. The title therefore starts where the exercise names of the sets below start.
+- **Superset number:** the title reads "Superset #1", "Superset #2", counting supersets only.
 - **Header text:** "Superset" and its summary are plain text. UC-08 moved the popup to the Edit superset item of the menu, so there is no hover frame.
 - **Summary format:** sets and supersets share it: "3 rounds x 10 reps", "3 rounds x 45 s", "360 s", "3 rounds". A superset's time is for the whole block.
 - **Empty summary:** a set with no values shows "Enter set data" and a superset shows "Enter superset data", both in `--muted` and `--text-label`.
 - **Superset popup:** the picker dialog style, 30rem wide at most, with no list column. The Rounds and Time (s) fields sit side by side in one row and wrap on a phone. Cancel and Save sit at the bottom.
-- **Locked field:** in the set popup a disabled input shows the superset's value, with a `--muted` note "Set by the superset" to its right. A disabled input has a `--panel-2` face and `--muted` text. The set popup is 60rem wide at most, with a fields column as wide as its content.
+- **Locked field:** in the set popup a disabled input shows the superset's value and nothing explains it. A disabled input has a `--panel-2` face and `--muted` text. The set popup is 60rem wide at most, with a fields column as wide as its content.
 
 ## Item menu (UC-08)
 - **Menu button:** a square icon button of `--touch-target` with a small filled down-pointing triangle, 12px wide in `--accent-d`. It sits on the left of every set row and superset header. The empty panel keeps a blank slot there. It has the name "Actions for set N" or "Actions for superset N", `aria-haspopup="menu"` and `aria-expanded` while open.
@@ -192,6 +195,17 @@ Components use these role tokens. They point at the palette, so a colour change 
   - 409 or 412: "This changed elsewhere. Reload the page and try again."
   - Other 4xx: "The server did not accept the request."
   - Anything else: "Something went wrong. Try again."
+
+## Exercises (UC-10)
+- **List page:** one panel. The title is "Exercises". Under it a search field in the input frame with a normal Add button on its right, then a data table with a sticky header and the themed scrollbar. The Sets column is right-aligned.
+- **Add button:** disabled when the search field is empty or a name matches an existing exercise, ignoring case.
+- **Row:** the whole row opens the exercise. Hover gives a `--panel-2` face. Keyboard focus draws a 3px `--accent` bar at the top and bottom of the row, and at the outer edge of the first and last cell.
+- **Exercise page:** Back (`<- Back`) sits in the title panel actions, left of Sync. The first panel's title row starts with the Remove icon button (red minus, 14px wide, named "Remove exercise"), then the exercise name as the panel title. The icon is disabled, as any disabled icon button, while sets use the exercise.
+- **Name row:** a `Name:` label in `--data-label-color` (`--text-data`, 6rem wide slot), the input and a Save icon button (green check, named "Save name"). Save is disabled until the name is valid and changed. An invalid name shows the `--bad` inset border and "That name already exists." below the field in `--bad` and `--text-label`.
+- **Used in:** a label and a value in `--data-value-color`: "No sets", "1 set" or "N sets".
+- **Charts panel:** a second panel titled "Charts". Until UC-11 and UC-12 it holds a 3px dashed `--rule` box on a `--chartbg` face with muted centred text.
+- **Remove dialog:** the picker dialog style, 30rem wide at most, titled "Remove exercise". It asks `Remove "<name>"? This cannot be undone.` with Cancel and Remove buttons at the bottom right.
+- On a phone the label sits above the field.
 
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
@@ -242,8 +256,8 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Details navigation | `button` in `title-panel-actions` | Back, Previous and Next; no extra class |
 | Title row and tabs | `title-row`, `title-divider`, `tabs`, `tab` | Current tab has `aria-selected="true"` |
 | Picker dialog | `picker-dialog`, `picker-head`, `picker-search`, `picker-search-input`, `picker-results`, `picker-list`, `picker-option`, `picker-option-active`, `picker-option-new` | A native `dialog` that wraps a `panel` |
-| Sets | `set-list`, `set-panel`, `set-panel-new`, `set-number`, `set-scroll`, `set-error` | One `panel` style row per set, and `set-panel-new` for the empty one at the end |
-| Set exercise button | `set-exercise`, `set-exercise-name`, `set-exercise-summary` | Opens the set popup. The empty panel's "Add a set" is a plain `button`. |
+| Sets | `set-list`, `set-add-bar`, `set-scroll`, `set-error` | `set-list` holds the group panels. `set-add-bar` holds the Add a set button above the scrolling list |
+| Set exercise button | `set-exercise`, `set-exercise-name`, `set-exercise-summary` | Opens the set popup. "Add a set" is a plain `button`. |
 | Set popup | `set-dialog`, `set-dialog-main`, `set-dialog-list`, `set-dialog-fields`, `set-field`, `set-field-label`, `set-dialog-actions` | Built on `picker-dialog`. Number inputs reuse the `input-ring` frame. |
 | Pill toggle | `pill`, `pill-knob`, `pill-label` | A `button` with `role="switch"` inside `input-ring` |
 | Icon button | `icon-button` | Square, with a `pixel-icon` glyph. Modifiers `icon-button-confirm` and `icon-button-menu` set the glyph colour. |
@@ -252,11 +266,11 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Plain text name | `set-exercise-static` | UC-08. Modifier of `set-exercise` that removes the frame and the hover. |
 | Superset | `superset`, `superset-draft`, `superset-head`, `superset-name`, `superset-summary`, `superset-sets` | `superset-draft` marks edit mode |
 | Superset popup | `superset-dialog`, `superset-dialog-fields` | Built on `picker-dialog`. Fields reuse `set-field`. |
-| Locked field note | `set-field-note` | To the right of a disabled input in the set popup |
 | Empty summary | `summary-placeholder` | Muted text on `set-exercise-summary` and `superset-summary` |
 | Status message | `status-message` | At the right end of the tab row. `status-message-saving`, `status-message-saved`, `status-message-warn` and `status-message-leaving` are the states. |
 | Draft notice | `workout-notice` | Above the workout list. `set-list-dimmed` dims the list while it is open. |
 | Error toast | `toast`, `toast-ring-middle`, `toast-ring-inner`, `toast-body`, `toast-message`, `toast-close` | UC-09. `toast` is the outer ring. The close button is an `icon-button`. |
+| Exercises | `exercise-search`, `exercise-table`, `exercise-row`, `exercise-detail`, `exercise-name-row`, `exercise-charts-placeholder` | UC-10. The table reuses `data-table`. The row has `tabindex="0"`. |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)

@@ -3,6 +3,7 @@ import { ButtonRings } from '../ui/Button.tsx';
 
 const items = [
   { to: '/activities', label: 'Activities', end: false },
+  { to: '/exercises', label: 'Exercises', end: false },
   { to: '/garmin', label: 'Garmin', end: false },
 ];
 

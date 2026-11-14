@@ -102,6 +102,22 @@ export function ActivitiesPage() {
         <div className="filter-field">
           <Button onClick={() => apply(defaultFilters(new Date()))}>Reset filters</Button>
         </div>
+        <TypeFilter
+          available={types.data?.types ?? []}
+          selected={filters.types}
+          onChange={(selected) => change({ types: selected })}
+        />
+        <div className="filter-chips-row">
+          {filters.types.length === 0 ? (
+            <span className="filter-chip filter-chip-all">All types</span>
+          ) : (
+            filters.types.map((type) => (
+              <span className="filter-chip" key={type}>
+                {activityTypeLabel(type)}
+              </span>
+            ))
+          )}
+        </div>
       </div>
       <div className="filter-bar filter-dates-row">
         <DateFilter
@@ -135,24 +151,6 @@ export function ActivitiesPage() {
             {RANGE_ERROR_TEXT}
           </p>
         )}
-      </div>
-      <div className="filter-types-row">
-        <TypeFilter
-          available={types.data?.types ?? []}
-          selected={filters.types}
-          onChange={(selected) => change({ types: selected })}
-        />
-        <div className="filter-chips-row">
-          {filters.types.length === 0 ? (
-            <span className="filter-chip filter-chip-all">All types</span>
-          ) : (
-            filters.types.map((type) => (
-              <span className="filter-chip" key={type}>
-                {activityTypeLabel(type)}
-              </span>
-            ))
-          )}
-        </div>
       </div>
       <div className="filter-rule" />
 

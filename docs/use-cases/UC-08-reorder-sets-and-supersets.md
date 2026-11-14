@@ -74,3 +74,6 @@ Settled by [decision 0006](../decisions/0006-activity-data-model-and-api.md), so
 - [x] The new order is kept after reloading the page.
 - [x] The item menu replaces the remove button, the superset edit button and the name buttons, and every action they had still works.
 - [x] Full definition of done from `docs/development-rules.md` met.
+
+## Changed in UC-10
+The workout layout changed in UC-10. "Add a set" is a button at the top left of the workout panel and stays in view while the list scrolls. There is no empty panel at the end. A set reads "Set #N - name" and a superset reads "Superset #N", with no number column. A run of plain sets shares one panel, and a superset is one panel with a header band. The text sits on the bottom edge of the row buttons. `docs/design-brief.md` holds the styles. This overrides the older layout lines above.

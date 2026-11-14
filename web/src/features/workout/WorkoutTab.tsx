@@ -17,15 +17,15 @@ import {
 } from '@gym-hero/shared';
 import { Button, ButtonRings } from '../../ui/Button.tsx';
 import { formatDateTime } from '../../ui/format.ts';
-import { Panel } from '../../ui/Panel.tsx';
 import { ItemMenu, type MenuEntry } from './ItemMenu.tsx';
 import { moveAvailability } from './item-menu.ts';
 import { newId } from './new-id.ts';
+import { SetGroupPanel } from './SetGroupPanel.tsx';
 import { SetDialog, type SetDraft } from './SetDialog.tsx';
 import { SetRow } from './SetRow.tsx';
 import { SupersetDialog } from './SupersetDialog.tsx';
 import { SupersetPanel } from './SupersetPanel.tsx';
-import { createExercise } from './workout-api.ts';
+import { createExercise } from '../exercises/exercises-api.ts';
 import {
   NO_SELECTION,
   buildRows,
@@ -59,7 +59,7 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
   // The id of the superset whose popup is open, and null while it is closed.
   const [editingSuperset, setEditingSuperset] = useState<string | null>(null);
   const closeSupersetDialog = useCallback(() => setEditingSuperset(null), []);
-  const newSet = useRef<HTMLLIElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const shownCount = useRef<number | null>(null);
   // The ticked sets. They live only on the page, so nothing is saved until the user confirms.
   const [selection, setSelection] = useState<Selection>(NO_SELECTION);
@@ -89,15 +89,15 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
 
   const count = state ? sets.length : undefined;
 
-  // The empty panel stays at the end, so it scrolls into view when a set is added above it.
+  // A set is added at the end, so the list scrolls down to show it.
   useEffect(() => {
     if (count !== undefined && shownCount.current !== null && count > shownCount.current) {
-      newSet.current?.scrollIntoView({ block: 'nearest' });
+      scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
     }
     if (count !== undefined) {
       shownCount.current = count;
     }
-  }, [count, newSet, shownCount]);
+  }, [count, scroller, shownCount]);
 
   // A new exercise is saved at once, as in UC-03, even if the user then cancels the popup.
   const createNewExercise = async (name: string): Promise<Exercise> => {
@@ -266,6 +266,25 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
     };
     const supersetNumber = (index: number) =>
       rows.slice(0, index + 1).filter((r) => r.kind === 'superset').length;
+    // A run of plain sets shares one panel. A superset has a panel of its own.
+    const chunks: (
+      | { kind: 'plain'; sets: { set: SetView; number: number }[] }
+      | {
+          kind: 'superset';
+          row: Extract<(typeof rows)[number], { kind: 'superset' }>;
+          index: number;
+        }
+    )[] = [];
+    rows.forEach((row, index) => {
+      const last = chunks.at(-1);
+      if (row.kind === 'superset') {
+        chunks.push({ kind: 'superset', row, index });
+      } else if (last?.kind === 'plain') {
+        last.sets.push({ set: row.set, number: row.number });
+      } else {
+        chunks.push({ kind: 'plain', sets: [{ set: row.set, number: row.number }] });
+      }
+    });
     const renderSet = (set: SetView, number: number, isInSuperset: boolean) => (
       <SetRow
         set={set}
@@ -280,108 +299,110 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
       />
     );
     body = (
-      <div className="set-scroll">
-        {state.conflict && (
-          <div className="workout-notice" role="alert">
-            <p className="workout-notice-text">
-              Unsaved changes from {formatDateTime(state.conflict.changedAt)} were found. Restore
-              them or discard them.
-            </p>
-            <span className="workout-notice-actions">
-              <Button onClick={controller.restore}>Restore</Button>
-              <Button onClick={controller.discard}>Discard</Button>
-            </span>
-          </div>
-        )}
-        <ul
-          className={state.conflict ? 'set-list set-list-dimmed' : 'set-list'}
-          inert={state.conflict !== null}
-        >
-          {rows.map((row, index) =>
-            row.kind === 'set' ? (
-              <li key={row.set.id}>{renderSet(row.set, row.number, false)}</li>
-            ) : (
-              <li key={row.sets[0]?.set.id}>
-                <SupersetPanel
-                  number={supersetNumber(index)}
-                  supersetId={row.supersetId}
-                  setCount={row.sets.length}
-                  summary={supersetSummary(supersetData(row.supersetId) ?? NO_VALUES)}
-                  isDraft={row.isDraft}
-                  isExisting={row.supersetId !== null}
-                  onConfirm={() => confirmGroup(row.sets.map(({ set }) => set.id))}
-                  onCancel={() => setSelection(NO_SELECTION)}
-                  isMenuOpen={menu?.id === row.supersetId}
-                  isMenuDisabled={hasSelection}
-                  onOpenMenu={(anchor) => {
-                    if (row.supersetId) {
-                      toggleMenu({
-                        kind: 'superset',
-                        id: row.supersetId,
-                        number: supersetNumber(index),
-                        anchor,
-                      });
-                    }
-                  }}
-                >
-                  {row.sets.map(({ set, number }) => (
-                    <li key={set.id}>{renderSet(set, number, !row.isDraft)}</li>
-                  ))}
-                </SupersetPanel>
-              </li>
-            ),
+      <>
+        <div className="set-add-bar" inert={state.conflict !== null}>
+          <button
+            type="button"
+            className="button"
+            aria-haspopup="dialog"
+            onClick={() => setEditing(null)}
+          >
+            <ButtonRings>Add a set</ButtonRings>
+          </button>
+        </div>
+        <div className="set-scroll" ref={scroller}>
+          {state.conflict && (
+            <div className="workout-notice" role="alert">
+              <p className="workout-notice-text">
+                Unsaved changes from {formatDateTime(state.conflict.changedAt)} were found. Restore
+                them or discard them.
+              </p>
+              <span className="workout-notice-actions">
+                <Button onClick={controller.restore}>Restore</Button>
+                <Button onClick={controller.discard}>Discard</Button>
+              </span>
+            </div>
           )}
-          <li ref={newSet}>
-            <Panel as="div" className="set-panel set-panel-new">
-              <span className="set-button-slot" />
-              <span className="set-check-slot" />
-              <span className="set-number">#{sets.length + 1}</span>
-              <button
-                type="button"
-                className="button"
-                aria-haspopup="dialog"
-                aria-label={`Add set ${sets.length + 1}`}
-                onClick={() => setEditing(null)}
-              >
-                <ButtonRings>Add a set</ButtonRings>
-              </button>
-            </Panel>
-          </li>
-        </ul>
-        {menu && (
-          <ItemMenu
-            key={menu.id}
-            anchor={menu.anchor}
-            label={`Actions for ${menu.kind} ${menu.number}`}
-            entries={menuEntries(menu)}
-            onClose={closeMenu}
-          />
-        )}
-        {state.error && (
-          <p className="set-error" role="alert">
-            Could not save: {state.error}
-          </p>
-        )}
-        {editing !== undefined && exercises.data && (
-          <SetDialog
-            key={editing?.id ?? 'new'}
-            set={editing}
-            locked={editing ? (supersetData(editing.supersetId) ?? null) : null}
-            exercises={exercises.data.items}
-            onCreateExercise={createNewExercise}
-            onSave={(draft) => saveSet(editing?.id ?? null, draft)}
-            onClosed={closeDialog}
-          />
-        )}
-        {openedSuperset && editingSuperset && (
-          <SupersetDialog
-            key={editingSuperset}
-            values={openedSuperset}
-            onSave={(values) => saveSuperset(editingSuperset, values)}
-            onClosed={closeSupersetDialog}
-          />
-        )}
-      </div>
+          <ul
+            className={state.conflict ? 'set-list set-list-dimmed' : 'set-list'}
+            inert={state.conflict !== null}
+          >
+            {chunks.map((chunk) =>
+              chunk.kind === 'plain' ? (
+                <li key={chunk.sets[0]?.set.id}>
+                  <SetGroupPanel>
+                    {chunk.sets.map(({ set, number }) => (
+                      <li key={set.id}>{renderSet(set, number, false)}</li>
+                    ))}
+                  </SetGroupPanel>
+                </li>
+              ) : (
+                <li key={chunk.row.sets[0]?.set.id}>
+                  <SupersetPanel
+                    number={supersetNumber(chunk.index)}
+                    supersetId={chunk.row.supersetId}
+                    setCount={chunk.row.sets.length}
+                    summary={supersetSummary(supersetData(chunk.row.supersetId) ?? NO_VALUES)}
+                    isDraft={chunk.row.isDraft}
+                    isExisting={chunk.row.supersetId !== null}
+                    onConfirm={() => confirmGroup(chunk.row.sets.map(({ set }) => set.id))}
+                    onCancel={() => setSelection(NO_SELECTION)}
+                    isMenuOpen={menu?.id === chunk.row.supersetId}
+                    isMenuDisabled={hasSelection}
+                    onOpenMenu={(anchor) => {
+                      if (chunk.row.supersetId) {
+                        toggleMenu({
+                          kind: 'superset',
+                          id: chunk.row.supersetId,
+                          number: supersetNumber(chunk.index),
+                          anchor,
+                        });
+                      }
+                    }}
+                  >
+                    {chunk.row.sets.map(({ set, number }) => (
+                      <li key={set.id}>{renderSet(set, number, !chunk.row.isDraft)}</li>
+                    ))}
+                  </SupersetPanel>
+                </li>
+              ),
+            )}
+          </ul>
+          {menu && (
+            <ItemMenu
+              key={menu.id}
+              anchor={menu.anchor}
+              label={`Actions for ${menu.kind} ${menu.number}`}
+              entries={menuEntries(menu)}
+              onClose={closeMenu}
+            />
+          )}
+          {state.error && (
+            <p className="set-error" role="alert">
+              Could not save: {state.error}
+            </p>
+          )}
+          {editing !== undefined && exercises.data && (
+            <SetDialog
+              key={editing?.id ?? 'new'}
+              set={editing}
+              locked={editing ? (supersetData(editing.supersetId) ?? null) : null}
+              exercises={exercises.data.items}
+              onCreateExercise={createNewExercise}
+              onSave={(draft) => saveSet(editing?.id ?? null, draft)}
+              onClosed={closeDialog}
+            />
+          )}
+          {openedSuperset && editingSuperset && (
+            <SupersetDialog
+              key={editingSuperset}
+              values={openedSuperset}
+              onSave={(values) => saveSuperset(editingSuperset, values)}
+              onClosed={closeSupersetDialog}
+            />
+          )}
+        </div>
+      </>
     );
   }
 

@@ -36,10 +36,13 @@ export {
   createExerciseBodySchema,
   exerciseNameKey,
   exerciseSchema,
+  exerciseWithCountSchema,
   exercisesResponseSchema,
   normalizeExerciseName,
+  renameExerciseBodySchema,
   type Exercise,
   type ExercisesResponse,
+  type ExerciseWithCount,
 } from './exercise.ts';
 export {
   SUPERSET_SETS_MAX,

@@ -22,7 +22,14 @@ export const exerciseSchema = z.object({
 
 export type Exercise = z.infer<typeof exerciseSchema>;
 
-export const exercisesResponseSchema = z.object({ items: z.array(exerciseSchema) });
+// The exercise with the number of sets that use it, for the Exercises page.
+export const exerciseWithCountSchema = exerciseSchema.extend({
+  setCount: z.number().int().nonnegative(),
+});
+
+export type ExerciseWithCount = z.infer<typeof exerciseWithCountSchema>;
+
+export const exercisesResponseSchema = z.object({ items: z.array(exerciseWithCountSchema) });
 
 export type ExercisesResponse = z.infer<typeof exercisesResponseSchema>;
 
@@ -38,3 +45,6 @@ export const ROUNDS_MAX = 20;
 export const WEIGHT_KG_MIN = 3;
 export const WEIGHT_KG_MAX = 100;
 export const WEIGHT_KG_STEP = 0.5;
+
+// Body of PATCH /api/exercises/:id. The name follows the same rules as a new exercise.
+export const renameExerciseBodySchema = createExerciseBodySchema;

@@ -5,7 +5,7 @@ import { EXERCISE_NAME_MAX, type WorkoutSet, type Exercise } from '@gym-hero/sha
 import { Button } from '../../ui/Button.tsx';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { Panel } from '../../ui/Panel.tsx';
-import { moveActive, pickerRows, type PickerRow } from '../../ui/picker-rows.ts';
+import { canAddExercise, moveActive, newExerciseName, pickerRows } from '../../ui/picker-rows.ts';
 import {
   editForm,
   initialForm,
@@ -50,10 +50,10 @@ const FIELD_LABELS: readonly {
   name: string;
   inputMode: 'numeric' | 'decimal';
 }[] = [
-  { field: 'rounds', label: 'Rounds', name: 'Rounds', inputMode: 'numeric' },
-  { field: 'repetitions', label: 'Reps', name: 'Repetitions', inputMode: 'numeric' },
-  { field: 'durationSeconds', label: 'Time (s)', name: 'Time in seconds', inputMode: 'numeric' },
-  { field: 'weightKg', label: 'Weight (kg)', name: 'Weight in kg', inputMode: 'decimal' },
+  { field: 'rounds', label: 'Rounds:', name: 'Rounds', inputMode: 'numeric' },
+  { field: 'repetitions', label: 'Reps:', name: 'Repetitions', inputMode: 'numeric' },
+  { field: 'durationSeconds', label: 'Time (s):', name: 'Time in seconds', inputMode: 'numeric' },
+  { field: 'weightKg', label: 'Weight (kg):', name: 'Weight in kg', inputMode: 'decimal' },
 ];
 
 // A modal dialog to choose the exercise of a set and set its rounds, repetitions, time or weight.
@@ -89,6 +89,7 @@ export function SetDialog({
 
   const names = exercises.map((exercise) => exercise.name);
   const rows = pickerRows(names, text);
+  const canAdd = canAddExercise(names, text);
   const rowId = (index: number) => `${listId}-${index}`;
   const close = useCallback(() => setIsClosing(true), []);
 
@@ -124,23 +125,31 @@ export function SetDialog({
     }
   });
 
-  // Choosing a row only selects it. A new name is saved as an exercise first.
-  const choose = async (row: PickerRow) => {
+  // Choosing a row only selects it.
+  const choose = (name: string) => {
     if (isClosing || isBusy) {
       return;
     }
     setError('');
     setBadField(null);
-    if (!row.isNew) {
-      const known = exercises.find((exercise) => exercise.name === row.name);
-      if (known) {
-        setChosen(known);
-      }
+    const known = exercises.find((exercise) => exercise.name === name);
+    if (known) {
+      setChosen(known);
+    }
+  };
+
+  // Add saves the typed name as an exercise at once and selects it.
+  const addExercise = async () => {
+    if (isClosing || isBusy || !canAdd) {
       return;
     }
+    setError('');
+    setBadField(null);
     setIsBusy(true);
     try {
-      setChosen(await onCreateExercise(row.name));
+      setChosen(await onCreateExercise(newExerciseName(text)));
+      setText('');
+      setActive(0);
     } catch {
       // The error toast tells the user. The popup stays as it was.
     } finally {
@@ -180,9 +189,11 @@ export function SetDialog({
       setActive(moveActive(active, rows.length, event.key));
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      const row = rows[active];
-      if (row) {
-        void choose(row);
+      const name = rows[active];
+      if (name !== undefined) {
+        choose(name);
+      } else {
+        void addExercise();
       }
     }
   };
@@ -246,25 +257,34 @@ export function SetDialog({
                   onKeyDown={onSearchKeyDown}
                 />
               </InputFrame>
+              <Button disabled={!canAdd} isBusy={isBusy} onClick={() => void addExercise()}>
+                Add
+              </Button>
             </div>
             <div className="picker-results" ref={results}>
               {rows.length === 0 ? (
-                <p className="empty-state">No exercises yet. Type a name to add one.</p>
+                <p className="empty-state">
+                  {text.trim() === ''
+                    ? 'No exercises yet. Type a name to add one.'
+                    : 'No exercise matches.'}
+                </p>
               ) : (
                 <div className="picker-list" role="listbox" id={listId} aria-label="Exercises">
-                  {rows.map((row, index) => (
+                  {rows.map((name, index) => (
                     // The search box keeps focus, so a press picks the row and never moves focus.
                     <div
-                      key={row.isNew ? `new-${row.name}` : row.name}
+                      key={name}
                       id={rowId(index)}
                       role="option"
-                      aria-selected={!row.isNew && row.name === chosen?.name}
-                      className={optionClass(row, index === active)}
+                      aria-selected={name === chosen?.name}
+                      className={
+                        index === active ? 'picker-option picker-option-active' : 'picker-option'
+                      }
                       onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => void choose(row)}
+                      onClick={() => choose(name)}
                       onMouseMove={() => active !== index && setActive(index)}
                     >
-                      {row.label}
+                      {name}
                     </div>
                   ))}
                 </div>
@@ -278,7 +298,6 @@ export function SetDialog({
                   ? (locked?.[field] ?? null)
                   : null;
               const isLocked = lockedValue !== null;
-              const noteId = `${errorId}-${field}`;
               return (
                 <label className="set-field" key={field}>
                   <span className="set-field-label">{label}</span>
@@ -290,7 +309,7 @@ export function SetDialog({
                       autoComplete="off"
                       aria-label={name}
                       aria-invalid={badField === field ? true : undefined}
-                      aria-describedby={isLocked ? noteId : error ? errorId : undefined}
+                      aria-describedby={error ? errorId : undefined}
                       disabled={isLocked}
                       value={isLocked ? String(lockedValue) : form[field]}
                       onChange={(event) => {
@@ -306,17 +325,12 @@ export function SetDialog({
                       }}
                     />
                   </InputFrame>
-                  {isLocked && (
-                    <span className="set-field-note" id={noteId}>
-                      Set by the superset
-                    </span>
-                  )}
                 </label>
               );
             })}
             <div className="set-field">
               <span className="set-field-label" id={countLabelId}>
-                Weights
+                Weights:
               </span>
               <InputFrame>
                 {/* A switch with 1 on the left and 2 on the right. The count needs a weight. */}
@@ -349,10 +363,4 @@ export function SetDialog({
     // In the page body, so the styles of the list row around the button never reach the dialog.
     document.body,
   );
-}
-
-function optionClass(row: PickerRow, isActive: boolean): string {
-  return ['picker-option', row.isNew && 'picker-option-new', isActive && 'picker-option-active']
-    .filter(Boolean)
-    .join(' ');
 }

@@ -1,7 +1,6 @@
 import type { WorkoutSet } from '@gym-hero/shared';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { IconButton } from '../../ui/IconButton.tsx';
-import { Panel } from '../../ui/Panel.tsx';
 import { setSummary } from './set-form.ts';
 
 type SetRowProps = {
@@ -29,10 +28,10 @@ export function SetRow({
   onTick,
   onOpenMenu,
 }: SetRowProps) {
-  const className = ['set-panel', isTicked ? 'set-panel-ticked' : ''].filter(Boolean).join(' ');
+  const className = ['set-row', isTicked ? 'set-row-ticked' : ''].filter(Boolean).join(' ');
   const summary = setSummary(set);
   return (
-    <Panel as="div" className={className}>
+    <div className={className}>
       <IconButton
         kind="menu"
         label={`Actions for set ${number}`}
@@ -51,11 +50,10 @@ export function SetRow({
         disabled={isInSuperset || !isCheckEnabled}
         onChange={(event) => onTick(event.target.checked)}
       />
-      <span className="set-number">#{number}</span>
       <span className="set-exercise set-exercise-static">
         <InputFrame>
           <span className="set-exercise-text">
-            <span className="set-exercise-name">{set.exerciseName}</span>
+            <span className="set-exercise-name">{`Set #${number} - ${set.exerciseName}`}</span>
             <span
               className={
                 summary ? 'set-exercise-summary' : 'set-exercise-summary summary-placeholder'
@@ -66,6 +64,6 @@ export function SetRow({
           </span>
         </InputFrame>
       </span>
-    </Panel>
+    </div>
   );
 }

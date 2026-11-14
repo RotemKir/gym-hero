@@ -1,20 +1,14 @@
 import {
-  exerciseSchema,
-  exercisesResponseSchema,
   workoutSchema,
   type WorkoutBody,
   type WorkoutItem,
   type WorkoutSet,
 } from '@gym-hero/shared';
-import { apiGet, apiGetWithEtag, apiPost, apiPutIfMatch } from '../../api/client.ts';
+import { apiGetWithEtag, apiPutIfMatch } from '../../api/client.ts';
 import type { ServerWorkout } from './workout-saver.ts';
 
 const workoutPath = (activityId: string) =>
   `/api/activities/${encodeURIComponent(activityId)}/workout`;
-
-export const fetchExercises = () => apiGet('/api/exercises', exercisesResponseSchema);
-
-export const createExercise = (name: string) => apiPost('/api/exercises', exerciseSchema, { name });
 
 export async function fetchWorkout(activityId: string): Promise<ServerWorkout> {
   const { data, etag } = await apiGetWithEtag(workoutPath(activityId), workoutSchema);

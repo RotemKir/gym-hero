@@ -106,6 +106,14 @@ Decision [0006](../decisions/0006-activity-data-model-and-api.md). An activity's
 - The service runs `validateWorkout` from `shared/`. The save bumps the version with a compare on `If-Match`, then replaces the sets and supersets, all in one transaction.
 - The client creates the ids of new sets and supersets. The exercise endpoints stay separate.
 
+## Exercises
+UC-10. An exercise is only a name, and `name_key` makes it unique without regard to case.
+- `GET /api/exercises` answers every exercise A to Z with `setCount`, the number of sets that use it. `GET /api/exercises/:id` answers one, or 404.
+- `POST /api/exercises` answers 201 with the new exercise, or 409 `exercise_name_taken`. Bad names answer 400.
+- `PATCH /api/exercises/:id` renames. It answers 409 `exercise_name_taken` when another exercise has the name, and 404 for an unknown id. A change of case alone is allowed.
+- `DELETE /api/exercises/:id` answers 204. It answers 409 `exercise_in_use` when sets use the exercise, and 404 for an unknown id. The foreign key is `on delete restrict`, so the database refuses it too.
+- The service returns a result with a failure code and the route maps it to a status, as the workout does.
+
 ## Testing seams
 - Services take injected dependencies; the Garmin client is replaced by a fake that serves the saved samples in `docs/samples/garmin/`.
 - Repository and API tests run against a real Postgres (throwaway test database/container), never mocks.

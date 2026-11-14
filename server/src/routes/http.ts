@@ -15,3 +15,14 @@ export const sendActivityNotFound = (reply: FastifyReply) =>
   reply
     .code(404)
     .send({ error: { code: 'activity_not_found', message: ACTIVITY_NOT_FOUND_MESSAGE } });
+
+export const exerciseFailures = {
+  exercise_not_found: { status: 404, message: 'Exercise not found' },
+  exercise_name_taken: { status: 409, message: 'An exercise with that name already exists' },
+  exercise_in_use: { status: 409, message: 'Sets use this exercise, so it cannot be removed' },
+} as const;
+
+export const sendExerciseFailure = (reply: FastifyReply, failure: keyof typeof exerciseFailures) =>
+  reply
+    .code(exerciseFailures[failure].status)
+    .send({ error: { code: failure, message: exerciseFailures[failure].message } });

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { WorkoutItem } from '@gym-hero/shared';
 import { createDraftStore } from './workout-draft.ts';
-import { fetchExercises, fetchWorkout, saveWorkout } from './workout-api.ts';
+import { fetchExercises } from '../exercises/exercises-api.ts';
+import { fetchWorkout, saveWorkout } from './workout-api.ts';
 import { useStatusLine, type SaveState, type StatusLine } from './use-status-line.ts';
 import { WorkoutSaver, type SaverState, type ServerWorkout } from './workout-saver.ts';
 

@@ -6,8 +6,10 @@ import {
   activityTypesResponseSchema,
   createExerciseBodySchema,
   exerciseSchema,
+  exerciseWithCountSchema,
   exercisesResponseSchema,
   healthResponseSchema,
+  renameExerciseBodySchema,
   syncRunSchema,
   syncRunsQuerySchema,
   syncRunsResponseSchema,
@@ -72,6 +74,8 @@ const idParameter = {
   description: 'The activity id.',
   schema: { type: 'string', format: 'uuid' },
 };
+
+const exerciseIdParameter = { ...idParameter, description: 'The exercise id.' };
 
 // One parameter per property of a query schema.
 function queryParameters(schema: z.ZodType) {
@@ -172,12 +176,42 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
           responses: { '200': reply('The exercises', exercisesResponseSchema) },
         },
         post: {
-          summary: 'Create an exercise, or return the one with the same name',
+          summary: 'Create an exercise',
           requestBody: { required: true, content: jsonContent(createExerciseBodySchema, 'input') },
           responses: {
-            '200': reply('An exercise with this name already existed', exerciseSchema),
             '201': reply('The exercise was created', exerciseSchema),
             '400': failure('The name must be 1 to 60 characters'),
+            '409': failure('An exercise with this name already exists'),
+          },
+        },
+      },
+      '/api/exercises/{id}': {
+        get: {
+          summary: 'Get one exercise with the number of sets that use it',
+          parameters: [exerciseIdParameter],
+          responses: {
+            '200': reply('The exercise', exerciseWithCountSchema),
+            '404': failure('The exercise does not exist'),
+          },
+        },
+        patch: {
+          summary: 'Rename an exercise',
+          parameters: [exerciseIdParameter],
+          requestBody: { required: true, content: jsonContent(renameExerciseBodySchema, 'input') },
+          responses: {
+            '200': reply('The renamed exercise', exerciseWithCountSchema),
+            '400': failure('The name must be 1 to 60 characters'),
+            '404': failure('The exercise does not exist'),
+            '409': failure('Another exercise has this name'),
+          },
+        },
+        delete: {
+          summary: 'Remove an exercise that no set uses',
+          parameters: [exerciseIdParameter],
+          responses: {
+            '204': reply('The exercise was removed'),
+            '404': failure('The exercise does not exist'),
+            '409': failure('Sets use the exercise'),
           },
         },
       },

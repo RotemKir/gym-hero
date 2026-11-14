@@ -23,8 +23,8 @@ type SupersetDialogProps = {
 const FADE_FALLBACK_MS = 400;
 
 const FIELDS: readonly { field: SupersetField; label: string; name: string }[] = [
-  { field: 'rounds', label: 'Rounds', name: 'Rounds' },
-  { field: 'durationSeconds', label: 'Time (s)', name: 'Time in seconds' },
+  { field: 'rounds', label: 'Rounds:', name: 'Rounds' },
+  { field: 'durationSeconds', label: 'Time (s):', name: 'Time in seconds' },
 ];
 
 // A modal dialog for the rounds and the time of a superset. Nothing is saved until Save.

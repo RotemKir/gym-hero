@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Outlet, useMatch } from 'react-router-dom';
 import { fetchHealth } from '../api/health.ts';
 import { DetailsNav } from '../features/activities/DetailsNav.tsx';
+import { ExerciseBack } from '../features/exercises/ExerciseBack.tsx';
 import { SyncButton } from '../features/garmin/SyncButton.tsx';
 import { formatBuildInfo } from '../ui/build-info.ts';
 import { Panel } from '../ui/Panel.tsx';
@@ -14,7 +15,9 @@ export function AppLayout() {
   // Long lists scroll inside one panel that fills the window (docs/design-brief.md).
   const isActivities = useMatch('/activities/*') !== null;
   const isGarmin = useMatch('/garmin') !== null;
-  const fillsPage = isActivities || isGarmin;
+  const isExerciseList = useMatch('/exercises') !== null;
+  const isExercise = useMatch('/exercises/:id') !== null;
+  const fillsPage = isActivities || isGarmin || isExerciseList;
   const isDetails = useMatch('/activities/:id') !== null;
 
   return (
@@ -26,6 +29,7 @@ export function AppLayout() {
         </h1>
         <div className="title-panel-actions">
           {isDetails && <DetailsNav />}
+          {isExercise && <ExerciseBack />}
           <SyncButton />
         </div>
       </Panel>

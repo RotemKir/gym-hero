@@ -12,7 +12,9 @@ import { SideNav } from './SideNav.tsx';
 export function AppLayout() {
   const { data: health } = useQuery({ queryKey: ['health'], queryFn: fetchHealth });
   // Long lists scroll inside one panel that fills the window (docs/design-brief.md).
-  const fillsPage = useMatch('/activities/*') !== null;
+  const isActivities = useMatch('/activities/*') !== null;
+  const isGarmin = useMatch('/garmin') !== null;
+  const fillsPage = isActivities || isGarmin;
   const isDetails = useMatch('/activities/:id') !== null;
 
   return (

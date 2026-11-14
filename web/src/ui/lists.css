@@ -19,6 +19,10 @@
   min-height: 0;
 }
 
+.page-fill .page-content > .panel:not(.panel-fill) {
+  flex: none;
+}
+
 .panel-fill,
 .panel-fill > .panel-ring-middle,
 .panel-fill > .panel-ring-middle > .panel-ring-inner,

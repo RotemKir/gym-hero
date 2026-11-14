@@ -10,59 +10,49 @@ function runTone(run: SyncRun): StatusTone {
 }
 
 export function GarminPage() {
-  const { data, error, isPending } = useSyncRuns();
+  const { data, isPending } = useSyncRuns();
   const isSyncing = useIsSyncing();
 
-  if (isPending) {
-    return (
-      <Panel>
-        <p className="empty-state">Loading...</p>
-      </Panel>
-    );
-  }
-  if (error) {
-    return (
-      <Panel>
-        <h2 className="panel-title">Sync status</h2>
-      </Panel>
-    );
-  }
-
-  const status = deriveSyncStatus(data, isSyncing);
+  const status = data ? deriveSyncStatus(data, isSyncing) : null;
+  const runs = data?.runs ?? [];
 
   return (
     <>
       <Panel>
         <h2 className="visually-hidden">Sync status</h2>
-        <div className="status-bar">
-          <div className="status-fields">
-            <div className="status-field">
-              <span className="status-field-label">Status:</span>
-              <StatusIndicator tone={status.tone} label={status.label} />
-            </div>
-            <div className="status-field">
-              <span className="status-field-label">Last sync:</span>
-              <span className="status-field-value">{status.lastSync}</span>
-            </div>
-            <div className="status-field">
-              <span className="status-field-label">Last result:</span>
-              <span className="status-field-value">{status.lastResult}</span>
+        {status && (
+          <div className="status-bar">
+            <div className="status-fields">
+              <div className="status-field">
+                <span className="status-field-label">Status:</span>
+                <StatusIndicator tone={status.tone} label={status.label} />
+              </div>
+              <div className="status-field">
+                <span className="status-field-label">Last sync:</span>
+                <span className="status-field-value">{status.lastSync}</span>
+              </div>
+              <div className="status-field">
+                <span className="status-field-label">Last result:</span>
+                <span className="status-field-value">{status.lastResult}</span>
+              </div>
             </div>
           </div>
-        </div>
-        {status.error && (
+        )}
+        {status?.error && (
           <p className="error-message" role="alert">
             {status.error}
           </p>
         )}
       </Panel>
 
-      <Panel>
+      <Panel className="panel-fill">
         <h2 className="panel-title">Runs</h2>
-        {data.runs.length === 0 ? (
+        {isPending ? (
+          <p className="empty-state">Loading...</p>
+        ) : runs.length === 0 ? (
           <p className="empty-state">No sync runs yet.</p>
         ) : (
-          <div className="data-table-scroll">
+          <div className="grid-scroll">
             <table className="data-table">
               <thead>
                 <tr className="data-table-header-row">
@@ -74,7 +64,7 @@ export function GarminPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.runs.map((run) => (
+                {runs.map((run) => (
                   <tr className="data-table-row" key={run.id}>
                     <td className="data-table-cell">{formatDateTime(run.startedAt)}</td>
                     <td className="data-table-cell">

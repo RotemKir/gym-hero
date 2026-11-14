@@ -174,12 +174,15 @@ Each use case is a file in `docs/use-cases/` with its own definition of done. A 
 - [x] 7. [UC-07 Superset rounds and time](use-cases/UC-07-superset-rounds-and-time.md)
 - [x] 8. [UC-08 Reorder sets and supersets](use-cases/UC-08-reorder-sets-and-supersets.md)
 - [x] 9. [UC-09 Error toast for server errors](use-cases/UC-09-error-toast.md)
+- [ ] 10. [UC-10 Manage exercises in settings](use-cases/UC-10-manage-exercises.md)
+- [ ] 11. [UC-11 Activity metric charts](use-cases/UC-11-activity-metric-charts.md)
+- [ ] 12. [UC-12 Exercise weight charts](use-cases/UC-12-exercise-weight-charts.md)
 
 ### Deferred
 The user will add more use cases once the list above is implemented. These earlier ideas have no use case yet:
 - Rest between sets
 - Previous-session hints while logging
-- Per-exercise progression charts, previous-session comparison, session-to-session comparison and a dashboard
+- Previous-session comparison, session-to-session comparison and a dashboard (per-exercise weight charts are UC-12)
 - Views for other activity types (running, walking, cycling)
 - Data export and backup
 - Planned workout image import

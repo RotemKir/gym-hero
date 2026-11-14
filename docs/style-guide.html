@@ -12,8 +12,12 @@
     --panel: #e8f1fb; --text: #0b1d33; --line: #102f55;
     --accent: #2a72c3; --accent-d: #1b5aa6; --onaccent: #ffffff; --line-light: #9cc9f5;
     --gold: #f4c542; --muted: #4a6584;
+    --panel-2: #d9e7f6; --rule: #c7d7ea; --chartbg: #f7fbff; --dither-blue: #6fa8e0; --disabled-lip: #a9b8c9;
+    --bad: #b3261e; --bad-dark: #4d1411; --bad-light: #f1a9a3; --confirm: #2e9e5e;
     --font-pixel: 'Jersey 25', 'Courier New', monospace;
     --step: 3px;
+    --corners: polygon(0 var(--step), var(--step) var(--step), var(--step) 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step), 100% calc(100% - var(--step)), calc(100% - var(--step)) calc(100% - var(--step)), calc(100% - var(--step)) 100%, var(--step) 100%, var(--step) calc(100% - var(--step)), 0 calc(100% - var(--step)));
+    --corners-small: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
   }
   * { box-sizing: border-box; }
   body {
@@ -51,6 +55,66 @@
 
   .layout { display: grid; gap: 1.25rem; }
   .layout .panel { display: block; }
+
+  /* Controls. Mirrors web/src/ui/components.css, lists.css and sets.css, so change both together.
+     A state class (.hover, .pressed, .focus, .disabled) forces a state for display. Real hover and press also work here. */
+  .ui { font-family: var(--font-pixel); letter-spacing: .08em; word-spacing: .1em; line-height: 1.35; font-size: 24px; }
+  .ui-surface { display: flex; flex-wrap: wrap; gap: 1.25rem 1.75rem; align-items: flex-start; padding: 1rem 1rem 1.25rem; background: var(--panel); color: var(--text); border: 3px solid var(--line); }
+  .ui-surface.on-accent { background: var(--accent); }
+  .ui-fig { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+  .ui-cap { font: 12px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0; opacity: .8; max-width: 14rem; }
+  .ui-surface:not(.on-accent) .ui-cap { color: var(--text); }
+  .ui-surface.on-accent .ui-cap { color: var(--onaccent); }
+  .ui-pad { padding-bottom: 4px; }
+
+  /* Button: a frame, a face and a 6px lip. */
+  .ui-btn { display: inline-block; padding: var(--step); background: var(--accent-d); clip-path: var(--corners); border: 0; font: inherit; font-size: 20px; letter-spacing: inherit; color: var(--text); cursor: pointer; transition: transform 50ms; }
+  .ui-btn > span { display: block; padding: .4rem 1rem calc(.4rem + 6px); background: var(--panel); box-shadow: inset 0 -6px 0 var(--line-light); color: inherit; white-space: nowrap; }
+  .ui-btn.hover > span, .ui-btn:not(.disabled):hover > span { background: var(--panel-2); }
+  .ui-btn.pressed, .ui-btn:not(.disabled):active { transform: translateY(3px); }
+  .ui-btn.pressed > span, .ui-btn:not(.disabled):active > span { background: var(--panel-2); box-shadow: inset 0 3px 0 var(--line-light); }
+  .ui-btn.focus { background: var(--accent); }
+  .ui-btn.focus > span { box-shadow: inset 0 -6px 0 var(--accent); }
+  .on-accent .ui-btn.focus { background: var(--onaccent); }
+  .ui-btn.current > span, .ui-btn.current:hover > span { background: var(--accent); color: var(--onaccent); }
+  .ui-btn.disabled { background: var(--muted); cursor: not-allowed; }
+  .ui-btn.disabled > span { background: var(--rule); color: var(--muted); box-shadow: inset 0 -6px 0 var(--disabled-lip); }
+  .ui-btn.busy { cursor: progress; }
+
+  /* Icon button: a square button with a pixel glyph. */
+  .ui-ibtn { width: 2.25rem; height: 2.25rem; padding: var(--step); }
+  .ui-ibtn > span { display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 0 6px; }
+  .ui-ibtn.disabled { opacity: .35; }
+  .ui-glyph { display: block; fill: currentColor; shape-rendering: crispEdges; }
+  .ui-ibtn > .g-menu { color: var(--accent-d); } .ui-ibtn > .g-remove { color: var(--bad); } .ui-ibtn > .g-confirm { color: var(--confirm); }
+
+  /* Text input: square frame, dither band, white face. */
+  .ui-in { display: inline-block; padding: var(--step); background: var(--accent-d); }
+  .ui-in > i { display: block; font-style: normal; padding: var(--step); background: conic-gradient(var(--dither-blue) 25%, #fff 0 50%, var(--dither-blue) 0 75%, #fff 0) 0 0 / 6px 6px, #fff; }
+  .ui-in input, .ui-in .ui-dd { display: flex; align-items: center; width: 12rem; height: calc(3.25rem - 18px); padding: 0 .75rem; border: 0; border-radius: 0; outline: none; background: #fff; color: var(--text); font: inherit; font-size: 24px; letter-spacing: inherit; text-align: left; }
+  .ui-in input::placeholder { color: var(--muted); opacity: 1; }
+  .ui-in.focus, .ui-in:focus-within { background: var(--accent); }
+  .ui-in.invalid input, .ui-in.invalid .ui-dd { box-shadow: inset 0 0 0 var(--step) var(--bad); }
+  .ui-in input:disabled { background: var(--panel-2); color: var(--muted); cursor: not-allowed; }
+  .ui-in input.num { width: 5rem; text-align: right; }
+  .ui-in .ui-dd { cursor: pointer; }
+  .ui-err { margin: 0; color: var(--bad); font-size: 18px; }
+
+  /* Dropdown: the field is a button that opens a popup in the panel border style. */
+  .ui-dd-row { display: flex; align-items: center; gap: .5rem; }
+  .ui-popup { display: block; margin-top: .25rem; padding: var(--step); background: var(--line); clip-path: var(--corners); }
+  .ui-popup > div { padding: var(--step); background: var(--line-light); }
+  .ui-popup > div > div { padding: var(--step); background: var(--accent-d); }
+  .ui-menu { display: flex; flex-direction: column; gap: .2rem; min-width: 12rem; padding: .4rem .6rem; background: var(--chartbg); color: var(--text); }
+  .ui-opt { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+
+  /* Checkbox: a small keycap, drawn with inset shadows. */
+  .ui-cb { display: block; flex: none; appearance: none; width: 2.25rem; height: 2.25rem; margin: 0; padding: 9px; background-color: var(--panel); box-shadow: inset 0 0 0 3px var(--accent-d), inset 0 -9px 0 var(--line-light); clip-path: var(--corners-small); cursor: pointer; }
+  .ui-cb.hover, .ui-cb:hover:not(:disabled) { background-color: var(--panel-2); }
+  .ui-cb.pressed, .ui-cb:active:not(:disabled) { background-color: var(--panel-2); box-shadow: inset 0 0 0 3px var(--accent-d), inset 0 6px 0 var(--line-light); transform: translateY(3px); }
+  .ui-cb:checked::before { content: ''; display: block; width: 16px; height: 14px; margin: -1px 1px 5px; background: var(--confirm); mask: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 7%27 shape-rendering=%27crispEdges%27%3E%3Crect x=%270%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%271%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%272%27 y=%275%27 width=%271%27 height=%272%27/%3E%3Crect x=%273%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%274%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%275%27 y=%272%27 width=%271%27 height=%272%27/%3E%3Crect x=%276%27 y=%271%27 width=%271%27 height=%272%27/%3E%3Crect x=%277%27 y=%270%27 width=%271%27 height=%272%27/%3E%3C/svg%3E') center / 100% 100% no-repeat; }
+  .ui-cb.focus, .ui-cb:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--accent), inset 0 -9px 0 var(--accent); }
+  .ui-cb:disabled { background-color: var(--rule); box-shadow: inset 0 0 0 3px var(--muted), inset 0 -9px 0 var(--disabled-lip); cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -72,7 +136,7 @@
   </div>
 
   <h2>Panel border</h2>
-  <p class="note">Every box has three 3px rings with stepped corners: navy <code>--line</code> outside, light blue <code>--line-light</code> in the middle, deep blue <code>--accent-d</code> inside, then the body. No drop shadow. Built by <code>web/src/ui/Panel.tsx</code>. The logo panel uses the accent body, content panels the pale <code>--panel</code> body.</p>
+  <p class="note">Every panel has three 3px rings with stepped corners: navy <code>--line</code> outside, light blue <code>--line-light</code> in the middle, deep blue <code>--accent-d</code> inside, then the body. No drop shadow. Built by <code>web/src/ui/Panel.tsx</code>. The logo panel uses the accent body, content panels the pale <code>--panel</code> body.</p>
   <div class="panel"><div class="panel-mid"><div class="panel-inner"><div class="panel-body"><h3>Server status</h3><pre>{"status":"ok"}</pre></div></div></div></div>
 
   <h2>Layout</h2>
@@ -86,14 +150,86 @@
   <p class="note">Jersey 25 for all text (letter-spacing .08em, word-spacing .1em, line-height 1.35). Inter is no longer used. See docs/design-brief.md.</p>
 
   <h2>Palette additions</h2>
-  <p class="note">The Sapphire palette from the design brief plus <code>--line-light</code>, used only for the middle ring of panel borders.</p>
+  <p class="note">The Sapphire palette from the design brief plus three extra colours: <code>--line-light</code> (the middle ring of panel borders and the lip of a button), <code>--dither-blue</code> (the dither band of an input) and <code>--disabled-lip</code> (the grey lip of a disabled button).</p>
   <div class="swatches">
     <div class="sw"><i style="background:var(--line)"></i>--line #102f55</div>
     <div class="sw"><i style="background:var(--line-light)"></i>--line-light #9cc9f5</div>
     <div class="sw"><i style="background:var(--accent-d)"></i>--accent-d #1b5aa6</div>
     <div class="sw"><i style="background:var(--accent)"></i>--accent #2a72c3</div>
     <div class="sw"><i style="background:var(--panel)"></i>--panel #e8f1fb</div>
+    <div class="sw"><i style="background:var(--dither-blue)"></i>--dither-blue #6fa8e0</div>
+    <div class="sw"><i style="background:var(--disabled-lip)"></i>--disabled-lip #a9b8c9</div>
   </div>
+
+  <h2>Buttons</h2>
+  <p class="note">A pale keycap: a 3px <code>--accent-d</code> frame with stepped corners, a <code>--panel</code> face and a 6px <code>--line-light</code> lip. Hover turns the face <code>--panel-2</code>. A press moves the button 3px down and the lip to the top edge. Keyboard focus recolours the frame and lip to <code>--accent</code>, and the frame to white on the accent blue of the title panel and navigation. Disabled has a grey face, a grey lip and a muted frame. The button of the current page is accent blue with white text. While its action runs, a button is disabled and shows a progress cursor. Hover and press work on the samples below.</p>
+  <div class="ui ui-surface" id="buttons"></div>
+  <div class="ui ui-surface on-accent" id="buttons-accent" style="margin-top:12px"></div>
+
+  <h2>Icon buttons</h2>
+  <p class="note">A square button of 2.25rem (2.75rem on a coarse pointer) with a pixel glyph centred above the lip. The glyph takes its colour from the text: <code>--accent-d</code> for the item menu, <code>--bad</code> for the minus and <code>--confirm</code> for the check. A disabled icon button is 35% opaque as a whole, with no hover or press effect.</p>
+  <div class="ui ui-surface" id="icon-buttons"></div>
+
+  <h2>Text inputs</h2>
+  <p class="note">A recessed field: square corners, a 3px <code>--accent-d</code> border, a 3px dither band (a checkerboard of <code>--dither-blue</code> and white) and a white face. Text is left-aligned, and number inputs are right-aligned. Keyboard focus turns the border <code>--accent</code>. An invalid input gets a <code>--bad</code> inset border and an error message. A disabled or locked input has a <code>--panel-2</code> face and muted text. An input has no hover change.</p>
+  <div class="ui ui-surface" id="inputs"></div>
+
+  <h2>Dropdowns</h2>
+  <p class="note">The field is a button in the input frame with the item menu button on its right. A press on either one opens the popup, which uses the panel border style, has a <code>--chartbg</code> face and sits 0.25rem under the field. The options use the checkbox below. The field takes the same focus and invalid looks as a text input.</p>
+  <div class="ui ui-surface" id="dropdowns" style="min-height:17rem"></div>
+
+  <h2>Checkboxes</h2>
+  <p class="note">A small keycap of 2.25rem with 2px stepped corners, drawn like a button: a <code>--accent-d</code> frame, a <code>--panel</code> face and a 9px <code>--line-light</code> lip. Checked shows the green pixel check. Hover turns the face <code>--panel-2</code>, and a press sinks the box onto its lip. Keyboard focus turns the frame and lip <code>--accent</code>. Disabled has a grey face, frame and lip, and the check stays visible when it is ticked.</p>
+  <div class="ui ui-surface" id="checkboxes"></div>
 </main>
+<script>
+  // Builds the state samples so each state is written once. The classes are defined in the style block above.
+  var CELLS = {
+    caret: [6, 3, [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[1,1],[2,1],[3,1],[4,1],[2,2],[3,2]]],
+    minus: [7, 2, [0,1,2,3,4,5,6].flatMap(function (x) { return [[x,0],[x,1]]; })],
+    check: [8, 7, [3,4,5,4,3,2,1,0].flatMap(function (top, x) { return [[x,top],[x,top+1]]; })]
+  };
+  function glyph(kind) {
+    var g = CELLS[kind];
+    return '<svg class="ui-glyph" viewBox="0 0 ' + g[0] + ' ' + g[1] + '" width="' + g[0] * 2 + '" height="' + g[1] * 2 + '" aria-hidden="true">' +
+      g[2].map(function (c) { return '<rect x="' + c[0] + '" y="' + c[1] + '" width="1" height="1"/>'; }).join('') + '</svg>';
+  }
+  var STATES = [['Normal', ''], ['Hover', 'hover'], ['Pressed', 'pressed'], ['Keyboard focus', 'focus'], ['Disabled', 'disabled']];
+  function fig(cap, html) { return '<div class="ui-fig"><div class="ui-pad">' + html + '</div><span class="ui-cap">' + cap + '</span></div>'; }
+  function btn(text, cls) { return '<button type="button" class="ui-btn ' + cls + '"' + (/disabled/.test(cls) ? ' disabled' : '') + '><span>' + text + '</span></button>'; }
+  function ibtn(kind, cls) { return '<button type="button" class="ui-btn ui-ibtn ' + cls + '"' + (/disabled/.test(cls) ? ' disabled' : '') + ' aria-label="' + kind + '"><span class="g-' + kind + '">' + glyph(kind === 'menu' ? 'caret' : kind === 'remove' ? 'minus' : 'check') + '</span></button>'; }
+  function input(cls, attrs) { return '<span class="ui-in ' + cls + '"><i><input type="text" ' + attrs + '></i></span>'; }
+  function field(cls, text) { return '<span class="ui-in ' + cls + '"><i><span class="ui-dd">' + text + '</span></i></span>'; }
+  function cb(cls, attrs) { return '<input type="checkbox" class="ui-cb ' + cls + '" ' + attrs + ' aria-label="checkbox">'; }
+  function put(id, html) { document.getElementById(id).innerHTML = html; }
+
+  put('buttons', STATES.map(function (s) { return fig(s[0], btn('Reset filters', s[1])); }).join('') +
+    fig('Current page (navigation)', btn('Activities', 'current')) +
+    fig('Busy (disabled, progress cursor)', btn('Sync', 'disabled busy')));
+  put('buttons-accent', fig('Normal on the title panel', btn('Sync', '')) + fig('Keyboard focus on the title panel', btn('Sync', 'focus')));
+  put('icon-buttons', ['menu', 'remove', 'confirm'].map(function (k) {
+    return '<div class="ui-fig"><div style="display:flex;gap:1.25rem">' + STATES.map(function (s) { return fig(s[0], ibtn(k, s[1])); }).join('') + '</div><span class="ui-cap">' +
+      (k === 'menu' ? 'Item menu (caret)' : k === 'remove' ? 'Remove (minus)' : 'Confirm (check)') + '</span></div>';
+  }).join(''));
+  put('inputs',
+    fig('Normal', input('', 'value="15/10/2026" aria-label="date"')) +
+    fig('Placeholder', input('', 'placeholder="Type to search" aria-label="search"')) +
+    fig('Keyboard focus', input('focus', 'value="Bench press" aria-label="focus"')) +
+    fig('Invalid, with its message', input('invalid', 'value="32/13/2026" aria-label="invalid"') + '<p class="ui-err">Enter a valid date.</p>') +
+    fig('Disabled or locked', input('', 'value="3" disabled aria-label="locked"')) +
+    fig('Number, right-aligned', input('', 'class="num" value="12" aria-label="number"')));
+  var menu = '<div class="ui-popup"><div><div><div class="ui-menu">' +
+    ['Indoor cardio', 'Running', 'Strength training', 'Walking'].map(function (t, i) { return '<label class="ui-opt">' + cb('', i === 1 ? 'checked' : '') + t + '</label>'; }).join('') + '</div></div></div></div>';
+  put('dropdowns',
+    fig('Closed', '<div class="ui-dd-row">' + field('', 'Choose types') + ibtn('menu', '') + '</div>') +
+    fig('Keyboard focus', '<div class="ui-dd-row">' + field('focus', 'Choose types') + ibtn('menu', 'focus') + '</div>') +
+    fig('Open, with the popup', '<div class="ui-dd-row">' + field('', 'Choose types') + ibtn('menu', 'pressed') + '</div>' + menu) +
+    fig('Invalid', '<div class="ui-dd-row">' + field('invalid', '15/10/2026') + ibtn('menu', '') + '</div><p class="ui-err">From is after To.</p>') +
+    fig('Disabled menu button', '<div class="ui-dd-row">' + field('', 'Choose types') + ibtn('menu', 'disabled') + '</div>'));
+  put('checkboxes',
+    fig('Unchecked', cb('', '')) + fig('Hover', cb('hover', '')) + fig('Pressed', cb('pressed', '')) +
+    fig('Keyboard focus', cb('focus', '')) + fig('Checked', cb('', 'checked')) + fig('Checked, hover', cb('hover', 'checked')) +
+    fig('Disabled', cb('', 'disabled')) + fig('Disabled, checked', cb('', 'disabled checked')));
+</script>
 </body>
 </html>

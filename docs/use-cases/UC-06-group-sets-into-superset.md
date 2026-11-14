@@ -58,8 +58,8 @@ The sketch was temporary and is deleted. The decisions below are the durable rec
 - The status message in the empty panel reads Saved, Grouped, Ungrouped, Removed or "Removed, superset dissolved". It fades after about two seconds. (Decision 0006 replaced these with the save status in the tab row. See UC-03.)
 
 ### Checkbox
-- A square box in the three-ring style, 2.25rem wide, with a `--chartbg` face. It has no tick.
-- Hover turns the face `--line-light`. Checked shows the green check of the confirm button on the same face.
+- A small keycap, 2.25rem wide, styled like a button with a frame, a face and a lip. It has no tick.
+- Hover turns the face `--panel-2`. Checked shows the green check of the confirm button.
 - Keyboard focus turns the outer ring `--input-focus-ring-color`. A disabled box is 35% opaque with `cursor: not-allowed`.
 - The accessible name is "Select set N".
 

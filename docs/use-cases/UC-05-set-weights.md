@@ -31,7 +31,7 @@ The approved sketch is `docs/use-cases/UC-05-sketch.html`. Git ignores it, and i
 - The popup is 50rem wide at most, up from 46rem. The right column is 17rem wide, up from 13.5rem, so the "Weight (kg)" label fits on one line.
 - The right column holds five rows in this order: Rounds, Reps, Time (s), Weight (kg) and Weights.
 - Weight (kg) is a text input of the same size as the other fields. It takes a decimal point.
-- Weights is a pill toggle with "1" on the left and "2" on the right. It sits inside the three-ring input frame and is as wide as the other inputs. The knob slides between the two sides over 0.15s. The side that is selected has an `--accent` face and a white label.
+- Weights is a pill toggle with "1" on the left and "2" on the right. It sits inside the input frame and is as wide as the other inputs. The knob slides between the two sides over 0.15s. The side that is selected has an `--accent` face and a white label.
 - The pill is disabled while the weight field is empty. Entering a weight enables it, with "1" selected.
 - The pill is a button with `role="switch"`, so Tab reaches it and Enter or Space flips it.
 - The popup stays as tall as before and does not clip the five rows.

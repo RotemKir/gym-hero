@@ -240,21 +240,18 @@
 }
 
 .set-exercise:hover .input-ring,
-.set-exercise:focus-visible .input-ring,
-.set-exercise-new .input-ring {
-  background: var(--line);
+.set-exercise:focus-visible .input-ring {
+  background: var(--input-border-color);
 }
 
 .set-exercise:hover .input-ring-middle,
-.set-exercise:focus-visible .input-ring-middle,
-.set-exercise-new .input-ring-middle {
-  background: var(--line-light);
+.set-exercise:focus-visible .input-ring-middle {
+  background: var(--input-band);
 }
 
 .set-exercise:hover .input-ring-inner,
-.set-exercise:focus-visible .input-ring-inner,
-.set-exercise-new .input-ring-inner {
-  background: var(--accent-d);
+.set-exercise:focus-visible .input-ring-inner {
+  background: var(--input-face-color);
 }
 
 .set-exercise:focus-visible .input-ring {
@@ -262,30 +259,25 @@
 }
 
 .set-exercise:hover .set-exercise-text,
-.set-exercise:focus-visible .set-exercise-text,
-.set-exercise-new .set-exercise-text {
-  background: var(--chartbg);
-}
-
-.set-exercise-new .set-exercise-name {
-  color: var(--muted);
+.set-exercise:focus-visible .set-exercise-text {
+  background: var(--input-face-color);
 }
 
 @media (hover: none) {
   .set-exercise .input-ring {
-    background: var(--line);
+    background: var(--input-border-color);
   }
 
   .set-exercise .input-ring-middle {
-    background: var(--line-light);
+    background: var(--input-band);
   }
 
   .set-exercise .input-ring-inner {
-    background: var(--accent-d);
+    background: var(--input-face-color);
   }
 
   .set-exercise .set-exercise-text {
-    background: var(--chartbg);
+    background: var(--input-face-color);
   }
 }
 
@@ -337,6 +329,11 @@
   font-size: var(--text-label);
 }
 
+/* The number's negative margin suits a name with its own padding, so the button needs room of its own. */
+.set-panel-new .button {
+  margin-left: 1.5rem;
+}
+
 /* Square button with a pixel glyph. It is the same size as the select checkbox. */
 .icon-button {
   flex: none;
@@ -355,7 +352,7 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  padding: 0;
+  padding: 0 0 calc(2 * var(--border-step));
   color: var(--message-error-color);
 }
 
@@ -570,7 +567,7 @@
   flex-direction: column;
   gap: 0.75rem;
   box-sizing: content-box;
-  width: 26rem;
+  width: auto;
   padding-left: 1.25rem;
   border-left: var(--border-step) solid var(--rule);
 }
@@ -591,7 +588,7 @@
 .set-field-input {
   width: 5rem;
   padding: 0 0.6rem;
-  text-align: center;
+  text-align: right;
 }
 
 /* The Weights switch (UC-05). The knob slides under the label of the side that is selected. */
@@ -603,7 +600,7 @@
   height: calc(var(--control-height) - 6 * var(--border-step));
   padding: 0;
   border: 0;
-  background: var(--chartbg);
+  background: var(--input-face-color);
   color: var(--data-label-color);
   font: inherit;
   font-size: var(--text-data);
@@ -687,11 +684,6 @@
     border-top: var(--border-step) solid var(--rule);
     border-left: 0;
   }
-}
-
-/* The empty panel's button always shows its frame, so hover changes the face instead. */
-.set-exercise-new:hover .set-exercise-text {
-  background: var(--button-face-hover-color);
 }
 
 /* Superset rounds and time (UC-07). The header text is a button, built on the exercise button. */
@@ -811,10 +803,4 @@
 
 .item-menu-item-remove .item-menu-icon {
   color: var(--bad);
-}
-
-/* The empty panel's button sits so that its text lines up with the names above, not its frame. The
-   offset is the frame's three rings plus the padding of the text. */
-.set-exercise-new {
-  margin-left: calc(3 * var(--border-step) + 0.6rem);
 }

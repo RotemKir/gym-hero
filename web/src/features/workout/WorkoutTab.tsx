@@ -15,8 +15,7 @@ import {
   type WorkoutItem,
   type WorkoutSet,
 } from '@gym-hero/shared';
-import { Button } from '../../ui/Button.tsx';
-import { InputFrame } from '../../ui/InputFrame.tsx';
+import { Button, ButtonRings } from '../../ui/Button.tsx';
 import { formatDateTime } from '../../ui/format.ts';
 import { Panel } from '../../ui/Panel.tsx';
 import { ItemMenu, type MenuEntry } from './ItemMenu.tsx';
@@ -339,16 +338,12 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
               <span className="set-number">#{sets.length + 1}</span>
               <button
                 type="button"
-                className="set-exercise set-exercise-new"
+                className="button"
                 aria-haspopup="dialog"
                 aria-label={`Add set ${sets.length + 1}`}
                 onClick={() => setEditing(null)}
               >
-                <InputFrame>
-                  <span className="set-exercise-text">
-                    <span className="set-exercise-name">Add a set</span>
-                  </span>
-                </InputFrame>
+                <ButtonRings>Add a set</ButtonRings>
               </button>
             </Panel>
           </li>

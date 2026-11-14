@@ -154,24 +154,25 @@
   gap: 0.5rem;
 }
 
+/* An input is recessed: square corners, one dark border, a shaded band inside it and a white face.
+   Panels and buttons are raised with stepped corners and three rings. */
 .input-ring,
 .input-ring-middle,
 .input-ring-inner {
   display: block;
   padding: var(--border-step);
-  clip-path: var(--stepped-corners);
 }
 
 .input-ring {
-  background: var(--line);
+  background: var(--input-border-color);
 }
 
 .input-ring-middle {
-  background: var(--line-light);
+  background: var(--input-band);
 }
 
 .input-ring-inner {
-  background: var(--accent-d);
+  background: var(--input-face-color);
 }
 
 .input-ring:focus-within {
@@ -194,8 +195,8 @@
 .filter-bar .button-face {
   display: flex;
   align-items: center;
-  height: calc(var(--control-height) - 6 * var(--border-step));
-  padding: 0 1.25rem;
+  height: calc(var(--control-height) - 2 * var(--border-step));
+  padding: 0 1.25rem calc(2 * var(--border-step));
   font-size: var(--text-data);
 }
 

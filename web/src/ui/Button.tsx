@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-// The button border uses the same three rings as a panel, so a link and a button can share it.
+// The button frame, face and lip are styled in components.css, so a link and a button can share them.
 export function ButtonRings({ children }: { children: ReactNode }) {
   return (
     <span className="button-ring-middle">

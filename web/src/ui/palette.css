@@ -16,7 +16,9 @@
   --muted: #4a6584;
   --rule: #c7d7ea;
   --chartbg: #f7fbff;
-  --line-light: #9cc9f5; /* middle ring of borders and the button hover face */
+  --line-light: #9cc9f5; /* middle ring of panel borders and the lip of a button */
+  --dither-blue: #6fa8e0; /* the dither band of an input */
+  --disabled-lip: #a9b8c9; /* the grey lip of a disabled button */
   --good: #17704b;
   --bad: #b3261e;
   --bad-dark: #4d1411; /* outer ring of the error toast */

@@ -55,7 +55,7 @@ The approved sketch is `docs/use-cases/UC-07-sketch.html`. Git ignores it and th
 ### Set popup, locked field
 - When the set is inside a superset that has rounds, the Rounds field is disabled and shows the superset's rounds. The same holds for Time and the superset's time.
 - A note, "Set by the superset", sits to the right of the locked input in `--muted`. The input has `aria-describedby` for the note.
-- The popup is wider to make room, 60rem at most, and its fields column is 26rem.
+- The popup is wider to make room, 60rem at most, and its fields column is as wide as its content.
 - A locked value is never sent. The save leaves the set's own rounds or time empty.
 
 ## API

@@ -1,12 +1,9 @@
 /* Component styles. Class names follow the table in docs/design-brief.md. */
 
-/* Three stepped-corner rings (navy, light blue, deep blue) shared by panels and buttons. */
+/* Three stepped-corner rings (navy, light blue, deep blue) of a panel. */
 .panel,
 .panel-ring-middle,
-.panel-ring-inner,
-.button,
-.button-ring-middle,
-.button-ring-inner {
+.panel-ring-inner {
   display: block;
   padding: var(--border-step);
   clip-path: var(--stepped-corners);
@@ -20,7 +17,7 @@
   border: 0;
   border-radius: 0;
   outline: none;
-  background: var(--chartbg);
+  background: var(--input-face-color);
   color: var(--text);
   font: inherit;
   font-size: var(--text-data);
@@ -28,18 +25,15 @@
   text-align: left;
 }
 
-.panel,
-.button {
+.panel {
   background: var(--line);
 }
 
-.panel-ring-middle,
-.button-ring-middle {
+.panel-ring-middle {
   background: var(--line-light);
 }
 
-.panel-ring-inner,
-.button-ring-inner {
+.panel-ring-inner {
   background: var(--accent-d);
 }
 
@@ -74,9 +68,13 @@
   gap: 0.75rem;
 }
 
-/* Buttons: a ring border around a face. Hover lightens the face and a press moves the button. */
+/* Buttons are a pale keycap: a deep blue frame, a face and a thick light blue lip under the face.
+   Panels have three rings, so a button never looks like one. The two inner spans only keep the markup. */
 .button {
   display: inline-block;
+  padding: var(--border-step);
+  background: var(--button-frame-color);
+  clip-path: var(--stepped-corners);
   border: 0;
   color: inherit;
   font: inherit;
@@ -86,9 +84,15 @@
   transition: transform 50ms;
 }
 
+.button-ring-middle,
+.button-ring-inner {
+  display: block;
+}
+
 .button-face {
   display: block;
-  padding: 0.4rem 1rem;
+  padding: 0.4rem 1rem calc(0.4rem + 2 * var(--border-step));
+  box-shadow: inset 0 calc(-2 * var(--border-step)) 0 var(--button-lip-color);
   background: var(--button-face-color);
   color: var(--text);
   font-size: var(--text-button);
@@ -100,17 +104,23 @@
 }
 
 .button:active:not(:disabled, [aria-disabled='true']) {
-  transform: translate(var(--button-press-offset), var(--button-press-offset));
+  transform: translateY(var(--button-press-offset));
 }
 
+/* The lip moves to the top edge, as if the key sank onto it. */
 .button:active:not(:disabled, [aria-disabled='true']) .button-face {
   background: var(--button-face-pressed-color);
+  box-shadow: inset 0 var(--border-step) 0 var(--button-lip-color);
 }
 
-/* An outline would be cut off by the clip-path, so keyboard focus recolours the outer ring. */
+/* An outline would be cut off by the clip-path, so keyboard focus recolours the frame and the lip. */
 .button:focus-visible {
   outline: none;
   background: var(--button-focus-ring-color);
+}
+
+.button:focus-visible .button-face {
+  box-shadow: inset 0 calc(-2 * var(--border-step)) 0 var(--button-focus-ring-color);
 }
 
 /* White shows on the accent title panel and the navigation, and vanishes on a light panel. */
@@ -120,6 +130,7 @@
 }
 
 .button:disabled {
+  background: var(--disabled-frame-color);
   cursor: not-allowed;
 }
 
@@ -129,11 +140,14 @@
 
 .button:disabled .button-face {
   background: var(--disabled-face-color);
+  box-shadow: inset 0 calc(-2 * var(--border-step)) 0 var(--disabled-lip-color);
   color: var(--disabled-text-color);
 }
 
+/* The selector is as specific as the hover and press rules, so white text never lands on a pale face. */
 .button-current .button-face,
-.button-current:hover .button-face {
+.button-current:hover:not(:disabled, [aria-disabled='true']) .button-face,
+.button-current:active:not(:disabled, [aria-disabled='true']) .button-face {
   background: var(--button-face-current-color);
   color: var(--onaccent);
 }
@@ -264,7 +278,8 @@
   font-size: var(--text-data);
 }
 
-/* The select checkbox, shared by the set rows and the type filter: a pixel box in the three-ring style with no tick. */
+/* The select checkbox, shared by the set rows and the type filter: a small keycap like a button, with the
+   frame, face and lip drawn as inset shadows. A tick shows when it is checked. */
 .select-check {
   display: block;
   flex: none;
@@ -274,13 +289,10 @@
   height: var(--touch-target);
   margin: 0;
   padding: calc(3 * var(--border-step));
-  background-color: var(--chartbg);
-  background-clip: content-box;
-  background-origin: content-box;
+  background-color: var(--button-face-color);
   box-shadow:
-    inset 0 0 0 var(--border-step) var(--line),
-    inset 0 0 0 calc(2 * var(--border-step)) var(--line-light),
-    inset 0 0 0 calc(3 * var(--border-step)) var(--accent-d);
+    inset 0 0 0 var(--border-step) var(--button-frame-color),
+    inset 0 calc(-3 * var(--border-step)) 0 var(--button-lip-color);
   clip-path: polygon(
     0 var(--border-step-small),
     var(--border-step-small) var(--border-step-small),
@@ -298,8 +310,17 @@
   cursor: pointer;
 }
 
-.select-check:hover:not(:disabled, :checked) {
-  background-color: var(--line-light);
+.select-check:hover:not(:disabled) {
+  background-color: var(--button-face-hover-color);
+}
+
+/* As on a button, the box sinks onto its lip. */
+.select-check:active:not(:disabled) {
+  background-color: var(--button-face-pressed-color);
+  box-shadow:
+    inset 0 0 0 var(--border-step) var(--button-frame-color),
+    inset 0 calc(2 * var(--border-step)) 0 var(--button-lip-color);
+  transform: translateY(var(--button-press-offset));
 }
 
 /* A ticked box shows the green check of the confirm button, as a mask so the colour is a token. */
@@ -308,7 +329,7 @@
   display: block;
   width: var(--check-glyph-width);
   height: var(--check-glyph-height);
-  margin: 2px 1px;
+  margin: -1px 1px 5px;
   background: var(--confirm-glyph-color);
   mask: url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 8 7%27 shape-rendering=%27crispEdges%27%3E%3Crect x=%270%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%271%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%272%27 y=%275%27 width=%271%27 height=%272%27/%3E%3Crect x=%273%27 y=%274%27 width=%271%27 height=%272%27/%3E%3Crect x=%274%27 y=%273%27 width=%271%27 height=%272%27/%3E%3Crect x=%275%27 y=%272%27 width=%271%27 height=%272%27/%3E%3Crect x=%276%27 y=%271%27 width=%271%27 height=%272%27/%3E%3Crect x=%277%27 y=%270%27 width=%271%27 height=%272%27/%3E%3C/svg%3E')
     center / 100% 100% no-repeat;
@@ -318,12 +339,14 @@
   outline: none;
   box-shadow:
     inset 0 0 0 var(--border-step) var(--input-focus-ring-color),
-    inset 0 0 0 calc(2 * var(--border-step)) var(--line-light),
-    inset 0 0 0 calc(3 * var(--border-step)) var(--accent-d);
+    inset 0 calc(-3 * var(--border-step)) 0 var(--input-focus-ring-color);
 }
 
 .select-check:disabled {
-  opacity: 0.35;
+  background-color: var(--disabled-face-color);
+  box-shadow:
+    inset 0 0 0 var(--border-step) var(--disabled-frame-color),
+    inset 0 calc(-3 * var(--border-step)) 0 var(--disabled-lip-color);
   cursor: not-allowed;
 }
 
@@ -395,16 +418,8 @@
   background: var(--toast-ring-outer-color);
 }
 
-.toast-close .button-ring-middle {
-  background: var(--toast-ring-middle-color);
-}
-
-.toast-close .button-ring-inner {
-  background: var(--toast-ring-inner-color);
-}
-
-.toast-close:hover .button-face {
-  background: var(--toast-ring-middle-color);
+.toast-close .button-face {
+  box-shadow: inset 0 calc(-2 * var(--border-step)) 0 var(--toast-ring-middle-color);
 }
 
 /* Keyboard focus recolours the outer ring, as on every button. */

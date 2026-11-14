@@ -46,7 +46,7 @@ The approved sketch is `docs/use-cases/UC-02-sketch.html`. Git ignores it, and i
 - A new navigation entry, Activities, replaces Home and sits before Garmin. The root path `/` redirects to `/activities`, so Activities is the default page.
 - One panel titled Activities fills the page height. The title, the filters and the pager stay in place and only the grid scrolls inside the panel. The header row of the grid is sticky.
 - The filters take three lines: Reset filters, then From and To, then the type dropdown with the chosen types as chips to its right. Each filter has its label on the left of its control. From, To and the type dropdown each have a dropdown button on their right, and share one width.
-- The controls and the Reset filters button share one height of 3.25rem (52px) with 24px text. Inputs use the button-style three-ring border, and the outer ring turns white on keyboard focus.
+- The controls and the Reset filters button share one height of 3.25rem (52px) with 24px text. Inputs use a square recessed border with a dither band, and the outer border turns `--accent` on keyboard focus. See `docs/design-brief.md`.
 - The selected types show as chips to the right of the type dropdown. With no type ticked, one muted chip shows, "All types".
 - The type menu and the calendar are popups with the panel border style.
 - The calendar is 24px text, starts the week on Monday and has a weekday header. Today has an outline, the selected day is solid, and the days between From and To are shaded. Disabled days are greyed and struck through. Its Clear date and Today links are 24px.

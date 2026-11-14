@@ -29,12 +29,29 @@
   --disabled-face-color: var(--rule);
   --disabled-text-color: var(--muted);
   --button-face-color: var(--panel);
-  --button-face-hover-color: var(--line-light);
+  --button-face-hover-color: var(--panel-2);
   --button-face-pressed-color: var(--panel-2);
+  --button-frame-color: var(--accent-d);
+  --button-lip-color: var(--line-light);
+  --disabled-frame-color: var(--muted);
+  --disabled-lip-color: var(--disabled-lip);
   --button-face-current-color: var(--accent);
   --button-focus-ring-color: var(--accent);
   --button-focus-ring-on-accent-color: var(--onaccent);
   --input-focus-ring-color: var(--accent);
+  --input-border-color: var(--accent-d);
+  --input-dither-color: var(--dither-blue);
+  --input-face-color: var(--onaccent);
+  /* The dither band of an input: a checkerboard of border-step squares. */
+  --input-band:
+    conic-gradient(
+        var(--input-dither-color) 25%,
+        var(--input-face-color) 0 50%,
+        var(--input-dither-color) 0 75%,
+        var(--input-face-color) 0
+      )
+      0 0 / calc(2 * var(--border-step)) calc(2 * var(--border-step)),
+    var(--input-face-color);
   --zone-1-color: var(--panel-2);
   --zone-2-color: var(--line-light);
   --zone-3-color: var(--accent);
@@ -83,7 +100,7 @@
   --popup-gap: 0.25rem; /* space between an input and its popup */
   --check-glyph-width: 16px;
   --check-glyph-height: 14px;
-  --button-press-offset: 2px;
+  --button-press-offset: 3px; /* a pressed button sinks onto its lip */
   --space-page: 1rem;
   --space-panel: 1rem;
   --control-height: 3.25rem; /* filter inputs, dropdown buttons and the Reset button */

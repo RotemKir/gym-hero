@@ -59,7 +59,7 @@ The approved sketch is `docs/use-cases/UC-03-sketch.html`. Git ignores it, and i
 - Loading shows "Loading..." and a failed request shows an error message in place of the list. A failed save shows its error under the list.
 
 ### Exercise picker
-- The exercise field is a button in the same three-ring frame as the filter inputs. It shows the exercise name, or the prompt "Add a set" when none is chosen. It opens a popup.
+- In a set row the exercise name opens a popup. In the empty panel a normal "Add a set" button opens the popup in add mode.
 - The popup is a modal dialog titled "Choose an exercise", with a Close button. The page behind it is inert. It has a search field and the list of all exercises, A to Z, which scrolls.
 - The search field has focus when the popup opens. The list is already full, so no typing is needed.
 - Typing filters the names that contain the text, without regard to case. An exact match comes first.

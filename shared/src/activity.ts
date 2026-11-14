@@ -92,13 +92,18 @@ const EFFECT_LEVELS = [
   'Overreaching',
 ] as const;
 
-// Garmin's 0 to 5 training effect as a word. Decimals round down.
+// Garmin's 0 to 5 training effect as a level from 0 to 5. Decimals round down.
+export function effectLevel(value: number): number {
+  return Math.min(5, Math.max(0, Math.floor(value)));
+}
+
+// Garmin's 0 to 5 training effect as a word.
 export function effectLabel(value: number | null): string | null {
   if (value === null) {
     return null;
   }
   // Not a number has no level.
-  return EFFECT_LEVELS[Math.min(5, Math.max(0, Math.floor(value)))] ?? null;
+  return EFFECT_LEVELS[effectLevel(value)] ?? null;
 }
 
 // Garmin type keys are snake_case words, for example strength_training.

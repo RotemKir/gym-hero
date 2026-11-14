@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   activityDetailResponseSchema,
   activityListResponseSchema,
+  activityMetricsResponseSchema,
   activityTypesResponseSchema,
 } from '@gym-hero/shared';
 import { activityRow } from '../../test/activity-fixtures.ts';
@@ -101,6 +102,67 @@ describe('GET /api/activities/types', () => {
     ]);
     const body = activityTypesResponseSchema.parse((await get('/api/activities/types')).json());
     expect(body.types).toEqual(['running', 'yoga']);
+  });
+});
+
+describe('GET /api/activities/metrics', () => {
+  it('answers the metric values oldest first and keeps missing values null', async () => {
+    await upsertActivities(db, [
+      activityRow({
+        garminId: 1,
+        startAt: new Date('2026-10-02T10:00:00Z'),
+        startLocal: '2026-10-02 13:00:00',
+        sweatLossMl: null,
+      }),
+      activityRow({
+        garminId: 2,
+        startAt: new Date('2026-10-01T10:00:00Z'),
+        startLocal: '2026-10-01 13:00:00',
+        rawJson: { a: 1 },
+      }),
+    ]);
+    const response = await get('/api/activities/metrics');
+    expect(response.statusCode).toBe(200);
+    const { items } = activityMetricsResponseSchema.parse(response.json());
+    expect(items.map((item) => item.startLocal)).toEqual([
+      '2026-10-01T13:00:00',
+      '2026-10-02T13:00:00',
+    ]);
+    expect(items[0]).toMatchObject({ avgHr: 139, sweatLossMl: 917, aerobicEffect: 3.8 });
+    expect(items[1]?.sweatLossMl).toBeNull();
+  });
+
+  it('is not read as an activity id', async () => {
+    expect((await get('/api/activities/metrics')).statusCode).toBe(200);
+  });
+
+  it('filters by type and dates', async () => {
+    await upsertActivities(db, [
+      activityRow({ garminId: 1, type: 'running', startLocal: '2026-10-01 08:00:00' }),
+      activityRow({
+        garminId: 2,
+        type: 'yoga',
+        startLocal: '2026-10-02 08:00:00',
+        rawJson: { a: 1 },
+      }),
+    ]);
+    const response = await get('/api/activities/metrics?types=yoga&from=2026-10-02&to=2026-10-02');
+    const { items } = activityMetricsResponseSchema.parse(response.json());
+    expect(items.map((item) => item.type)).toEqual(['yoga']);
+  });
+
+  it('answers an empty list when nothing matches', async () => {
+    expect(
+      activityMetricsResponseSchema.parse((await get('/api/activities/metrics')).json()),
+    ).toEqual({
+      items: [],
+    });
+  });
+
+  it('answers 400 when to is before from', async () => {
+    const response = await get('/api/activities/metrics?from=2026-10-02&to=2026-10-01');
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ error: { code: 'invalid_request' } });
   });
 });
 

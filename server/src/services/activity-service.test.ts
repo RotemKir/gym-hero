@@ -32,6 +32,7 @@ function fakeStore(rows: ActivityRow[]): ActivityStore & { neighbourCalls: numbe
     neighbourCalls: 0,
     list: async () => ({ rows, total: 42 }),
     types: async () => ['running', 'strength_training'],
+    metrics: async () => rows,
     find: async (id: string) => rows.find((r) => r.id === id) ?? null,
     neighbours: async () => {
       store.neighbourCalls += 1;
@@ -48,6 +49,25 @@ describe('activity service', () => {
     expect(page.total).toBe(42);
     expect(page.items).toHaveLength(1);
     expect(page.items[0]?.startLocal).toBe('2026-10-29T19:00:59');
+  });
+
+  it('maps the stored rows to metric items without the zones', async () => {
+    const items = await createActivityService(fakeStore([row()])).metrics({ types: [] });
+    expect(items).toEqual([
+      {
+        id: '00000000-0000-4000-8000-000000000001',
+        type: 'strength_training',
+        startLocal: '2026-10-29T19:00:59',
+        durationS: 3574,
+        calories: 497,
+        activeCalories: 414,
+        avgHr: 139,
+        maxHr: 179,
+        sweatLossMl: 917,
+        aerobicEffect: 3.8,
+        anaerobicEffect: 3,
+      },
+    ]);
   });
 
   it('passes the types through', async () => {

@@ -89,6 +89,15 @@ export async function listActivities(
   return { rows, total: totals?.total ?? 0 };
 }
 
+// A chart wants the whole range at once. For a single user this is a few hundred rows a year.
+export function listActivityMetrics(db: Database, match: ActivityMatch): Promise<ActivityRow[]> {
+  return db
+    .select()
+    .from(activity)
+    .where(matches(match))
+    .orderBy(asc(activity.startAt), asc(activity.id));
+}
+
 export async function listActivityTypes(db: Database): Promise<string[]> {
   const rows = await db
     .selectDistinct({ type: activity.type })

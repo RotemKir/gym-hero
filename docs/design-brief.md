@@ -4,7 +4,7 @@ Reference draft: `docs/ui-draft.html`.
 
 ## Look and feel
 - Early handheld RPG pixel style, readable first: tables and charts must stay clear.
-- Pixel flavour on chrome only: thick bordered panels and buttons with stepped corners, square chart markers, grid background.
+- Pixel flavour on chrome only: thick bordered panels and buttons with stepped corners, grid background. Charts stay plain and readable, see Charts (UC-11).
 - No Pokemon terminology or official art in the UI. Visual inspiration only.
 - No Hebrew text displayed. Hebrew in plan images is translated to English exercise names on import.
 - Streamlined first: the app interrupts the user as little as it can. Actions on a workout take effect at once, with no confirmation dialog, no undo and no action message. The only feedback is the save state. This may change later if lost data becomes a real problem.
@@ -19,7 +19,8 @@ Reference draft: `docs/ui-draft.html`.
 - `--good` #17704b (increase, success), `--bad` #b3261e (decrease, error)
 - `--bad-dark` #4d1411 and `--bad-light` #f1a9a3 (the outer and middle rings of the error toast)
 - `--confirm` #2e9e5e (the check of a confirm button). `--good` looked almost black on the pale panel, so this green is lighter.
-- `--neutral` #8a8f98 (a run in progress)
+- `--neutral` #8a8f98 (a run in progress, and the "same" icon of the chart tooltip)
+- Chart series colours (UC-11), validated with the `dataviz` skill against `--chartbg`: `--series-blue` #2a78d6, `--series-orange` #eb6834, `--series-magenta` #e87ba4, `--series-aqua` #1baf7a, `--series-yellow` #eda100, `--series-green` #008300, `--series-violet` #6250d6, `--series-red` #e34948
 
 ## Typography
 - **Jersey 25 for all text**: headings, labels, buttons, navigation, tables, values and messages. Inter is not used.
@@ -207,6 +208,19 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Remove dialog:** the picker dialog style, 30rem wide at most, titled "Remove exercise". It asks `Remove "<name>"? This cannot be undone.` with Cancel and Remove buttons at the bottom right.
 - On a phone the label sits above the field.
 
+## Charts (UC-11)
+- **Page:** Charts sits between Activities and Exercises in the navigation. One panel fills the page height. The filters stay in place and the chart scrolls under them when the window is short.
+- **Filters:** three lines. Reset filters, the type dropdown and its chips. Then From and To. Then the metric checkboxes. The type and date filters are those of the activities page.
+- **Metric picker:** a grid of select checkboxes, with columns of at least 20rem. Each option shows its line key and its name. There is no label.
+- **Chart box:** a `--chartbg` face with a 3px `--rule` border, at least 18rem tall. Grid lines are 2px `--rule` at 25, 50, 75 and 100%, and the baseline is `--muted`. The y axis has no numbers, only High and Low in `--muted`, because each line is scaled from its lowest to its highest value. The x axis runs from the first to the last activity with a 16px inset, and its labels are `dd/mm` in `--muted` and `--text-note`.
+- **Series:** one fixed colour and one fixed marker shape per metric, so a metric never changes when others are switched. Lines are 2px with rounded joins. Markers are 9px with a 2px `--chartbg` ring, and 13px at the cursor. A missing value leaves a gap in the line.
+  - The shape is the second cue next to the colour. No set of four of the eight colours passes the all-pairs floor of the `dataviz` validator, so the shape is required.
+  - Aqua, yellow and magenta are below 3:1 against `--chartbg`. The tooltip with the names and values is the visible label for them.
+- **Series order:** Duration blue and circle, Calories orange and square, Active calories magenta and diamond, Average heart rate aqua and triangle up, Maximum heart rate yellow and triangle down, Sweat loss green and plus, Aerobic effect violet and cross, Anaerobic effect red and hexagon. The colour role tokens `--metric-<name>-color` point at the `--series-*` palette colours.
+- **Cursor:** a 2px `--muted` vertical line that snaps to the nearest activity, with the markers of that activity enlarged. The chart box takes keyboard focus with a 3px `--accent-d` outline.
+- **Tooltip:** a panel with the three-ring border, at least 15rem wide, 0.5rem from the top of the chart box and beside the cursor. It never takes pointer events. The header has the date and time in `--data-value-color` and the type in `--data-label-color`. Under it a table has the line key, the name (`--text-label`, `--data-label-color`), the value (`--text-label`, `--text`, right-aligned) and a 14px change icon.
+- **Change icon:** a pixel triangle up in `--confirm` for higher, a triangle down in `--bad` for lower and a minus in `--neutral` for the same or for the first of its type, against the previous activity of the same type. It marks direction, not good or bad.
+
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
 - Only WebKit browsers draw this. Firefox gets `scrollbar-color` with the same two colours.
@@ -271,12 +285,14 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Draft notice | `workout-notice` | Above the workout list. `set-list-dimmed` dims the list while it is open. |
 | Error toast | `toast`, `toast-ring-middle`, `toast-ring-inner`, `toast-body`, `toast-message`, `toast-close` | UC-09. `toast` is the outer ring. The close button is an `icon-button`. |
 | Exercises | `exercise-search`, `exercise-table`, `exercise-row`, `exercise-detail`, `exercise-name-row`, `exercise-charts-placeholder` | UC-10. The table reuses `data-table`. The row has `tabindex="0"`. |
+| Charts | `chart-scroll`, `metric-bar`, `metric-list`, `metric-option`, `metric-key`, `chart-box`, `chart-svg`, `chart-grid`, `chart-base`, `chart-line`, `chart-mark`, `chart-cursor`, `chart-tip` | UC-11. `metric-option` is a label with a `select-check`. `chart-tip` is a panel. |
+| Chart tooltip | `tip-table`, `tip-change`, `tip-change-up`, `tip-change-down`, `tip-change-same`, `tip-change-slot` | UC-11. The change icon column. |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)
 - Dashboard: weekly stats, milestone case (8 slots) with progress bar.
 - Session view: blocks (straight sets, superset with time limit and rounds, timed finisher), change vs previous session with up/down markers.
-- Progress: per-exercise line chart (flat colours, thick line, square markers).
+- Progress: per-exercise line chart in the style of Charts (UC-11).
 - Compare sessions: side-by-side metrics table.
 - Garmin page: a status bar with three fields and a runs table (UC-01).
 - Layout must work at phone width (logging sets at the gym).

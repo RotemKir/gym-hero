@@ -2,6 +2,8 @@ import {
   activityDetailQuerySchema,
   activityDetailResponseSchema,
   activityListResponseSchema,
+  activityMetricsQuerySchema,
+  activityMetricsResponseSchema,
   activityQuerySchema,
   activityTypesResponseSchema,
   createExerciseBodySchema,
@@ -124,6 +126,16 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
         get: {
           summary: 'List the activity types that exist',
           responses: { '200': reply('The type keys', activityTypesResponseSchema) },
+        },
+      },
+      '/api/activities/metrics': {
+        get: {
+          summary: 'List the metric values of every matching activity, oldest first',
+          parameters: queryParameters(activityMetricsQuerySchema),
+          responses: {
+            '200': reply('The activities with their metrics', activityMetricsResponseSchema),
+            '400': failure('The filters are not valid'),
+          },
         },
       },
       '/api/activities/{id}': {

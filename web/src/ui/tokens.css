@@ -52,6 +52,22 @@
       )
       0 0 / calc(2 * var(--border-step)) calc(2 * var(--border-step)),
     var(--input-face-color);
+  /* One fixed colour per metric of the charts page. */
+  --metric-duration-color: var(--series-blue);
+  --metric-calories-color: var(--series-orange);
+  --metric-active-calories-color: var(--series-magenta);
+  --metric-avg-hr-color: var(--series-aqua);
+  --metric-max-hr-color: var(--series-yellow);
+  --metric-sweat-loss-color: var(--series-green);
+  --metric-aerobic-effect-color: var(--series-violet);
+  --metric-anaerobic-effect-color: var(--series-red);
+  --chart-grid-color: var(--rule);
+  --chart-axis-color: var(--muted);
+  --chart-cursor-color: var(--muted);
+  --chart-focus-ring-color: var(--accent-d);
+  --change-up-color: var(--confirm);
+  --change-down-color: var(--bad);
+  --change-same-color: var(--neutral);
   --zone-1-color: var(--panel-2);
   --zone-2-color: var(--line-light);
   --zone-3-color: var(--accent);
@@ -97,6 +113,8 @@
   --rule-width: 2px; /* rules between rows, under weekdays and above picker rows */
   --scrollbar-size: 18px;
   --zone-bar-width: 6px; /* colour bar above a zone row */
+  --chart-line-width: 2px;
+  --chart-min-height: 18rem;
   --popup-gap: 0.25rem; /* space between an input and its popup */
   --check-glyph-width: 16px;
   --check-glyph-height: 14px;

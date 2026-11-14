@@ -1,0 +1,179 @@
+/* Charts page (UC-11). Colours come from role tokens, see tokens.css. */
+
+.metric-bar {
+  align-items: flex-start;
+}
+
+.metric-list {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 0.4rem 1.25rem;
+}
+
+.metric-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  font-size: var(--text-data);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.metric-key {
+  display: block;
+  flex: none;
+}
+
+.metric-key-line {
+  stroke-width: var(--chart-line-width);
+}
+
+.chart-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.chart-scroll > .empty-state {
+  margin-top: 0.5rem;
+}
+
+.chart-box {
+  position: relative;
+  flex: 1 0 var(--chart-min-height);
+  border: var(--border-step) solid var(--chart-grid-color);
+  background: var(--chartbg);
+  touch-action: pan-y;
+}
+
+.chart-box:focus-visible {
+  outline: var(--border-step) solid var(--chart-focus-ring-color);
+  outline-offset: 0;
+}
+
+.chart-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chart-svg text {
+  fill: var(--chart-axis-color);
+  font-family: var(--font-pixel);
+  font-size: var(--text-note);
+  letter-spacing: 0.04em;
+}
+
+.chart-grid {
+  stroke: var(--chart-grid-color);
+  stroke-width: var(--rule-width);
+  shape-rendering: crispedges;
+}
+
+.chart-base {
+  stroke: var(--chart-axis-color);
+  stroke-width: var(--rule-width);
+  shape-rendering: crispedges;
+}
+
+.chart-line {
+  fill: none;
+  stroke-width: var(--chart-line-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-mark {
+  stroke: var(--chartbg);
+  stroke-width: 2px;
+  paint-order: stroke;
+}
+
+.chart-cursor {
+  stroke: var(--chart-cursor-color);
+  stroke-width: var(--rule-width);
+  shape-rendering: crispedges;
+}
+
+/* Beside the cursor, and never in the way of the pointer. */
+.chart-tip {
+  position: absolute;
+  top: 0.5rem;
+  z-index: 4;
+  min-width: 15rem;
+  pointer-events: none;
+}
+
+.chart-tip .panel-body {
+  padding: 0.4rem 0.7rem;
+}
+
+.tip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+.tip-date {
+  color: var(--data-value-color);
+  font-size: var(--text-data);
+}
+
+.tip-type {
+  color: var(--data-label-color);
+  font-size: var(--text-label);
+}
+
+.tip-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tip-table li {
+  display: grid;
+  grid-template-columns: 22px 1fr auto 14px;
+  gap: 0 0.5rem;
+  align-items: center;
+  font-size: var(--text-label);
+}
+
+.tip-name {
+  color: var(--data-label-color);
+}
+
+.tip-value {
+  color: var(--text);
+  text-align: right;
+}
+
+.tip-change-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+}
+
+.tip-change {
+  display: block;
+}
+
+.tip-change-up {
+  fill: var(--change-up-color);
+}
+
+.tip-change-down {
+  fill: var(--change-down-color);
+}
+
+.tip-change-same {
+  fill: var(--change-same-color);
+}

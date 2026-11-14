@@ -175,7 +175,7 @@ Each use case is a file in `docs/use-cases/` with its own definition of done. A 
 - [x] 8. [UC-08 Reorder sets and supersets](use-cases/UC-08-reorder-sets-and-supersets.md)
 - [x] 9. [UC-09 Error toast for server errors](use-cases/UC-09-error-toast.md)
 - [x] 10. [UC-10 Manage exercises](use-cases/UC-10-manage-exercises.md)
-- [ ] 11. [UC-11 Activity metric charts](use-cases/UC-11-activity-metric-charts.md)
+- [x] 11. [UC-11 Activity metric charts](use-cases/UC-11-activity-metric-charts.md)
 - [ ] 12. [UC-12 Exercise weight charts](use-cases/UC-12-exercise-weight-charts.md)
 
 ### Deferred

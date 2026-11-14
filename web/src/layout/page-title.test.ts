@@ -7,6 +7,10 @@ describe('pageTitle', () => {
     expect(pageTitle('/garmin', null, false)).toBe('Garmin - Gym Hero');
   });
 
+  it('names the charts page', () => {
+    expect(pageTitle('/charts', null, false)).toBe('Charts - Gym Hero');
+  });
+
   it('names the exercises list and an exercise page', () => {
     expect(pageTitle('/exercises', null, false)).toBe('Exercises - Gym Hero');
     expect(pageTitle('/exercises/abc', null, false)).toBe('Exercises - Gym Hero');

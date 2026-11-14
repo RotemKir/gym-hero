@@ -24,5 +24,14 @@
   --bad-dark: #4d1411; /* outer ring of the error toast */
   --bad-light: #f1a9a3; /* middle ring of the error toast and the close button hover face */
   --confirm: #2e9e5e; /* the check of a confirm button, lighter than --good on a pale panel */
-  --neutral: #8a8f98; /* a run in progress */
+  --neutral: #8a8f98; /* a run in progress, and the "same" icon of the chart tooltip */
+  /* Chart series colours, validated against --chartbg (UC-11). */
+  --series-blue: #2a78d6;
+  --series-orange: #eb6834;
+  --series-magenta: #e87ba4;
+  --series-aqua: #1baf7a;
+  --series-yellow: #eda100;
+  --series-green: #008300;
+  --series-violet: #6250d6;
+  --series-red: #e34948;
 }

@@ -1,4 +1,8 @@
-import type { ActivityDetailResponse, ActivityListItem } from '@gym-hero/shared';
+import type {
+  ActivityDetailResponse,
+  ActivityListItem,
+  ActivityMetricItem,
+} from '@gym-hero/shared';
 import type { ActivityRow } from '../db/schema.ts';
 import type { Neighbours } from './activity-store.ts';
 
@@ -11,6 +15,19 @@ export function toListItem(row: ActivityRow): ActivityListItem {
     type: row.type,
     startLocal: toLocalIso(row.startLocal),
     durationS: row.durationS,
+  };
+}
+
+export function toMetricItem(row: ActivityRow): ActivityMetricItem {
+  return {
+    ...toListItem(row),
+    calories: row.calories,
+    activeCalories: row.activeCalories,
+    avgHr: row.avgHr,
+    maxHr: row.maxHr,
+    sweatLossMl: row.sweatLossMl,
+    aerobicEffect: row.aerobicEffect,
+    anaerobicEffect: row.anaerobicEffect,
   };
 }
 

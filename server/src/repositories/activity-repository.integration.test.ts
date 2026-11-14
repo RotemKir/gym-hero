@@ -11,6 +11,7 @@ import {
   findActivity,
   findNeighbours,
   listActivities,
+  listActivityMetrics,
   listActivityTypes,
   upsertActivities,
 } from './activity-repository.ts';
@@ -216,6 +217,52 @@ describe('listActivities (real Postgres)', () => {
     ]);
     const first = await ids(all);
     expect(await ids(all)).toEqual(first);
+  });
+});
+
+describe('listActivityMetrics (real Postgres)', () => {
+  async function seed() {
+    await upsertActivities(db, [
+      activityRow({
+        garminId: 1,
+        type: 'running',
+        startAt: new Date('2026-10-09T10:00:00Z'),
+        startLocal: '2026-10-09 13:00:00',
+        rawJson: { n: 1 },
+      }),
+      activityRow({
+        garminId: 2,
+        type: 'yoga',
+        startAt: new Date('2026-10-01T05:00:00Z'),
+        startLocal: '2026-10-01 08:00:00',
+        rawJson: { n: 2 },
+      }),
+      activityRow({
+        garminId: 3,
+        type: 'running',
+        startAt: new Date('2026-10-05T10:00:00Z'),
+        startLocal: '2026-10-05 13:00:00',
+        rawJson: { n: 3 },
+      }),
+    ]);
+  }
+  const ids = async (match: Parameters<typeof listActivityMetrics>[1]) =>
+    (await listActivityMetrics(db, match)).map((row) => row.garminId);
+
+  it('lists every match oldest first with no paging', async () => {
+    await seed();
+    expect(await ids({ types: [] })).toEqual([2, 3, 1]);
+  });
+
+  it('filters by type and by inclusive local dates', async () => {
+    await seed();
+    expect(await ids({ types: ['running'] })).toEqual([3, 1]);
+    expect(await ids({ types: [], from: '2026-10-05', to: '2026-10-09' })).toEqual([3, 1]);
+    expect(await ids({ types: [], to: '2026-10-01' })).toEqual([2]);
+  });
+
+  it('is empty without activities', async () => {
+    expect(await ids({ types: [] })).toEqual([]);
   });
 });
 

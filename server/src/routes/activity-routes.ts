@@ -3,6 +3,8 @@ import {
   activityDetailQuerySchema,
   activityDetailResponseSchema,
   activityListResponseSchema,
+  activityMetricsQuerySchema,
+  activityMetricsResponseSchema,
   activityQuerySchema,
   activityTypesResponseSchema,
 } from '@gym-hero/shared';
@@ -22,6 +24,15 @@ export function registerActivityRoutes(app: FastifyInstance, activities: Activit
   app.get('/api/activities/types', async () =>
     activityTypesResponseSchema.parse({ types: await activities.types() }),
   );
+
+  // Also registered before `:id`.
+  app.get('/api/activities/metrics', async (request, reply) => {
+    const query = activityMetricsQuerySchema.safeParse(request.query);
+    if (!query.success) {
+      return sendInvalidRequest(reply, 'The activity filters are not valid', query.error);
+    }
+    return activityMetricsResponseSchema.parse({ items: await activities.metrics(query.data) });
+  });
 
   app.get<{ Params: { id: string } }>('/api/activities/:id', async (request, reply) => {
     const query = activityDetailQuerySchema.safeParse(request.query);

@@ -35,6 +35,7 @@ describe('buildOpenApiDocument', () => {
     expect(operations.toSorted()).toEqual([
       'DELETE /api/exercises/{id}',
       'GET /api/activities',
+      'GET /api/activities/metrics',
       'GET /api/activities/types',
       'GET /api/activities/{id}',
       'GET /api/activities/{id}/workout',

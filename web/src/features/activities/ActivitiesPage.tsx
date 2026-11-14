@@ -6,7 +6,6 @@ import {
   activityTypeLabel,
   formatActivityDuration,
   formatLocalDateTime,
-  parseDisplayDate,
 } from '@gym-hero/shared';
 import { Button } from '../../ui/Button.tsx';
 import { Panel } from '../../ui/Panel.tsx';
@@ -14,7 +13,6 @@ import { fetchActivities, fetchActivityTypes } from './activities-api.ts';
 import {
   defaultFilters,
   detailsPath,
-  isRangeValid,
   lastPage,
   needsDefaults,
   pagerText,
@@ -22,18 +20,7 @@ import {
   writeFilters,
   type ActivityFilters,
 } from './activity-filters.ts';
-import { DateFilter, dateText } from './DateFilter.tsx';
-import { TypeFilter } from './TypeFilter.tsx';
-
-interface DateDraft {
-  url: string;
-  from?: string | undefined;
-  to?: string | undefined;
-  hasRangeError: boolean;
-}
-
-const RANGE_ERROR_ID = 'range-error';
-const RANGE_ERROR_TEXT = 'To must be on or after From.';
+import { ActivityFilterBar, type FilterValues } from './ActivityFilterBar.tsx';
 
 export function ActivitiesPage() {
   const [params, setParams] = useSearchParams();
@@ -50,14 +37,6 @@ export function ActivitiesPage() {
     }
   }, [params, setParams]);
 
-  // What the user typed into the date fields, kept only while the URL is the one it was typed against.
-  // That way Back, Reset and the calendar replace it without an effect.
-  const [draft, setDraft] = useState<DateDraft | null>(null);
-  const current = draft?.url === urlKey ? draft : null;
-  const fromText = current?.from ?? dateText(filters.from);
-  const toText = current?.to ?? dateText(filters.to);
-  const hasRangeError = current?.hasRangeError ?? false;
-
   const types = useQuery({ queryKey: ['activity-types'], queryFn: fetchActivityTypes });
   const list = useQuery({
     queryKey: ['activities', filters],
@@ -68,25 +47,7 @@ export function ActivitiesPage() {
 
   // A change of filter goes back to page 1. Only the Previous and Next buttons keep the page.
   const apply = (next: ActivityFilters) => setParams(writeFilters(next));
-  const change = (patch: Partial<ActivityFilters>) => apply({ ...filters, ...patch, page: 1 });
-
-  const setDateText = (side: 'from' | 'to', text: string) => {
-    const typed = { url: urlKey, from: current?.from, to: current?.to, [side]: text };
-    const isEmpty = text.trim() === '';
-    const date = isEmpty ? null : parseDisplayDate(text);
-    // A half-typed date waits until it is a real one.
-    if (!isEmpty && date === null) {
-      setDraft({ ...typed, hasRangeError: false });
-      return;
-    }
-    const next = { from: filters.from, to: filters.to, [side]: date };
-    if (!isRangeValid(next.from, next.to)) {
-      setDraft({ ...typed, hasRangeError: true });
-      return;
-    }
-    setDraft({ ...typed, hasRangeError: false });
-    change({ [side]: date });
-  };
+  const change = (patch: Partial<FilterValues>) => apply({ ...filters, ...patch, page: 1 });
 
   const open = (id: string) => {
     void navigate(detailsPath(id, params));
@@ -98,60 +59,13 @@ export function ActivitiesPage() {
   return (
     <Panel className="panel-fill">
       <h2 className="panel-title">Activities</h2>
-      <div className="filter-bar">
-        <div className="filter-field">
-          <Button onClick={() => apply(defaultFilters(new Date()))}>Reset filters</Button>
-        </div>
-        <TypeFilter
-          available={types.data?.types ?? []}
-          selected={filters.types}
-          onChange={(selected) => change({ types: selected })}
-        />
-        <div className="filter-chips-row">
-          {filters.types.length === 0 ? (
-            <span className="filter-chip filter-chip-all">All types</span>
-          ) : (
-            filters.types.map((type) => (
-              <span className="filter-chip" key={type}>
-                {activityTypeLabel(type)}
-              </span>
-            ))
-          )}
-        </div>
-      </div>
-      <div className="filter-bar filter-dates-row">
-        <DateFilter
-          id="from"
-          label="From"
-          text={fromText}
-          value={filters.from}
-          disabledAfter={filters.to}
-          rangeFrom={filters.from}
-          rangeTo={filters.to}
-          isInvalid={hasRangeError}
-          errorId={RANGE_ERROR_ID}
-          onText={(text) => setDateText('from', text)}
-          onPick={(date) => change({ from: date })}
-        />
-        <DateFilter
-          id="to"
-          label="To"
-          text={toText}
-          value={filters.to}
-          disabledBefore={filters.from}
-          rangeFrom={filters.from}
-          rangeTo={filters.to}
-          isInvalid={hasRangeError}
-          errorId={RANGE_ERROR_ID}
-          onText={(text) => setDateText('to', text)}
-          onPick={(date) => change({ to: date })}
-        />
-        {hasRangeError && (
-          <p className="filter-error" id={RANGE_ERROR_ID} role="alert">
-            {RANGE_ERROR_TEXT}
-          </p>
-        )}
-      </div>
+      <ActivityFilterBar
+        filters={filters}
+        urlKey={urlKey}
+        availableTypes={types.data?.types ?? []}
+        onChange={change}
+        onReset={() => apply(defaultFilters(new Date()))}
+      />
       <div className="filter-rule" />
 
       {list.isPending ? (

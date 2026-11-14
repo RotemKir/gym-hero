@@ -4,6 +4,7 @@ import {
   findActivity,
   findNeighbours,
   listActivities,
+  listActivityMetrics,
   listActivityTypes,
 } from './activity-repository.ts';
 
@@ -12,6 +13,7 @@ export function createActivityStore(db: Database): ActivityStore {
   return {
     list: (filter) => listActivities(db, filter),
     types: () => listActivityTypes(db),
+    metrics: (match) => listActivityMetrics(db, match),
     find: (id) => findActivity(db, id),
     neighbours: (current, match) => findNeighbours(db, current, match),
   };

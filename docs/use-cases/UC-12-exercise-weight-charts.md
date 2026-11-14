@@ -1,6 +1,8 @@
 # UC-12: Exercise weight charts
 
-Status: draft
+Status: deferred
+
+Deferred by the user: the weight of one exercise changes too little between activities for a line chart to help. Revisit with a derived value such as estimated 1RM or volume.
 Depends on: UC-05 and UC-11
 
 ## Actor and goal

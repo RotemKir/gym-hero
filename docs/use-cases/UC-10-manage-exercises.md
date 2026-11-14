@@ -26,7 +26,7 @@ The user opens the Exercises page from the navigation.
 - **Add button.** It is enabled only when the search field holds a name and no exercise has that name, ignoring case. Pressing Enter in the search field does the same.
 - **Where the page lives.** A new navigation entry called Exercises. The list is at `/exercises` and an exercise page at `/exercises/:id`. There is no Settings page. Other settings, such as the Garmin configuration, are not part of this use case.
 - **States.** The list shows "Loading..." while it loads. With no exercises it shows "No exercises yet. Add the first one." When the search matches nothing the table is empty and Add is enabled. A failed request shows the error toast.
-- **Charts.** The exercise page has a Charts panel. For now it holds a placeholder text. UC-11 and UC-12 fill it. A rename shows the new name everywhere, because sets point at the exercise by id. A used exercise cannot be removed, so a chart never loses its exercise.
+- **Charts.** The exercise page has no Charts panel. It was a placeholder and was removed when UC-12 was deferred. A rename shows the new name everywhere, because sets point at the exercise by id.
 - **Open page of a missing exercise.** If `/exercises/:id` names an exercise that does not exist, the page shows the error toast and returns to the list.
 
 ## UI
@@ -43,7 +43,7 @@ The user opens the Exercises page from the navigation.
 - The first panel has a title row with the red minus icon button first, then the exercise name. The icon is the Remove button. It has the name "Remove exercise" and is disabled while sets use the exercise.
 - Under the title row a `Name:` label, the name input and a green check icon button, named "Save name". The check is enabled only when the name is valid and differs from the saved name. Enter also saves and Escape restores the saved name.
 - Under it a line `Used in:` with "No sets", "1 set" or "N sets".
-- The second panel is titled "Charts" and holds a dashed placeholder, "Charts for this exercise will appear here (UC-11 and UC-12)."
+- The panel fills the page height. The Charts panel with its placeholder was removed.
 - Under 700px the label sits above the field. The table and the panels fill the width.
 
 **Set popup alignment.** The exercise picker in the set popup (UC-03, UC-04) follows the same design.
@@ -79,7 +79,7 @@ No change. `activity_set.exercise_id` already references `exercise.id` with `on 
 - [x] I can rename an exercise. A name that exists is refused, and sets that use it show the new name.
 - [x] I can remove an unused exercise after confirming. Remove is disabled for an exercise that sets use, and the server refuses it with 409. Both are tested.
 - [x] The loading, empty and no-match states are shown, and a failed request shows the error toast.
-- [x] The exercise page has a Charts panel with the placeholder.
+- [x] The exercise page has one panel that fills the page height. The Charts placeholder was removed.
 - [x] In the set popup the picker has an Add button, enabled only when the exercise is not found, the field labels use the new label size and end with a colon and are centred on their inputs, and the "Set by the superset" note is gone.
 - [x] The page works at phone width and with the keyboard.
 - [x] Full definition of done from `docs/development-rules.md` met.

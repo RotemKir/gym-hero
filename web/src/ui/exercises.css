@@ -81,12 +81,6 @@
 }
 
 /* The exercise page */
-.exercise-detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-page);
-}
-
 .exercise-name-row,
 .exercise-used-row {
   display: flex;
@@ -127,15 +121,6 @@
 .exercise-used-value {
   color: var(--data-value-color);
   font-size: var(--text-data);
-}
-
-.exercise-charts-placeholder {
-  padding: 1.6rem 1rem;
-  border: var(--border-step) dashed var(--rule);
-  background: var(--chartbg);
-  color: var(--data-label-color);
-  font-size: var(--text-data);
-  text-align: center;
 }
 
 /* The Remove dialog has no list column, so it is only as tall as its content. */

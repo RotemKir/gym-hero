@@ -204,7 +204,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Exercise page:** Back (`<- Back`) sits in the title panel actions, left of Sync. The first panel's title row starts with the Remove icon button (red minus, 14px wide, named "Remove exercise"), then the exercise name as the panel title. The icon is disabled, as any disabled icon button, while sets use the exercise.
 - **Name row:** a `Name:` label in `--data-label-color` (`--text-data`, 6rem wide slot), the input and a Save icon button (green check, named "Save name"). Save is disabled until the name is valid and changed. An invalid name shows the `--bad` inset border and "That name already exists." below the field in `--bad` and `--text-label`.
 - **Used in:** a label and a value in `--data-value-color`: "No sets", "1 set" or "N sets".
-- **Charts panel:** a second panel titled "Charts". Until UC-11 and UC-12 it holds a 3px dashed `--rule` box on a `--chartbg` face with muted centred text.
+- **Page height:** the exercise page is one panel that fills the page height, like the list page.
 - **Remove dialog:** the picker dialog style, 30rem wide at most, titled "Remove exercise". It asks `Remove "<name>"? This cannot be undone.` with Cancel and Remove buttons at the bottom right.
 - On a phone the label sits above the field.
 

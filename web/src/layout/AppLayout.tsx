@@ -18,7 +18,7 @@ export function AppLayout() {
   const isExerciseList = useMatch('/exercises') !== null;
   const isCharts = useMatch('/charts') !== null;
   const isExercise = useMatch('/exercises/:id') !== null;
-  const fillsPage = isActivities || isGarmin || isExerciseList || isCharts;
+  const fillsPage = isActivities || isGarmin || isExerciseList || isCharts || isExercise;
   const isDetails = useMatch('/activities/:id') !== null;
 
   return (

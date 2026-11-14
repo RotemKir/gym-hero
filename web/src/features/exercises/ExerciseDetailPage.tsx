@@ -26,7 +26,7 @@ export function ExerciseDetailPage() {
 
   if (!exercise.data) {
     return (
-      <Panel>
+      <Panel className="panel-fill">
         <p className="empty-state">Loading...</p>
       </Panel>
     );
@@ -69,8 +69,8 @@ function ExerciseDetail({ saved }: { saved: ExerciseWithCount }) {
   };
 
   return (
-    <div className="exercise-detail">
-      <Panel>
+    <>
+      <Panel className="panel-fill">
         <div className="exercise-title-row exercise-detail-title">
           <IconButton
             kind="remove"
@@ -115,12 +115,6 @@ function ExerciseDetail({ saved }: { saved: ExerciseWithCount }) {
           <span className="exercise-used-value">{setsLabel(saved.setCount)}</span>
         </div>
       </Panel>
-      <Panel>
-        <h2 className="panel-title">Charts</h2>
-        <div className="exercise-charts-placeholder">
-          Charts for this exercise will appear here (UC-11 and UC-12).
-        </div>
-      </Panel>
       {isRemoving && (
         <RemoveExerciseDialog
           name={saved.name}
@@ -128,6 +122,6 @@ function ExerciseDetail({ saved }: { saved: ExerciseWithCount }) {
           onClosed={() => setIsRemoving(false)}
         />
       )}
-    </div>
+    </>
   );
 }

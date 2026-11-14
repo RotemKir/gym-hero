@@ -28,6 +28,8 @@ type IconButtonProps = {
   isExpanded?: boolean;
   // Lets the page find the button again, for example to put focus back on it.
   menuId?: string;
+  // Extra class for a button that needs its own colours, such as the toast's close button.
+  className?: string;
 };
 
 export function IconButton({
@@ -39,11 +41,12 @@ export function IconButton({
   popup = 'menu',
   isExpanded,
   menuId,
+  className,
 }: IconButtonProps) {
   return (
     <button
       type="button"
-      className={`button ${KIND_CLASS[kind]}`}
+      className={`button ${KIND_CLASS[kind]}${className ? ` ${className}` : ''}`}
       aria-label={label}
       title={label}
       onClick={onClick}

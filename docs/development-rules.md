@@ -40,7 +40,7 @@ A use case is done only when every DoD box is ticked and verified, the user has 
 ## Code
 - TypeScript `strict`, no `any` (use `unknown` and narrow); no `@ts-ignore` without a comment explaining why.
 - oxlint + oxfmt ([decision 0004](decisions/0004-oxlint-oxfmt.md)) enforced by an npm script and CI-style check; formatting is never debated in review.
-- Stylelint checks the CSS in `npm run lint`. Outside `tokens.css` it rejects hex and named colours, color functions, fonts that are not a `var(--...)`, bold weights and class names that are not kebab-case.
+- Stylelint checks the CSS in `npm run lint`. Outside `palette.css` it rejects hex and named colours and color functions. It also rejects fonts and colour role tokens (`--*-color`) that are not a `var(--...)`, bold weights and class names that are not kebab-case. Raw colour values live only in `palette.css`. Role tokens in `tokens.css` point at it. Add a new palette colour to the palette list in `docs/design-brief.md` in the same change.
 - Validate every external input (HTTP, env, Garmin payloads) with Zod at the boundary; trust types inside.
 - Respect the layering in `architecture/server.md`: no SQL outside repositories, no business logic in routes, no `server` imports in `web`.
 - Prefer small pure functions; put domain calculations in `shared/` with tests.
@@ -93,7 +93,7 @@ Rules that a tool can enforce are enforced by a tool, set up in task 2:
 - Use the design tokens and `web/src/ui` primitives; no ad-hoc colours or fonts. Stylelint enforces this.
 - Mobile-first; every screen must work at phone width.
 - No Hebrew and no Pokemon terms or art in the UI.
-- Show loading, empty and error states for every data view.
+- Show loading and empty states for every data view. A failed request shows the error toast (UC-09), not an inline error line.
 
 ## Definition of done (per task)
 - [ ] Checklist items in `plan.md` ticked, and for a use case every DoD box in its file

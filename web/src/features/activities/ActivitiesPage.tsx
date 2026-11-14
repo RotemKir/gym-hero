@@ -158,10 +158,6 @@ export function ActivitiesPage() {
 
       {list.isPending ? (
         <p className="empty-state">Loading...</p>
-      ) : list.error ? (
-        <p className="error-message" role="alert">
-          Could not load the activities: {list.error.message}
-        </p>
       ) : items.length === 0 ? (
         <p className="empty-state">No activities found.</p>
       ) : (

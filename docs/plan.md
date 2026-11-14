@@ -173,7 +173,7 @@ Each use case is a file in `docs/use-cases/` with its own definition of done. A 
 - [x] 6. [UC-06 Group sets into a superset](use-cases/UC-06-group-sets-into-superset.md)
 - [x] 7. [UC-07 Superset rounds and time](use-cases/UC-07-superset-rounds-and-time.md)
 - [x] 8. [UC-08 Reorder sets and supersets](use-cases/UC-08-reorder-sets-and-supersets.md)
-- [ ] 9. [UC-09 Error toast for server errors](use-cases/UC-09-error-toast.md)
+- [x] 9. [UC-09 Error toast for server errors](use-cases/UC-09-error-toast.md)
 
 ### Deferred
 The user will add more use cases once the list above is implemented. These earlier ideas have no use case yet:

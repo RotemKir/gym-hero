@@ -9,6 +9,5 @@ export function useActivity(id: string) {
   return useQuery({
     queryKey: ['activity', id, toDetailApiQuery(search)],
     queryFn: () => fetchActivity(id, search),
-    retry: false,
   });
 }

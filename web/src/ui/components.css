@@ -333,3 +333,105 @@
     transition: none;
   }
 }
+
+/* Error toast (UC-09): a panel-style box with red rings, fixed at the bottom of the window. */
+.toast-region {
+  position: fixed;
+  right: var(--space-page);
+  bottom: var(--space-page);
+  left: var(--space-page);
+  z-index: 30;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.toast,
+.toast-ring-middle,
+.toast-ring-inner {
+  display: block;
+  padding: var(--border-step);
+  clip-path: var(--stepped-corners);
+}
+
+.toast {
+  width: 100%;
+  max-width: 26rem;
+  background: var(--toast-ring-outer-color);
+  color: var(--text);
+  pointer-events: auto;
+  animation: toast-in var(--dialog-fade-duration) ease-out;
+}
+
+.toast-leaving {
+  animation: toast-out var(--dialog-fade-duration) ease-in forwards;
+}
+
+.toast-ring-middle {
+  background: var(--toast-ring-middle-color);
+}
+
+.toast-ring-inner {
+  background: var(--toast-ring-inner-color);
+}
+
+.toast-body {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.6rem 0.6rem 0.9rem;
+  background: var(--panel);
+  clip-path: var(--stepped-corners);
+}
+
+.toast-message {
+  flex: 1;
+  margin: 0;
+  color: var(--message-error-color);
+  font-size: var(--text-data);
+}
+
+.toast-close {
+  background: var(--toast-ring-outer-color);
+}
+
+.toast-close .button-ring-middle {
+  background: var(--toast-ring-middle-color);
+}
+
+.toast-close .button-ring-inner {
+  background: var(--toast-ring-inner-color);
+}
+
+.toast-close:hover .button-face {
+  background: var(--toast-ring-middle-color);
+}
+
+/* Keyboard focus recolours the outer ring, as on every button. */
+.toast-close:focus-visible {
+  background: var(--button-focus-ring-color);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (max-width: 700px) {
+  .toast-region {
+    justify-content: center;
+  }
+
+  .toast {
+    max-width: none;
+  }
+}

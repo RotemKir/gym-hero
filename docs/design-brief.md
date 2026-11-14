@@ -16,6 +16,7 @@ Reference draft: `docs/ui-draft.html`.
 - `--gold` #f4c542, `--ongold` #352700 (tags, highlights, PR markers)
 - `--line-light` #9cc9f5 (middle ring of borders and the button hover face), `--muted` #4a6584, `--rule` #c7d7ea, `--chartbg` #f7fbff
 - `--good` #17704b (increase, success), `--bad` #b3261e (decrease, error)
+- `--bad-dark` #4d1411 and `--bad-light` #f1a9a3 (the outer and middle rings of the error toast)
 - `--confirm` #2e9e5e (the check of a confirm button). `--good` looked almost black on the pale panel, so this green is lighter.
 - `--neutral` #8a8f98 (a run in progress)
 
@@ -71,12 +72,15 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--dialog-backdrop-color` | `--bg` | The backdrop behind a modal dialog, at 85% opacity |
 | `--dialog-fade-duration` | 0.2s | The fade in and out of a modal dialog and its backdrop |
 | `--confirm-glyph-color` | `--confirm` | The pixel check on a confirm button |
+| `--toast-ring-outer-color` | `--bad-dark` | Outer ring of the error toast and of its close button |
+| `--toast-ring-middle-color` | `--bad-light` | Middle ring of the error toast and of its close button, and the close button hover face |
+| `--toast-ring-inner-color` | `--bad` | Inner ring of the error toast and of its close button |
 | `--scrollbar-track-color` | `--panel-2` | Scrollbar track |
 | `--scrollbar-thumb-color` | `--accent` | Scrollbar thumb, `--accent-d` on hover and `--line` while dragged |
 
 ## Brand and layout (decided, see `style-guide.html`)
 - Wordmark: plain "Gym Hero" in Jersey 25 at 48px, white on `--accent` with a 3px hard `--line` shadow bottom-right. No drawn logo mark.
-- Favicon: white pixel H with the same navy shadow on `--accent`, navy border (`web/public/favicon.svg`, 180px `apple-touch-icon.png`). The SVG hard-codes the hex values because a favicon cannot read CSS variables (the only colours allowed outside `tokens.css`).
+- Favicon: white pixel H with the same navy shadow on `--accent`, navy border (`web/public/favicon.svg`, 180px `apple-touch-icon.png`). The SVG hard-codes the hex values because a favicon cannot read CSS variables (the only colours allowed outside `palette.css`).
 - Border: three 3px rings with stepped corners, shared by panels, buttons, input frames and popups. The corner shape is the `--stepped-corners` token. There is no drop shadow.
   - Outer ring: `--line`.
   - Middle ring: `--line-light` (#9cc9f5).
@@ -171,6 +175,19 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Keyboard:** Enter or Space opens the menu and focuses the first enabled item. Up and Down arrows move between items. Escape or Tab closes it and returns focus to the button.
 - **Edit mode:** a superset in edit mode shows the cancel and confirm buttons in place of the menu button, and the menu buttons of the sets are disabled.
 
+## Error toast (UC-09)
+- **When:** any failed request shows a toast, a mutation or a load. Pages have no inline error line for a failed load. The Workout autosave keeps "Not saved, retrying" and raises no toast. Background polls raise none either.
+- **Look:** a panel with the three-ring stepped border in red shades (`--toast-ring-*-color`), a `--panel` face and the message in `--bad` and `--text-data`. The close button is on the right.
+- **Close button:** an icon button of `--touch-target` with the red minus glyph (14px wide, 4px tall) and the same red rings. It has the name "Close error message". Hover turns the face `--toast-ring-middle-color`. Keyboard focus turns the outer ring `--button-focus-ring-color`.
+- **Position:** fixed at the bottom of the window with 1rem of margin. On a wide screen it sits at the right and is 26rem wide at most. Under 700px it spans the width.
+- **Behaviour:** one toast at a time, a new error replaces the old one. It stays until closed with the button or Escape. It fades in and out over 0.2 s, rising 0.75rem. It has `role="alert"`, never takes focus and has no Retry button.
+- **Wording:** one fixed message per kind of failure, never the raw server text:
+  - Network error: "Cannot reach the server. Check that it is running."
+  - 5xx: "The server had a problem. Try again."
+  - 409 or 412: "This changed elsewhere. Reload the page and try again."
+  - Other 4xx: "The server did not accept the request."
+  - Anything else: "Something went wrong. Try again."
+
 ## Scrollbar
 - Scrollable areas use a themed scrollbar, 18px wide. The track is `--scrollbar-track-color` with a `--line` edge. The thumb is `--scrollbar-thumb-color` with a `--line` border and a `--line-light` inner ring.
 - Only WebKit browsers draw this. Firefox gets `scrollbar-color` with the same two colours.
@@ -234,6 +251,7 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Empty summary | `summary-placeholder` | Muted text on `set-exercise-summary` and `superset-summary` |
 | Status message | `status-message` | At the right end of the tab row. `status-message-saving`, `status-message-saved`, `status-message-warn` and `status-message-leaving` are the states. |
 | Draft notice | `workout-notice` | Above the workout list. `set-list-dimmed` dims the list while it is open. |
+| Error toast | `toast`, `toast-ring-middle`, `toast-ring-inner`, `toast-body`, `toast-message`, `toast-close` | UC-09. `toast` is the outer ring. The close button is an `icon-button`. |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)

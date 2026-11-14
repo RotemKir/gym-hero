@@ -11,6 +11,7 @@ export function useSyncRuns() {
   return useQuery({
     queryKey: SYNC_RUNS_KEY,
     queryFn: fetchSyncRuns,
+    meta: { quietWhenRefreshing: true },
     // A sync started elsewhere, such as another tab, shows up without a reload.
     refetchInterval: (query) => (query.state.data?.isRunning ? POLL_WHILE_RUNNING_MS : false),
   });

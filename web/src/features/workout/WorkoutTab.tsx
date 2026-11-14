@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   addSet,
   editSuperset,
@@ -50,6 +50,7 @@ const NO_ITEMS: WorkoutItem[] = [];
 export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
   const queryClient = useQueryClient();
   const exercises = useExercises();
+  const addExercise = useMutation({ mutationFn: createExercise });
   const { state, change } = controller;
   const items = state?.localWorkout ?? NO_ITEMS;
   const sets = flatSets(items);
@@ -101,7 +102,7 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
 
   // A new exercise is saved at once, as in UC-03, even if the user then cancels the popup.
   const createNewExercise = async (name: string): Promise<Exercise> => {
-    const created = await createExercise(name);
+    const created = await addExercise.mutateAsync(name);
     await queryClient.invalidateQueries({ queryKey: EXERCISES_KEY });
     return created;
   };
@@ -178,11 +179,8 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
   const failed = controller.error ?? exercises.error;
   let body;
   if (failed) {
-    body = (
-      <p className="error-message" role="alert">
-        Could not load the workout: {failed.message}
-      </p>
-    );
+    // The error toast tells the user. The tab stays empty.
+    body = null;
   } else if (!state || exercises.isPending) {
     body = <p className="empty-state">Loading...</p>;
   } else {

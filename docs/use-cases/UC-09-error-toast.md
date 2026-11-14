@@ -1,6 +1,6 @@
 # UC-09: Error toast for server errors
 
-Status: draft
+Status: done
 Depends on: UC-01 and UC-08
 
 ## Actor and goal
@@ -16,16 +16,21 @@ Any request from the web app to the server fails. Examples are a network error, 
 4. The toast goes away, or the user closes it.
 
 ## Edge cases
-To be defined:
-- Which failures raise a toast. A background poll that fails quietly may not need one.
-- How a toast is worded for each kind of failure, for example server unreachable, server error and conflict.
-- Whether the toast leaves on its own after a time, or stays until it is closed.
-- How several errors at once are shown. Options are a stack, a single toast with a count, or replace the old one.
-- How a repeated identical error is shown.
-- Where the toast sits on a phone and on a wide screen.
-- How the toast relates to the save state message "Not saved, retrying" in the workout tab. It may stay as it is.
-- Whether the toast has a Retry button.
-- Accessibility. The toast uses `role="alert"` and does not take focus. It can be closed with the keyboard.
+Settled with the user:
+- **Which failures raise a toast.** Every failed request made through the API client, except two kinds. The Workout autosave keeps its "Not saved, retrying" message and raises no toast. Background polls, such as the sync-runs poll while a sync runs, stay quiet. Failed mutations and failed loads (opening a page, changing a filter) both raise a toast.
+- **Inline error lines.** The inline error lines for failed loads are removed, so the toast is the only error signal for a load. The Garmin page keeps the error text of a stored failed sync run, because that is stored data and not a failed request.
+- **Wording.** One fixed message per kind of failure. Raw server output is never shown.
+  - Network error: "Cannot reach the server. Check that it is running."
+  - 5xx: "The server had a problem. Try again."
+  - 409 or 412: "This changed elsewhere. Reload the page and try again."
+  - Any other 4xx: "The server did not accept the request."
+  - Anything else: "Something went wrong. Try again."
+- **Duration.** The toast stays until it is closed. It is closed with the close button, a click on that button, or the Escape key.
+- **Several errors.** Only one toast shows. A new error replaces the current one. An identical repeated error therefore replaces itself and shows no count.
+- **Placement.** Bottom centre on a phone and bottom right on a wide screen.
+- **Retry.** No Retry button. The user repeats the action by hand.
+- **Save state message.** "Not saved, retrying" stays as it is.
+- **Accessibility.** The toast has `role="alert"` and never takes focus. The close button is reachable with Tab and works with Enter and Space. Escape closes the toast.
 
 ## Origin
 Review finding FR-003: a failed `POST /api/sync` shows nothing. `SyncButton` ignores the mutation error and the Garmin page reads its error only from the latest stored run. The fix should be one toast for every server error, not an error line for Sync alone.
@@ -33,13 +38,18 @@ Review finding FR-003: a failed `POST /api/sync` shows nothing. `SyncButton` ign
 The same finding suggested a "Synced: 2 new, 1 updated" message. It is not part of this use case. It conflicts with the rule in `docs/design-brief.md` that actions give no action message.
 
 ## UI
-To be designed. Draft a sketch with the design tokens from `docs/design-brief.md` and get approval before building, as `docs/development-rules.md` describes.
+Approved sketch: `UC-09-sketch.html` (git ignores it). The toast is described in `docs/design-brief.md` under "Error toast (UC-09)".
+- One panel-style toast with three red rings and the message in `--bad`.
+- A red minus close button with red rings, on the right.
+- It fades in and out over 0.2 s.
+- No schema change.
 
 ## Definition of done
-- [ ] Every failed request from the web app shows the toast, including a failed Sync.
-- [ ] The toast text is clear and does not show raw server output.
-- [ ] The toast is announced to screen readers and can be closed with the keyboard.
-- [ ] The toast works at phone width.
-- [ ] Tests cover the logic that turns an error into a message.
-- [ ] `docs/design-brief.md` describes the toast.
-- [ ] Full definition of done from `docs/development-rules.md` met.
+- [x] Every failed request from the web app shows the toast, including a failed Sync and a failed load. The Workout autosave and background polls are excluded.
+- [x] The inline error lines for failed loads are removed. The stored sync run error on the Garmin page stays.
+- [x] The toast text is clear and does not show raw server output.
+- [x] The toast is announced to screen readers and can be closed with the keyboard.
+- [x] The toast works at phone width.
+- [x] Tests cover the logic that turns an error into a message.
+- [x] `docs/design-brief.md` describes the toast.
+- [x] Full definition of done from `docs/development-rules.md` met.

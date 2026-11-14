@@ -141,8 +141,8 @@ export function SetDialog({
     setIsBusy(true);
     try {
       setChosen(await onCreateExercise(row.name));
-    } catch (failure) {
-      setError(`Could not add the exercise: ${failure instanceof Error ? failure.message : ''}`);
+    } catch {
+      // The error toast tells the user. The popup stays as it was.
     } finally {
       setIsBusy(false);
     }

@@ -24,9 +24,6 @@ export function GarminPage() {
     return (
       <Panel>
         <h2 className="panel-title">Sync status</h2>
-        <p className="error-message" role="alert">
-          Could not load the sync history: {error.message}
-        </p>
       </Panel>
     );
   }

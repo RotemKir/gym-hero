@@ -4,7 +4,7 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
-Current version: `0.11.5` <!-- version -->
+Current version: `0.12.0` <!-- version -->
 
 ## Prerequisites
 - Node.js 24 (`nvm use` reads `.nvmrc`)
@@ -129,7 +129,7 @@ Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.
 Every PR bumps the version, and the PR title decides how. `feat` is a minor bump, `!` or `BREAKING CHANGE` is a major bump (minor while on `0.x`), and every other type is a patch. A workflow tags the squash commit `vX.Y.Z` after the merge. The version shows in the page footer and in `/api/health`. See [decision 0005](docs/decisions/0005-per-pr-versioning.md).
 
 ## Styling
-- Design tokens (Sapphire palette, type scale, border step) live in `web/src/ui/tokens.css`.
+- Design tokens live in `web/src/ui/tokens.css` (colour roles, type scale, border step). The Sapphire palette is in `web/src/ui/palette.css`.
 - Base styles live in `web/src/ui/base.css`.
 - Jersey 25 is self-hosted through a Fontsource package, so the app loads nothing from external hosts.
 

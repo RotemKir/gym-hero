@@ -1,19 +1,21 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { createQueryClient } from './api/query-client.ts';
 import { ActivitiesPage } from './features/activities/ActivitiesPage.tsx';
 import { ActivityDetailsPage } from './features/activities/ActivityDetailsPage.tsx';
 import { GarminPage } from './features/garmin/GarminPage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { DevBanner } from './ui/DevBanner.tsx';
+import { ToastRegion } from './ui/Toast.tsx';
 import './ui/tokens.css';
 import './ui/base.css';
 import './ui/components.css';
 import './ui/lists.css';
 import './ui/sets.css';
 
-const queryClient = new QueryClient();
+const queryClient = createQueryClient();
 const root = document.getElementById('root');
 if (!root) {
   throw new Error('Missing #root element');
@@ -33,6 +35,7 @@ createRoot(root).render(
           </Route>
         </Routes>
       </BrowserRouter>
+      <ToastRegion />
     </QueryClientProvider>
   </StrictMode>,
 );

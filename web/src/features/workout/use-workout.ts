@@ -10,7 +10,7 @@ export const workoutKey = (activityId: string) => ['workout', activityId];
 export const EXERCISES_KEY = ['exercises'];
 
 export function useExercises() {
-  return useQuery({ queryKey: EXERCISES_KEY, queryFn: fetchExercises, retry: false });
+  return useQuery({ queryKey: EXERCISES_KEY, queryFn: fetchExercises });
 }
 
 const drafts = createDraftStore();
@@ -37,7 +37,6 @@ export function useWorkout(activityId: string, isEnabled: boolean): WorkoutContr
     queryKey: workoutKey(activityId),
     queryFn: () => fetchWorkout(activityId),
     enabled: isEnabled,
-    retry: false,
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,

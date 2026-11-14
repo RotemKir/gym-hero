@@ -165,14 +165,9 @@ export function ActivityDetailsPage() {
       </Panel>
     );
   }
+  // The error toast tells the user. The page stays empty.
   if (error) {
-    return (
-      <Panel className="panel-fill">
-        <p className="error-message" role="alert">
-          Could not load the activity: {error.message}
-        </p>
-      </Panel>
-    );
+    return <Panel className="panel-fill">{null}</Panel>;
   }
 
   // The key gives each activity a fresh panel, while the tab stays as chosen.

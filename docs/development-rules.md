@@ -70,6 +70,7 @@ A use case is done only when every DoD box is ticked and verified, the user has 
 - **Node:** `.nvmrc` (`24`) and `engines.node` in `package.json`; the Dockerfile base image and CI use the same major version.
 - **Lockfile:** `package-lock.json` is always committed. Docker and CI install with `npm ci`; `npm install` is for local dependency changes only. Use exact versions for direct dependencies (`save-exact=true` in `.npmrc`) so upgrades are deliberate.
 - **Docker:** pin every image to an exact tag (e.g. `node:24.x.y-alpine`, `postgres:17.x`), never `latest` or a bare major. Upgrade deliberately by changing the tag in a PR.
+- **Docker build cache:** the install stages read the root `package.json` and lockfile from the `manifests` build context with the version fixed to `0.0.0`. `npm run compose` writes them to `node_modules/.cache/docker-manifests`. A version bump therefore does not rerun `npm ci`. Use `npm run compose` and not bare `docker compose` to build.
 - **Updates:** dependency and image upgrades are manual and deliberate; `npm audit` in CI flags vulnerable versions.
 
 ## Automated enforcement

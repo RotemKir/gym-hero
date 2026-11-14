@@ -3,6 +3,9 @@ services:
     image: gym-hero:${APP_VERSION:-dev}
     build:
       context: .
+      # Root manifests with a fixed version, written by scripts/src/compose.ts. See the Dockerfile.
+      additional_contexts:
+        manifests: ${MANIFESTS_DIR:-.}
       args:
         APP_VERSION: ${APP_VERSION:-dev}
         GIT_COMMIT: ${GIT_COMMIT:-unknown}

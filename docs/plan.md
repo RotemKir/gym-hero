@@ -176,6 +176,9 @@ Each use case is a file in `docs/use-cases/` with its own definition of done. A 
 - [x] 9. [UC-09 Error toast for server errors](use-cases/UC-09-error-toast.md)
 - [x] 10. [UC-10 Manage exercises](use-cases/UC-10-manage-exercises.md)
 - [x] 11. [UC-11 Activity metric charts](use-cases/UC-11-activity-metric-charts.md)
+- [ ] 12. [UC-13 Manage users](use-cases/UC-13-manage-users.md) (draft, open questions to settle first)
+- [ ] 13. [UC-14 Per-user data](use-cases/UC-14-per-user-data.md) (draft)
+- [ ] 14. [UC-15 Remove a user with their data](use-cases/UC-15-remove-user-with-data.md) (draft)
 
 ### Deferred
 The user will add more use cases once the list above is implemented. These earlier ideas have no use case yet:

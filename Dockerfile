@@ -1,6 +1,6 @@
 # The `manifests` context holds the root package.json and lockfile with the version fixed, so a version bump
 # does not invalidate the install layers. `npm run compose` provides it. Plain `docker compose` falls back to the repo root.
-FROM node:24.22.2-alpine3.24 AS deps
+FROM node:26.13.1-alpine3.24 AS deps
 WORKDIR /app
 COPY --from=manifests package.json package-lock.json .npmrc ./
 COPY shared/package.json shared/
@@ -17,14 +17,14 @@ COPY web web
 RUN npm run build
 
 # --ignore-scripts: the root `prepare` script runs husky, a dev dependency absent here.
-FROM node:24.22.2-alpine3.24 AS prod-deps
+FROM node:26.13.1-alpine3.24 AS prod-deps
 WORKDIR /app
 COPY --from=manifests package.json package-lock.json .npmrc ./
 COPY shared/package.json shared/
 COPY server/package.json server/
 RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts --workspace shared --workspace server --include-workspace-root=false
 
-FROM node:24.22.2-alpine3.24 AS runtime
+FROM node:26.13.1-alpine3.24 AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=prod-deps --chown=node:node /app/node_modules node_modules

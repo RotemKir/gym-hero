@@ -8,9 +8,9 @@
     "test:coverage": "node ../node_modules/vitest/vitest.mjs run --coverage"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
-    "@vitest/coverage-v8": "5.0.5",
-    "vitest": "5.0.5",
+    "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "5.1.0",
+    "vitest": "5.1.0",
     "zod": "4.6.7"
   }
 }

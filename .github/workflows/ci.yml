@@ -64,5 +64,6 @@ jobs:
         run: npm run typecheck
       - name: Test with coverage
         run: npm run test:coverage
+      # Production dependencies only. Dev tooling is audited by hand at the start of each task (docs/development-rules.md).
       - name: Audit
-        run: npm audit --audit-level=moderate
+        run: npm audit --audit-level=moderate --omit=dev

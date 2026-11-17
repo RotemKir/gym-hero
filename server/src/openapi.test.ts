@@ -34,6 +34,7 @@ describe('buildOpenApiDocument', () => {
     );
     expect(operations.toSorted()).toEqual([
       'DELETE /api/exercises/{id}',
+      'DELETE /api/users/{id}',
       'GET /api/activities',
       'GET /api/activities/metrics',
       'GET /api/activities/types',
@@ -43,9 +44,14 @@ describe('buildOpenApiDocument', () => {
       'GET /api/exercises/{id}',
       'GET /api/health',
       'GET /api/sync-runs',
+      'GET /api/users',
+      'GET /api/users/{id}',
       'PATCH /api/exercises/{id}',
+      'PATCH /api/users/{id}',
       'POST /api/exercises',
       'POST /api/sync',
+      'POST /api/users',
+      'POST /api/users/test-key',
       'PUT /api/activities/{id}/workout',
     ]);
   });

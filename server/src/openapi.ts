@@ -12,9 +12,15 @@ import {
   exercisesResponseSchema,
   healthResponseSchema,
   renameExerciseBodySchema,
+  createUserBodySchema,
   syncRunSchema,
   syncRunsQuerySchema,
   syncRunsResponseSchema,
+  testKeyBodySchema,
+  testKeyResponseSchema,
+  updateUserBodySchema,
+  userSchema,
+  usersResponseSchema,
   workoutBodySchema,
   workoutSchema,
 } from '@gym-hero/shared';
@@ -78,6 +84,8 @@ const idParameter = {
 };
 
 const exerciseIdParameter = { ...idParameter, description: 'The exercise id.' };
+
+const userIdParameter = { ...idParameter, description: 'The user id.' };
 
 // One parameter per property of a query schema.
 function queryParameters(schema: z.ZodType) {
@@ -224,6 +232,65 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
             '204': reply('The exercise was removed'),
             '404': failure('The exercise does not exist'),
             '409': failure('Sets use the exercise'),
+          },
+        },
+      },
+      '/api/users': {
+        get: {
+          summary: 'List the users, A to Z',
+          description: 'A user has a name and a masked Garmin key. No reply holds the full key.',
+          responses: { '200': reply('The users', usersResponseSchema) },
+        },
+        post: {
+          summary: 'Create a user',
+          requestBody: { required: true, content: jsonContent(createUserBodySchema, 'input') },
+          responses: {
+            '201': reply('The user was created', userSchema),
+            '400': failure('The name must be 1 to 60 characters and the key must not be empty'),
+            '409': failure('A user with this name already exists'),
+          },
+        },
+      },
+      '/api/users/test-key': {
+        post: {
+          summary: 'Test a Garmin key against Garmin',
+          description:
+            'Send a typed key, or the id of a user to test the saved key. It saves nothing. Garmin gets a token request and no activity data is read. The call stops after 10 seconds.',
+          requestBody: { required: true, content: jsonContent(testKeyBodySchema, 'input') },
+          responses: {
+            '200': reply('What Garmin answered', testKeyResponseSchema),
+            '400': failure('Send either a Garmin key or a user id'),
+            '404': failure('The user does not exist'),
+          },
+        },
+      },
+      '/api/users/{id}': {
+        get: {
+          summary: 'Get one user',
+          parameters: [userIdParameter],
+          responses: {
+            '200': reply('The user', userSchema),
+            '404': failure('The user does not exist'),
+          },
+        },
+        patch: {
+          summary: 'Rename a user or replace the Garmin key',
+          description: 'Send at least one of the two fields. Garmin is not called.',
+          parameters: [userIdParameter],
+          requestBody: { required: true, content: jsonContent(updateUserBodySchema, 'input') },
+          responses: {
+            '200': reply('The changed user', userSchema),
+            '400': failure('Send a valid name or key'),
+            '404': failure('The user does not exist'),
+            '409': failure('Another user has this name'),
+          },
+        },
+        delete: {
+          summary: 'Remove a user',
+          parameters: [userIdParameter],
+          responses: {
+            '204': reply('The user was removed'),
+            '404': failure('The user does not exist'),
           },
         },
       },

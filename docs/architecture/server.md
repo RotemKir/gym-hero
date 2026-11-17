@@ -114,6 +114,13 @@ UC-10. An exercise is only a name, and `name_key` makes it unique without regard
 - `DELETE /api/exercises/:id` answers 204. It answers 409 `exercise_in_use` when sets use the exercise, and 404 for an unknown id. The foreign key is `on delete restrict`, so the database refuses it too.
 - The service returns a result with a failure code and the route maps it to a status, as the workout does.
 
+## Users
+UC-13. A user is a profile with a name and a Garmin key, not a login. The key is stored in `app_user.garmin_key` and never leaves the service layer. Every reply carries `garminKeyMask` (first 14 characters and 12 bullets).
+- `GET /api/users` answers the users A to Z. `GET /api/users/:id` answers one, or 404 `user_not_found`.
+- `POST /api/users` answers 201, or 409 `user_name_taken`. `PATCH /api/users/:id` takes a name, a key or both. `DELETE /api/users/:id` answers 204.
+- `POST /api/users/test-key` takes `{ garminKey }` or `{ userId }` and answers `{ result: "accepted" | "rejected" | "no-answer" }`. It asks Garmin for a token and discards it, with a 10 second timeout. Saving a user or a key never calls Garmin.
+- Route messages never repeat a request body, so a typed key is not echoed or logged.
+
 ## Testing seams
 - Services take injected dependencies; the Garmin client is replaced by a fake that serves the saved samples in `docs/samples/garmin/`.
 - Repository and API tests run against a real Postgres (throwaway test database/container), never mocks.

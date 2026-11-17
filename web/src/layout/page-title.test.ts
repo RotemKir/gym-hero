@@ -16,6 +16,12 @@ describe('pageTitle', () => {
     expect(pageTitle('/exercises/abc', null, false)).toBe('Exercises - Gym Hero');
   });
 
+  it('names the users list and a user page', () => {
+    expect(pageTitle('/users', null, false)).toBe('Users - Gym Hero');
+    expect(pageTitle('/users/abc', null, false, 'Ann Lee')).toBe('Ann Lee - Gym Hero');
+    expect(pageTitle('/users/abc', null, false)).toBe('Users - Gym Hero');
+  });
+
   it('names the activity type on a details page and falls back while it loads', () => {
     expect(pageTitle('/activities/abc', 'strength_training', false)).toBe(
       'Strength training - Gym Hero',

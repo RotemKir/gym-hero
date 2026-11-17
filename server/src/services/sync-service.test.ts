@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { activityRow } from '../../test/activity-fixtures.ts';
 import type { NewActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
-import type { GarminClient } from '../garmin/garmin-client.ts';
+import type { ActivitySource } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
 import {
   createSyncService,
@@ -57,7 +57,7 @@ function fakeStore(
 
 function garminWith(
   pages: (NewActivityRow[] | Error)[],
-): GarminClient & { since: (Date | null)[] } {
+): ActivitySource & { since: (Date | null)[] } {
   const since: (Date | null)[] = [];
   return {
     since,
@@ -78,7 +78,7 @@ function garminWith(
 const START = new Date('2026-11-06T16:42:00.000Z');
 const OVERLAP_MS = 7 * 24 * 60 * 60 * 1000;
 
-function service(store: SyncStore, garmin: GarminClient, extra: { clock?: () => Date } = {}) {
+function service(store: SyncStore, garmin: ActivitySource, extra: { clock?: () => Date } = {}) {
   const log = { error: vi.fn() };
   return {
     sync: createSyncService({ store, garmin, clock: extra.clock ?? (() => START), log }),
@@ -209,7 +209,7 @@ describe('sync service concurrency', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
-    const garmin: GarminClient = {
+    const garmin: ActivitySource = {
       activityPages: () =>
         (async function* () {
           await gate;

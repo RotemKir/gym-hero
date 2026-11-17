@@ -13,6 +13,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -185,3 +186,24 @@ export const activitySet = pgTable(
 
 export type ExerciseRow = typeof exercise.$inferSelect;
 export type ActivitySetRow = typeof activitySet.$inferSelect;
+
+// A profile, not a login. UC-14 links the data to it.
+export const appUser = pgTable(
+  'app_user',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    // The display name after trimming and collapsing spaces.
+    name: text().notNull(),
+    // The full Garmin key. The API only ever returns a mask of it.
+    garminKey: text('garmin_key').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    // Two names never differ only by case.
+    uniqueIndex('app_user_name_lower_unique').on(sql`lower(${table.name})`),
+    check('app_user_name_not_empty', sql`length(trim(${table.name})) > 0`),
+    check('app_user_garmin_key_not_empty', sql`length(trim(${table.garminKey})) > 0`),
+  ],
+);
+
+export type AppUserRow = typeof appUser.$inferSelect;

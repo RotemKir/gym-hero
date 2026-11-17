@@ -1,16 +1,26 @@
+import type { KeyTestResult } from '@gym-hero/shared';
 import type { NewActivityRow } from '../db/schema.ts';
 import { GarminError } from './garmin-error.ts';
 import { mapGarminActivity } from './map-activity.ts';
 
-export interface GarminClient {
+// What a sync needs, so its fakes need no key test.
+export interface ActivitySource {
   // Pages of mapped activities, newest first. Stops once a page reaches back past `since`.
   activityPages(since: Date | null): AsyncIterable<NewActivityRow[]>;
+}
+
+export interface GarminClient extends ActivitySource {
+  // Asks Garmin for a token with the key and drops it. It reads no activity data and never throws,
+  // so a failure is a result. The key is not cached.
+  testKey(key: string): Promise<KeyTestResult>;
 }
 
 export interface GarminClientOptions {
   apiKey: string | undefined;
   baseUrl: string;
   timeoutMs: number;
+  // The limit of a key test, so the Test button never hangs.
+  keyTestTimeoutMs?: number;
   fetch?: typeof globalThis.fetch;
   now?: () => number;
 }
@@ -21,6 +31,7 @@ const PAGE_SIZE = 99;
 // About 10,000 activities. A run that gets this far means Garmin ignores the offset.
 const MAX_PAGES = 100;
 // Garmin tokens last 24 hours, so a cached one is dropped an hour early.
+const KEY_TEST_TIMEOUT_MS = 10_000;
 const TOKEN_LIFETIME_MS = 23 * 60 * 60 * 1000;
 
 const MISSING_KEY_MESSAGE = 'GARMIN_API_KEY is not set. Add it to .env and restart the app.';
@@ -31,6 +42,7 @@ export function createGarminClient({
   apiKey,
   baseUrl,
   timeoutMs,
+  keyTestTimeoutMs = KEY_TEST_TIMEOUT_MS,
   fetch = globalThis.fetch,
   now = Date.now,
 }: GarminClientOptions): GarminClient {
@@ -55,11 +67,15 @@ export function createGarminClient({
   }
 
   // Every error thrown here is a GarminError with a fixed message, so nothing secret can leak into it.
-  async function request(path: string, init: RequestInit): Promise<Response> {
+  async function request(
+    path: string,
+    init: RequestInit,
+    limitMs: number = timeoutMs,
+  ): Promise<Response> {
     try {
       return await fetch(new URL(path, baseUrl), {
         ...init,
-        signal: AbortSignal.timeout(timeoutMs),
+        signal: AbortSignal.timeout(limitMs),
       });
     } catch (error) {
       throw transportError(error);
@@ -131,6 +147,23 @@ export function createGarminClient({
   }
 
   return {
+    async testKey(key) {
+      try {
+        const response = await request(
+          TOKEN_PATH,
+          { method: 'POST', headers: { Authorization: `ApiKey ${key}` } },
+          keyTestTimeoutMs,
+        );
+        // The body is a token, so it is never read.
+        await response.body?.cancel();
+        if (response.ok) {
+          return 'accepted';
+        }
+        return response.status === 401 || response.status === 403 ? 'rejected' : 'no-answer';
+      } catch {
+        return 'no-answer';
+      }
+    },
     async *activityPages(since) {
       if (!apiKey) {
         throw new GarminError('missing_key', MISSING_KEY_MESSAGE);
@@ -165,6 +198,7 @@ export function createGarminClient({
 // Used when no client is wired in, so a sync still fails with the same clear message.
 export function createUnconfiguredGarminClient(): GarminClient {
   return {
+    testKey: () => Promise.resolve('no-answer'),
     activityPages: () => ({
       [Symbol.asyncIterator]: () => ({
         next: () => Promise.reject(new GarminError('missing_key', MISSING_KEY_MESSAGE)),

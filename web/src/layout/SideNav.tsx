@@ -5,6 +5,7 @@ const items = [
   { to: '/activities', label: 'Activities', end: false },
   { to: '/charts', label: 'Charts', end: false },
   { to: '/exercises', label: 'Exercises', end: false },
+  { to: '/users', label: 'Users', end: false },
   { to: '/garmin', label: 'Garmin', end: false },
 ];
 

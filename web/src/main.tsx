@@ -8,6 +8,8 @@ import { ActivityDetailsPage } from './features/activities/ActivityDetailsPage.t
 import { ChartsPage } from './features/charts/ChartsPage.tsx';
 import { ExerciseDetailPage } from './features/exercises/ExerciseDetailPage.tsx';
 import { ExercisesPage } from './features/exercises/ExercisesPage.tsx';
+import { UserDetailPage } from './features/users/UserDetailPage.tsx';
+import { UsersPage } from './features/users/UsersPage.tsx';
 import { GarminPage } from './features/garmin/GarminPage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { DevBanner } from './ui/DevBanner.tsx';
@@ -19,6 +21,7 @@ import './ui/lists.css';
 import './ui/sets.css';
 import './ui/exercises.css';
 import './ui/charts.css';
+import './ui/users.css';
 
 const queryClient = createQueryClient();
 const root = document.getElementById('root');
@@ -39,6 +42,8 @@ createRoot(root).render(
             <Route path="charts" element={<ChartsPage />} />
             <Route path="exercises" element={<ExercisesPage />} />
             <Route path="exercises/:id" element={<ExerciseDetailPage />} />
+            <Route path="users" element={<UsersPage />} />
+            <Route path="users/:id" element={<UserDetailPage />} />
             <Route path="garmin" element={<GarminPage />} />
           </Route>
         </Routes>

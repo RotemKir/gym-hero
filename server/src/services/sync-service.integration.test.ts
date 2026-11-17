@@ -6,7 +6,7 @@ import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { createDatabase } from '../db/client.ts';
 import { activity, syncRun, type NewActivityRow } from '../db/schema.ts';
-import type { GarminClient } from '../garmin/garmin-client.ts';
+import type { ActivitySource } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
 import { mapGarminActivity } from '../garmin/map-activity.ts';
 import { createSyncStore } from '../repositories/sync-store.ts';
@@ -27,7 +27,7 @@ const sampleActivities: NewActivityRow[] = z
   .parse(JSON.parse(readFileSync(samplePath, 'utf8')))
   .map(mapGarminActivity);
 
-function garminServing(pages: (NewActivityRow[] | Error)[]): GarminClient {
+function garminServing(pages: (NewActivityRow[] | Error)[]): ActivitySource {
   return {
     activityPages: () =>
       (async function* () {
@@ -42,7 +42,7 @@ function garminServing(pages: (NewActivityRow[] | Error)[]): GarminClient {
 }
 
 let time = Date.parse('2026-11-06T16:00:00Z');
-function syncWith(garmin: GarminClient) {
+function syncWith(garmin: ActivitySource) {
   return createSyncService({
     store: createSyncStore(db),
     garmin,
@@ -131,7 +131,7 @@ describe('syncing the saved Garmin sample into a real database', () => {
   });
 
   it('saves nothing for a run that never reaches its end', async () => {
-    const crashing: GarminClient = {
+    const crashing: ActivitySource = {
       activityPages: () => ({
         [Symbol.asyncIterator]: () => ({ next: () => new Promise<never>(() => undefined) }),
       }),

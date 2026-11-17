@@ -3,6 +3,7 @@ import { Outlet, useMatch } from 'react-router-dom';
 import { fetchHealth } from '../api/health.ts';
 import { DetailsNav } from '../features/activities/DetailsNav.tsx';
 import { ExerciseBack } from '../features/exercises/ExerciseBack.tsx';
+import { UserBack } from '../features/users/UserBack.tsx';
 import { SyncButton } from '../features/garmin/SyncButton.tsx';
 import { formatBuildInfo } from '../ui/build-info.ts';
 import { Panel } from '../ui/Panel.tsx';
@@ -17,8 +18,11 @@ export function AppLayout() {
   const isGarmin = useMatch('/garmin') !== null;
   const isExerciseList = useMatch('/exercises') !== null;
   const isCharts = useMatch('/charts') !== null;
+  const isUserList = useMatch('/users') !== null;
+  const isUser = useMatch('/users/:id') !== null;
   const isExercise = useMatch('/exercises/:id') !== null;
-  const fillsPage = isActivities || isGarmin || isExerciseList || isCharts || isExercise;
+  const fillsPage =
+    isActivities || isGarmin || isExerciseList || isCharts || isExercise || isUserList || isUser;
   const isDetails = useMatch('/activities/:id') !== null;
 
   return (
@@ -31,6 +35,7 @@ export function AppLayout() {
         <div className="title-panel-actions">
           {isDetails && <DetailsNav />}
           {isExercise && <ExerciseBack />}
+          {isUser && <UserBack />}
           <SyncButton />
         </div>
       </Panel>

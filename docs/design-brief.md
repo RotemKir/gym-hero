@@ -208,6 +208,26 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Remove dialog:** the picker dialog style, 30rem wide at most, titled "Remove exercise". It asks `Remove "<name>"? This cannot be undone.` with Cancel and Remove buttons at the bottom right.
 - On a phone the label sits above the field.
 
+## Entity pages: table with search, then an editable details page
+Exercises (UC-10) and Users (UC-13) share one pattern. Any new entity that the user manages should follow it.
+- **Two pages:** a list page at `/<entities>` and a details page at `/<entities>/:id`. The list is read only. All editing happens on the details page. The list never has inline edit controls.
+- **List page:** one panel that fills the page height. The title is the plural name. Under it a search field in the input frame, with an Add button on its right. Under that a data table with a sticky header and the themed scrollbar. The search field filters the rows as the user types. Numeric columns are right-aligned. Empty state "No <entities> yet. Add the first one." and loading state "Loading...".
+- **Add:** a name-only entity adds from the search field, and the Add button is disabled while the text is empty or matches an existing name. An entity with more fields opens an Add popup (picker dialog style) from the Add button, with Cancel and Add at the bottom right. Add is disabled until every field is valid. A new entity opens its details page after it is added.
+- **Row:** the whole row opens the entity. It has `tabindex="0"`, and Enter or Space opens it. Hover gives a `--panel-2` face. Up and Down move between rows.
+- **Details page:** Back (`<- Back`) sits in the title panel actions, left of Sync. The panel fills the page height. Its title row starts with the Remove icon button (red minus, named "Remove <entity>"), then the entity name as the panel title.
+- **Editable fields:** each field is a row with a label, the input and its own Save icon button (green check, named "Save <field>"). Save is disabled until the value is valid and changed. Enter saves and Escape restores the saved value. A field saves on its own, so one invalid field never blocks another. An invalid value shows the `--bad` inset border and a message below the field. The message keeps its height, so the rows below never move.
+- **Remove:** a confirm dialog (picker dialog style, 30rem wide at most) titled "Remove <entity>". It asks `Remove "<name>"? This cannot be undone.` with Cancel and Remove at the bottom right. Cancel has focus. After the removal the app returns to the list. The Remove icon is disabled while other data uses the entity, when the entity must be kept (UC-10).
+- **Read-only values:** a label and a value in `--data-value-color`, such as "Used in:".
+- **Phone:** the label sits above its field, and the search field and Add wrap.
+
+## Users (UC-13)
+- **List:** the pattern above, with the columns Name and Garmin key. The key shows its first 14 characters in `--data-value-color` followed by 12 bullets in `--muted`. The search field filters by name. Add opens the Add popup.
+- **Add popup:** `user-dialog`, 40rem wide at most. The rows are `Name:` and `Garmin key:` in a 9rem label slot, with the Test button to the right of the key input. Under them is the test result line, then Cancel and Add on the right.
+- **User page:** the rows are `Name:` with Save name, and `Garmin key:` with a Test button and Save key. A line under the key row shows the test result.
+- **Garmin key field:** an untouched field shows the mask, because the API never returns the full key. Focus selects the whole mask. Any edit makes the value a new key. Escape restores the mask. Save key is disabled until the field holds a non-empty new key.
+- **Test result:** plain text in `--text-data`, with no status dot and no toast. "Testing..." is `--muted`, "Garmin accepted the key" is `--good`, and "Garmin rejected the key" and "Garmin did not answer" are `--message-error-color`. It is not stored. The Test button is disabled while the call runs. A test needs a typed key, or on the user page an untouched field, which tests the saved key.
+- **Navigation:** Users sits between Exercises and Garmin. The document title is `Users - Gym Hero`, and a user page uses `<name> - Gym Hero`.
+
 ## Charts (UC-11)
 - **Page:** Charts sits between Activities and Exercises in the navigation. One panel fills the page height. The filters stay in place and the chart scrolls under them when the window is short.
 - **Filters:** three lines. Reset filters, the type dropdown and its chips. Then From and To. Then the metric checkboxes. The type and date filters are those of the activities page.
@@ -287,6 +307,7 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Exercises | `exercise-search`, `exercise-table`, `exercise-row`, `exercise-detail`, `exercise-name-row`, `exercise-charts-placeholder` | UC-10. The table reuses `data-table`. The row has `tabindex="0"`. |
 | Charts | `chart-scroll`, `metric-bar`, `metric-list`, `metric-option`, `metric-key`, `chart-box`, `chart-svg`, `chart-grid`, `chart-base`, `chart-line`, `chart-mark`, `chart-cursor`, `chart-tip` | UC-11. `metric-option` is a label with a `select-check`. `chart-tip` is a panel. |
 | Chart tooltip | `tip-table`, `tip-change`, `tip-change-up`, `tip-change-down`, `tip-change-same`, `tip-change-slot` | UC-11. The change icon column. |
+| Users | `user-table`, `user-row`, `user-label`, `user-input`, `user-error`, `user-key-mask`, `user-test-result`, `user-test-result-testing`, `user-test-result-accepted`, `user-test-result-rejected`, `user-test-result-no-answer`, `user-test-line`, `user-dialog`, `user-dialog-field`, `user-dialog-actions` | UC-13. The list reuses `exercise-search`, `data-table` and `exercise-row`. The user page reuses `exercise-title-row` and `exercise-detail-title`. The names are provisional until the build. |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)

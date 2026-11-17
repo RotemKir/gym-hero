@@ -13,12 +13,13 @@ A person picks their user in the title panel.
 
 ## Main flow
 1. A person picks their user in the selector in the title panel.
-2. The activities list, the sets, the charts and the Garmin page show only the data of the picked user.
+2. The activities list, the sets and the charts show only the data of the picked user.
 3. The person presses sync. The app fetches from Garmin with the key of the picked user and stores the activities for that user.
 
 ## Decisions
 - `user_id` is NOT NULL on `activity` and `sync_run`. The migration deletes all existing activities, their sets and all sync runs, instead of assigning them to a default user. Exercises are kept. A fresh sync restores the Garmin data, but manual sets, weights and groupings are lost.
 - The app can run with no users. Only sync is disabled, because it needs a Garmin key. The sync button is disabled with no message. The users page, the exercises page and the empty activity views still work.
+- The Garmin status and runs of a user move to the user page in UC-16.
 - The selector is in the title panel. The choice is remembered in the browser.
 - When the picked user is removed, or the browser remembers a user that no longer exists, the selector switches to no user. It does not pick another user.
 - Sync reads the Garmin key of the picked user from the database. The `.env` Garmin key from UC-01 is no longer used.

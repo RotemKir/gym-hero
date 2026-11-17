@@ -8,7 +8,7 @@ import { Panel } from '../../ui/Panel.tsx';
 import { EXERCISES_KEY } from '../workout/use-workout.ts';
 import { checkNewName, setsLabel } from './exercise-rules.ts';
 import { fetchExercise, fetchExercises, removeExercise, renameExercise } from './exercises-api.ts';
-import { RemoveExerciseDialog } from './RemoveExerciseDialog.tsx';
+import { RemoveDialog } from '../../ui/RemoveDialog.tsx';
 
 const exerciseKey = (id: string) => ['exercise', id];
 
@@ -116,7 +116,8 @@ function ExerciseDetail({ saved }: { saved: ExerciseWithCount }) {
         </div>
       </Panel>
       {isRemoving && (
-        <RemoveExerciseDialog
+        <RemoveDialog
+          entity="exercise"
           name={saved.name}
           onConfirm={() => remove.mutate()}
           onClosed={() => setIsRemoving(false)}

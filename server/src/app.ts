@@ -11,10 +11,12 @@ import { createSyncStore } from './repositories/sync-store.ts';
 import { createWorkoutStore } from './repositories/workout-store.ts';
 import { registerActivityRoutes } from './routes/activity-routes.ts';
 import { registerExerciseRoutes } from './routes/exercise-routes.ts';
+import { registerUserRoutes } from './routes/user-routes.ts';
 import { registerWorkoutRoutes } from './routes/workout-routes.ts';
 import { registerSyncRoutes } from './routes/sync-routes.ts';
 import { createActivityService } from './services/activity-service.ts';
 import { createExerciseService } from './services/exercise-service.ts';
+import { createUserService } from './services/user-service.ts';
 import { createWorkoutService } from './services/workout-service.ts';
 import { createSyncService } from './services/sync-service.ts';
 
@@ -74,6 +76,7 @@ export function buildApp(
   registerActivityRoutes(app, createActivityService(createActivityStore(db)));
 
   registerExerciseRoutes(app, createExerciseService(db));
+  registerUserRoutes(app, createUserService(db, garmin));
   registerWorkoutRoutes(app, createWorkoutService(createWorkoutStore(db)));
 
   registerSyncRoutes(

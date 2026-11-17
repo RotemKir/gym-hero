@@ -1,6 +1,6 @@
 import type { SyncRun } from '@gym-hero/shared';
 import type { NewActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
-import type { GarminClient } from '../garmin/garmin-client.ts';
+import type { ActivitySource } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
 
 export interface UpsertResult {
@@ -29,7 +29,7 @@ export interface SyncService {
 
 export interface SyncServiceDependencies {
   store: SyncStore;
-  garmin: GarminClient;
+  garmin: ActivitySource;
   clock: () => Date;
   log: { error(details: unknown, message: string): void };
 }

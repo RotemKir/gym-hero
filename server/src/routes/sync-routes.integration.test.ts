@@ -18,6 +18,7 @@ afterAll(() => connection.close());
 
 function garminServing(pages: (NewActivityRow[] | Error)[], gate?: Promise<void>): GarminClient {
   return {
+    testKey: () => Promise.resolve('accepted'),
     activityPages: () =>
       (async function* () {
         await gate;

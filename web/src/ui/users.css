@@ -1,0 +1,128 @@
+/* The Users pages (UC-13). Class names follow docs/design-brief.md. The list reuses the exercise table. */
+
+.user-label {
+  flex: none;
+  width: 9rem;
+  color: var(--data-label-color);
+  font-size: var(--text-data);
+}
+
+.user-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.user-row .input-ring {
+  display: block;
+  flex: 1;
+  min-width: 12rem;
+  max-width: 34rem;
+}
+
+.user-input {
+  width: 100%;
+}
+
+.user-input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 var(--border-step) var(--bad);
+}
+
+/* The message keeps its height, so the rows below never move when it appears. */
+.user-error {
+  min-height: 1.5rem;
+  margin: 0.25rem 0 0.25rem 9.6rem;
+  color: var(--message-error-color);
+  font-size: var(--text-label);
+}
+
+.user-value {
+  color: var(--data-value-color);
+  font-size: var(--text-data);
+}
+
+.user-key-mask {
+  color: var(--muted);
+}
+
+.user-test-result {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-data);
+}
+
+.user-test-result-testing {
+  color: var(--muted);
+}
+
+.user-test-result-accepted {
+  color: var(--good);
+}
+
+.user-test-result-rejected,
+.user-test-result-no-answer {
+  color: var(--message-error-color);
+}
+
+/* The result line keeps its height, so the page never jumps when a result appears. */
+.user-test-line {
+  min-height: 2rem;
+  margin: 0.3rem 0 0.3rem 9.6rem;
+}
+
+/* The Add popup */
+.user-dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  height: auto;
+}
+
+.user-dialog .input-ring {
+  display: block;
+  flex: 1;
+  min-width: 12rem;
+}
+
+.user-dialog-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.user-dialog-field .user-label {
+  width: 9rem;
+}
+
+.user-dialog-error {
+  margin: 0 0 0.5rem;
+}
+
+.user-dialog-result {
+  min-height: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.user-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 700px) {
+  .user-label {
+    width: 100%;
+  }
+
+  .user-dialog-field .user-label {
+    width: 100%;
+  }
+
+  .user-error,
+  .user-test-line {
+    margin-left: 0;
+  }
+}

@@ -26,3 +26,13 @@ export const sendExerciseFailure = (reply: FastifyReply, failure: keyof typeof e
   reply
     .code(exerciseFailures[failure].status)
     .send({ error: { code: failure, message: exerciseFailures[failure].message } });
+
+export const userFailures = {
+  user_not_found: { status: 404, message: 'User not found' },
+  user_name_taken: { status: 409, message: 'A user with that name already exists' },
+} as const;
+
+export const sendUserFailure = (reply: FastifyReply, failure: keyof typeof userFailures) =>
+  reply
+    .code(userFailures[failure].status)
+    .send({ error: { code: failure, message: userFailures[failure].message } });

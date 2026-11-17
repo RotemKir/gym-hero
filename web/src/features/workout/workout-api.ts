@@ -7,11 +7,11 @@ import {
 import { apiGetWithEtag, apiPutIfMatch } from '../../api/client.ts';
 import type { ServerWorkout } from './workout-saver.ts';
 
-const workoutPath = (activityId: string) =>
-  `/api/activities/${encodeURIComponent(activityId)}/workout`;
+const workoutPath = (userId: string, activityId: string) =>
+  `/api/users/${encodeURIComponent(userId)}/activities/${encodeURIComponent(activityId)}/workout`;
 
-export async function fetchWorkout(activityId: string): Promise<ServerWorkout> {
-  const { data, etag } = await apiGetWithEtag(workoutPath(activityId), workoutSchema);
+export async function fetchWorkout(userId: string, activityId: string): Promise<ServerWorkout> {
+  const { data, etag } = await apiGetWithEtag(workoutPath(userId, activityId), workoutSchema);
   return { workout: data, etag };
 }
 
@@ -28,12 +28,13 @@ function toBody(items: readonly WorkoutItem[]): WorkoutBody {
 }
 
 export async function saveWorkout(
+  userId: string,
   activityId: string,
   items: WorkoutItem[],
   etag: string,
 ): Promise<ServerWorkout> {
   const { data, etag: nextEtag } = await apiPutIfMatch(
-    workoutPath(activityId),
+    workoutPath(userId, activityId),
     workoutSchema,
     toBody(items),
     etag,

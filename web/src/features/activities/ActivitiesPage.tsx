@@ -9,6 +9,8 @@ import {
 } from '@gym-hero/shared';
 import { Button } from '../../ui/Button.tsx';
 import { Panel } from '../../ui/Panel.tsx';
+import { NoUserPicked } from '../users/NoUserPicked.tsx';
+import { useCurrentUser } from '../users/use-current-user.ts';
 import { fetchActivities, fetchActivityTypes } from './activities-api.ts';
 import {
   defaultFilters,
@@ -37,12 +39,17 @@ export function ActivitiesPage() {
     }
   }, [params, setParams]);
 
-  const types = useQuery({ queryKey: ['activity-types'], queryFn: fetchActivityTypes });
+  const { userId, isLoading: isLoadingUser } = useCurrentUser();
+  const types = useQuery({
+    queryKey: ['activity-types', userId],
+    queryFn: () => fetchActivityTypes(userId ?? ''),
+    enabled: userId !== null,
+  });
   const list = useQuery({
-    queryKey: ['activities', filters],
-    queryFn: () => fetchActivities(filters),
+    queryKey: ['activities', userId, filters],
+    queryFn: () => fetchActivities(userId ?? '', filters),
     placeholderData: keepPreviousData,
-    enabled: !needsDefaults(params),
+    enabled: userId !== null && !needsDefaults(params),
   });
 
   // A change of filter goes back to page 1. Only the Previous and Next buttons keep the page.
@@ -68,8 +75,10 @@ export function ActivitiesPage() {
       />
       <div className="filter-rule" />
 
-      {list.isPending ? (
+      {isLoadingUser || (userId !== null && list.isPending) ? (
         <p className="empty-state">Loading...</p>
+      ) : userId === null ? (
+        <NoUserPicked />
       ) : items.length === 0 ? (
         <p className="empty-state">No activities found.</p>
       ) : (

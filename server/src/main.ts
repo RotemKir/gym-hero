@@ -18,7 +18,6 @@ const app = buildApp(db, {
   webRoot: existsSync(webRoot) ? webRoot : undefined,
   buildInfo: { version: config.APP_VERSION, commit: config.GIT_COMMIT },
   garmin: createGarminClient({
-    apiKey: config.GARMIN_API_KEY,
     baseUrl: config.GARMIN_API_BASE_URL,
     timeoutMs: config.GARMIN_REQUEST_TIMEOUT_MS,
   }),

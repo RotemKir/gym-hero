@@ -1,12 +1,13 @@
 import type { KeyTestResult } from '@gym-hero/shared';
-import type { NewActivityRow } from '../db/schema.ts';
+import type { GarminActivityRow } from '../db/schema.ts';
 import { GarminError } from './garmin-error.ts';
 import { mapGarminActivity } from './map-activity.ts';
 
 // What a sync needs, so its fakes need no key test.
 export interface ActivitySource {
-  // Pages of mapped activities, newest first. Stops once a page reaches back past `since`.
-  activityPages(since: Date | null): AsyncIterable<NewActivityRow[]>;
+  // Pages of mapped activities, newest first, fetched with the key of one user.
+  // Stops once a page reaches back past `since`.
+  activityPages(key: string, since: Date | null): AsyncIterable<GarminActivityRow[]>;
 }
 
 export interface GarminClient extends ActivitySource {
@@ -16,7 +17,6 @@ export interface GarminClient extends ActivitySource {
 }
 
 export interface GarminClientOptions {
-  apiKey: string | undefined;
   baseUrl: string;
   timeoutMs: number;
   // The limit of a key test, so the Test button never hangs.
@@ -34,19 +34,18 @@ const MAX_PAGES = 100;
 const KEY_TEST_TIMEOUT_MS = 10_000;
 const TOKEN_LIFETIME_MS = 23 * 60 * 60 * 1000;
 
-const MISSING_KEY_MESSAGE = 'GARMIN_API_KEY is not set. Add it to .env and restart the app.';
 const REJECTED_KEY_MESSAGE =
-  'Garmin rejected the API key. It may have expired. Create a new key in Garmin Connect and update GARMIN_API_KEY in .env.';
+  'Garmin rejected the API key. It may have expired. Create a new key in Garmin Connect and update it on the users page.';
 
 export function createGarminClient({
-  apiKey,
   baseUrl,
   timeoutMs,
   keyTestTimeoutMs = KEY_TEST_TIMEOUT_MS,
   fetch = globalThis.fetch,
   now = Date.now,
 }: GarminClientOptions): GarminClient {
-  let cachedToken: { value: string; expiresAt: number } | undefined;
+  // One token per key, so each user syncs with their own. A token is dropped on the next use after it expires.
+  const cachedTokens = new Map<string, { value: string; expiresAt: number }>();
 
   // A timeout covers the whole exchange, body included. So a body read can time out too.
   function transportError(error: unknown): GarminError {
@@ -114,12 +113,13 @@ export function createGarminClient({
     if (value === '') {
       throw new GarminError('unexpected_response', 'Garmin sent an empty token');
     }
-    cachedToken = { value, expiresAt: now() + TOKEN_LIFETIME_MS };
+    cachedTokens.set(key, { value, expiresAt: now() + TOKEN_LIFETIME_MS });
     return value;
   }
 
   async function token(key: string): Promise<string> {
-    return cachedToken && cachedToken.expiresAt > now() ? cachedToken.value : fetchToken(key);
+    const cached = cachedTokens.get(key);
+    return cached && cached.expiresAt > now() ? cached.value : fetchToken(key);
   }
 
   async function search(key: string, start: number): Promise<unknown> {
@@ -129,7 +129,7 @@ export function createGarminClient({
     });
     if (response.status === 401) {
       // The cached token may have been revoked, so ask for a new one once.
-      cachedToken = undefined;
+      cachedTokens.delete(key);
       response = await request(path, {
         headers: { Authorization: `Bearer ${await fetchToken(key)}` },
       });
@@ -164,10 +164,7 @@ export function createGarminClient({
         return 'no-answer';
       }
     },
-    async *activityPages(since) {
-      if (!apiKey) {
-        throw new GarminError('missing_key', MISSING_KEY_MESSAGE);
-      }
+    async *activityPages(apiKey, since) {
       for (let page = 0; page < MAX_PAGES; page += 1) {
         const body = await search(apiKey, page * PAGE_SIZE);
         if (!Array.isArray(body)) {
@@ -195,13 +192,19 @@ export function createGarminClient({
   };
 }
 
-// Used when no client is wired in, so a sync still fails with the same clear message.
-export function createUnconfiguredGarminClient(): GarminClient {
+// Used when no client is wired in, such as in most API tests. Every call fails as if Garmin were unreachable.
+export function createOfflineGarminClient(): GarminClient {
   return {
     testKey: () => Promise.resolve('no-answer'),
     activityPages: () => ({
       [Symbol.asyncIterator]: () => ({
-        next: () => Promise.reject(new GarminError('missing_key', MISSING_KEY_MESSAGE)),
+        next: () =>
+          Promise.reject(
+            new GarminError(
+              'unreachable',
+              'Could not reach Garmin. Check the internet connection.',
+            ),
+          ),
       }),
     }),
   };

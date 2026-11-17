@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { exerciseSchema, exerciseWithCountSchema, exercisesResponseSchema } from '@gym-hero/shared';
+import { insertUser } from '../../test/user-fixtures.ts';
 import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { buildApp } from '../app.ts';
@@ -36,9 +37,11 @@ const listNames = async () =>
 
 // A set that uses the exercise, so the exercise is in use.
 async function useExercise(exerciseId: string, count = 1) {
+  const userId = await insertUser(db);
   const [row] = await db
     .insert(activity)
     .values({
+      userId,
       garminId: Math.floor(Math.random() * 1_000_000_000),
       type: 'strength_training',
       name: 'Strength',

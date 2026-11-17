@@ -10,6 +10,7 @@ import {
   type WorkoutSetBody,
 } from '@gym-hero/shared';
 import { activityRow } from '../../test/activity-fixtures.ts';
+import { insertUser } from '../../test/user-fixtures.ts';
 import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { buildApp } from '../app.ts';
@@ -20,7 +21,12 @@ import { upsertActivities } from '../repositories/activity-repository.ts';
 const connection = createDatabase(testDatabaseUrl());
 const { db } = connection;
 
-beforeEach(() => resetDatabase(db));
+let userId: string;
+
+beforeEach(async () => {
+  await resetDatabase(db);
+  userId = await insertUser(db);
+});
 afterAll(() => connection.close());
 
 async function call(
@@ -42,7 +48,7 @@ async function call(
 
 async function seedActivity(overrides: Parameters<typeof activityRow>[0] = {}) {
   const values = activityRow(overrides);
-  await upsertActivities(db, [values]);
+  await upsertActivities(db, userId, [values]);
   const [row] = await db
     .select({ id: activity.id })
     .from(activity)
@@ -62,12 +68,13 @@ const errorCode = (body: unknown) =>
   z.object({ error: z.object({ code: z.string() }) }).parse(body).error.code;
 
 const put = (activityId: string, body: unknown, version: number | string = 0) =>
-  call('PUT', `/api/activities/${activityId}/workout`, {
+  call('PUT', `/api/users/${userId}/activities/${activityId}/workout`, {
     payload: body,
     headers: { 'if-match': typeof version === 'number' ? `"${version}"` : version },
   });
 
-const get = (activityId: string) => call('GET', `/api/activities/${activityId}/workout`);
+const get = (activityId: string) =>
+  call('GET', `/api/users/${userId}/activities/${activityId}/workout`);
 
 const workoutOf = (response: { json: () => unknown }) => workoutSchema.parse(response.json());
 
@@ -222,7 +229,9 @@ describe('PUT workout', () => {
   it('does not change the workout version when a Garmin sync updates the activity', async () => {
     const { id, exerciseId } = await strengthActivity();
     await put(id, body(plain(exerciseId)), 0);
-    await upsertActivities(db, [activityRow({ name: 'Renamed', rawJson: { changed: true } })]);
+    await upsertActivities(db, userId, [
+      activityRow({ name: 'Renamed', rawJson: { changed: true } }),
+    ]);
     const [row] = await db.select().from(activity).where(eq(activity.id, id));
     expect(row?.name).toBe('Renamed');
     expect(row?.workoutVersion).toBe(1);
@@ -232,7 +241,7 @@ describe('PUT workout', () => {
   describe('errors', () => {
     it('answers 428 without If-Match', async () => {
       const { id } = await strengthActivity();
-      const response = await call('PUT', `/api/activities/${id}/workout`, {
+      const response = await call('PUT', `/api/users/${userId}/activities/${id}/workout`, {
         payload: body(),
       });
       expect(response.statusCode).toBe(428);
@@ -385,5 +394,33 @@ describe('PUT workout', () => {
       const list = await call('GET', '/api/exercises');
       expect(z.object({ items: z.array(z.unknown()) }).parse(list.json()).items).toHaveLength(1);
     });
+  });
+});
+
+describe('workouts of two users', () => {
+  it('answers 404 for the workout of an activity of another user, on read and on save', async () => {
+    const { id, exerciseId } = await strengthActivity();
+    const otherId = await insertUser(db, 'Blake', 'key-blake');
+    const path = `/api/users/${otherId}/activities/${id}/workout`;
+    const read = await call('GET', path);
+    expect(read.statusCode).toBe(404);
+    expect(errorCode(read.json())).toBe('activity_not_found');
+    const save = await call('PUT', path, {
+      payload: body(plain(exerciseId)),
+      headers: { 'if-match': '"0"' },
+    });
+    expect(save.statusCode).toBe(404);
+    // The refused save did not bump the version of the owner.
+    expect((await get(id)).headers.etag).toBe('"0"');
+  });
+
+  it('answers 404 user_not_found for an unknown user', async () => {
+    const { id } = await strengthActivity();
+    const path = `/api/users/${randomUUID()}/activities/${id}/workout`;
+    const read = await call('GET', path);
+    expect(read.statusCode).toBe(404);
+    expect(errorCode(read.json())).toBe('user_not_found');
+    const save = await call('PUT', path, { payload: body(), headers: { 'if-match': '"0"' } });
+    expect(errorCode(save.json())).toBe('user_not_found');
   });
 });

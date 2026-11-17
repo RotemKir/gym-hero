@@ -2,21 +2,27 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { syncRunSchema, syncRunsResponseSchema } from '@gym-hero/shared';
 import { activityRow } from '../../test/activity-fixtures.ts';
+import { insertUser } from '../../test/user-fixtures.ts';
 import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { buildApp } from '../app.ts';
 import { createDatabase } from '../db/client.ts';
-import type { NewActivityRow } from '../db/schema.ts';
+import { activity, type GarminActivityRow } from '../db/schema.ts';
 import type { GarminClient } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
 
 const connection = createDatabase(testDatabaseUrl());
 const { db } = connection;
 
-beforeEach(() => resetDatabase(db));
+let userId: string;
+
+beforeEach(async () => {
+  await resetDatabase(db);
+  userId = await insertUser(db);
+});
 afterAll(() => connection.close());
 
-function garminServing(pages: (NewActivityRow[] | Error)[], gate?: Promise<void>): GarminClient {
+function garminServing(pages: (GarminActivityRow[] | Error)[], gate?: Promise<void>): GarminClient {
   return {
     testKey: () => Promise.resolve('accepted'),
     activityPages: () =>
@@ -32,10 +38,10 @@ function garminServing(pages: (NewActivityRow[] | Error)[], gate?: Promise<void>
   };
 }
 
-describe('POST /api/sync', () => {
+describe('POST /api/users/:userId/sync', () => {
   it('syncs and answers the saved run in the shared schema', async () => {
     const app = buildApp(db, { garmin: garminServing([[activityRow()]]) });
-    const response = await app.inject({ method: 'POST', url: '/api/sync' });
+    const response = await app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
     expect(response.statusCode).toBe(200);
     expect(syncRunSchema.parse(response.json())).toMatchObject({
       isSuccess: true,
@@ -49,7 +55,7 @@ describe('POST /api/sync', () => {
   it('answers 200 with a failed run when Garmin fails', async () => {
     const error = new GarminError('rejected_key', 'Garmin rejected the API key');
     const app = buildApp(db, { garmin: garminServing([error]) });
-    const response = await app.inject({ method: 'POST', url: '/api/sync' });
+    const response = await app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
       isSuccess: false,
@@ -58,12 +64,39 @@ describe('POST /api/sync', () => {
     await app.close();
   });
 
-  it('fails with the missing key message when no Garmin client is wired in', async () => {
+  it('fails as unreachable when no Garmin client is wired in', async () => {
     const app = buildApp(db);
-    const response = await app.inject({ method: 'POST', url: '/api/sync' });
+    const response = await app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
     const run = syncRunSchema.parse(response.json());
     expect(run.isSuccess).toBe(false);
-    expect(run.error).toContain('GARMIN_API_KEY');
+    expect(run.error).toContain('Could not reach Garmin');
+    await app.close();
+  });
+
+  it('fetches with the key of the user and stores the activities for that user', async () => {
+    const otherId = await insertUser(db, 'Blake', 'key-blake');
+    const keys: string[] = [];
+    const garmin: GarminClient = {
+      testKey: () => Promise.resolve('accepted'),
+      activityPages: (key) => {
+        keys.push(key);
+        return garminServing([[activityRow()]]).activityPages(key, null);
+      },
+    };
+    const app = buildApp(db, { garmin });
+    await app.inject({ method: 'POST', url: `/api/users/${otherId}/sync` });
+    expect(keys).toEqual(['key-blake']);
+    expect((await db.select().from(activity)).map((row) => row.userId)).toEqual([otherId]);
+    await app.close();
+  });
+
+  it('answers 404 for an unknown or malformed user', async () => {
+    const app = buildApp(db, { garmin: garminServing([]) });
+    for (const id of [crypto.randomUUID(), 'not-an-id']) {
+      const response = await app.inject({ method: 'POST', url: `/api/users/${id}/sync` });
+      expect(response.statusCode).toBe(404);
+      expect(response.json()).toMatchObject({ error: { code: 'user_not_found' } });
+    }
     await app.close();
   });
 
@@ -73,16 +106,20 @@ describe('POST /api/sync', () => {
       release = resolve;
     });
     const app = buildApp(db, { garmin: garminServing([], gate) });
-    const first = app.inject({ method: 'POST', url: '/api/sync' });
+    const first = app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
     await new Promise((resolve) => setTimeout(resolve, 50));
 
-    const second = await app.inject({ method: 'POST', url: '/api/sync' });
+    const second = await app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
     expect(second.statusCode).toBe(409);
     expect(second.json()).toEqual({
       error: { code: 'sync_in_progress', message: 'A sync is already running' },
     });
-    const status = await app.inject('/api/sync-runs');
+    const status = await app.inject(`/api/users/${userId}/sync-runs`);
     expect(status.json()).toMatchObject({ isRunning: true });
+    // Another user cannot start a sync either.
+    const otherId = await insertUser(db, 'Blake', 'key-blake');
+    const third = await app.inject({ method: 'POST', url: `/api/users/${otherId}/sync` });
+    expect(third.statusCode).toBe(409);
 
     release();
     expect((await first).statusCode).toBe(200);
@@ -90,10 +127,10 @@ describe('POST /api/sync', () => {
   });
 });
 
-describe('GET /api/sync-runs', () => {
+describe('GET /api/users/:userId/sync-runs', () => {
   it('answers an empty history before the first sync', async () => {
     const app = buildApp(db);
-    const response = await app.inject('/api/sync-runs');
+    const response = await app.inject(`/api/users/${userId}/sync-runs`);
     expect(response.statusCode).toBe(200);
     expect(syncRunsResponseSchema.parse(response.json())).toEqual({
       isRunning: false,
@@ -105,7 +142,7 @@ describe('GET /api/sync-runs', () => {
 
   it('lists runs newest first and names the last success', async () => {
     let clock = Date.parse('2026-11-06T16:00:00Z');
-    const pages: (NewActivityRow[] | Error)[][] = [
+    const pages: (GarminActivityRow[] | Error)[][] = [
       [[activityRow()]],
       [new GarminError('timeout', 'Garmin did not answer within 30 seconds')],
     ];
@@ -114,21 +151,48 @@ describe('GET /api/sync-runs', () => {
         garmin: garminServing(run),
         clock: () => new Date((clock += 10_000)),
       });
-      await app.inject({ method: 'POST', url: '/api/sync' });
+      await app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
       await app.close();
     }
     const app = buildApp(db);
-    const body = syncRunsResponseSchema.parse((await app.inject('/api/sync-runs')).json());
+    const body = syncRunsResponseSchema.parse(
+      (await app.inject(`/api/users/${userId}/sync-runs`)).json(),
+    );
     expect(body.runs.map((run) => run.isSuccess)).toEqual([false, true]);
     expect(body.lastSuccess?.id).toBe(body.runs[1]?.id);
     await app.close();
   });
 
+  it('keeps the runs and the last sync time apart for each user', async () => {
+    const otherId = await insertUser(db, 'Blake', 'key-blake');
+    const app = buildApp(db, { garmin: garminServing([]) });
+    await app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
+    const mine = syncRunsResponseSchema.parse(
+      (await app.inject(`/api/users/${userId}/sync-runs`)).json(),
+    );
+    const theirs = syncRunsResponseSchema.parse(
+      (await app.inject(`/api/users/${otherId}/sync-runs`)).json(),
+    );
+    expect(mine.runs).toHaveLength(1);
+    expect(mine.lastSuccess).not.toBeNull();
+    expect(theirs).toEqual({ isRunning: false, lastSuccess: null, runs: [] });
+    await app.close();
+  });
+
+  it('answers 404 for an unknown user', async () => {
+    const app = buildApp(db);
+    const response = await app.inject(`/api/users/${crypto.randomUUID()}/sync-runs`);
+    expect(response.statusCode).toBe(404);
+    await app.close();
+  });
+
   it('honours the limit', async () => {
     const app = buildApp(db);
-    await app.inject({ method: 'POST', url: '/api/sync' });
-    await app.inject({ method: 'POST', url: '/api/sync' });
-    const body = syncRunsResponseSchema.parse((await app.inject('/api/sync-runs?limit=1')).json());
+    await app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
+    await app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
+    const body = syncRunsResponseSchema.parse(
+      (await app.inject(`/api/users/${userId}/sync-runs?limit=1`)).json(),
+    );
     expect(body.runs).toHaveLength(1);
     await app.close();
   });
@@ -137,7 +201,7 @@ describe('GET /api/sync-runs', () => {
 
   it.each(badLimits)('rejects the limit %s with 400', async (limit) => {
     const app = buildApp(db);
-    const response = await app.inject(`/api/sync-runs?limit=${limit}`);
+    const response = await app.inject(`/api/users/${userId}/sync-runs?limit=${limit}`);
     expect(response.statusCode).toBe(400);
     const body = z
       .object({

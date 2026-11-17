@@ -6,6 +6,7 @@ import {
   activityTypesResponseSchema,
 } from '@gym-hero/shared';
 import { activityRow } from '../../test/activity-fixtures.ts';
+import { insertUser } from '../../test/user-fixtures.ts';
 import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { buildApp } from '../app.ts';
@@ -15,12 +16,21 @@ import { upsertActivities } from '../repositories/activity-repository.ts';
 const connection = createDatabase(testDatabaseUrl());
 const { db } = connection;
 
-beforeEach(() => resetDatabase(db));
+let userId: string;
+
+beforeEach(async () => {
+  await resetDatabase(db);
+  userId = await insertUser(db);
+});
 afterAll(() => connection.close());
 
-async function get(url: string) {
+// Paths are written as /api/activities and are read under the test user.
+async function get(url: string, user: string = userId) {
   const app = buildApp(db);
-  const response = await app.inject({ method: 'GET', url });
+  const response = await app.inject({
+    method: 'GET',
+    url: url.replace('/api/', `/api/users/${user}/`),
+  });
   await app.close();
   return response;
 }
@@ -28,6 +38,7 @@ async function get(url: string) {
 async function seedMany(count: number) {
   await upsertActivities(
     db,
+    userId,
     Array.from({ length: count }, (_, i) =>
       activityRow({
         garminId: i + 1,
@@ -58,7 +69,7 @@ describe('GET /api/activities', () => {
   });
 
   it('filters by repeated types and by dates', async () => {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({ garminId: 1, type: 'running', startLocal: '2026-10-01 08:00:00' }),
       activityRow({
         garminId: 2,
@@ -96,7 +107,7 @@ describe('GET /api/activities', () => {
 
 describe('GET /api/activities/types', () => {
   it('lists the stored types', async () => {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({ garminId: 1, type: 'yoga' }),
       activityRow({ garminId: 2, type: 'running', rawJson: { a: 1 } }),
     ]);
@@ -107,7 +118,7 @@ describe('GET /api/activities/types', () => {
 
 describe('GET /api/activities/metrics', () => {
   it('answers the metric values oldest first and keeps missing values null', async () => {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({
         garminId: 1,
         startAt: new Date('2026-10-02T10:00:00Z'),
@@ -137,7 +148,7 @@ describe('GET /api/activities/metrics', () => {
   });
 
   it('filters by type and dates', async () => {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({ garminId: 1, type: 'running', startLocal: '2026-10-01 08:00:00' }),
       activityRow({
         garminId: 2,
@@ -173,7 +184,7 @@ describe('GET /api/activities/:id', () => {
   }
 
   it('answers every detail of an activity', async () => {
-    await upsertActivities(db, [activityRow()]);
+    await upsertActivities(db, userId, [activityRow()]);
     const response = await get(`/api/activities/${await storedId()}`);
     expect(response.statusCode).toBe(200);
     expect(activityDetailResponseSchema.parse(response.json())).toMatchObject({
@@ -188,7 +199,7 @@ describe('GET /api/activities/:id', () => {
   });
 
   it('answers nulls for missing values and no zones', async () => {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({ calories: null, aerobicEffect: null, hrZone3S: null }),
     ]);
     const response = await get(`/api/activities/${await storedId()}`);
@@ -202,6 +213,7 @@ describe('GET /api/activities/:id', () => {
   it('answers the neighbours in the grid order and honours the filters', async () => {
     await upsertActivities(
       db,
+      userId,
       [
         [1, 'running'],
         [2, 'yoga'],
@@ -246,5 +258,50 @@ describe('GET /api/activities/:id', () => {
 
   it('answers 404 for a malformed id', async () => {
     expect((await get('/api/activities/abc')).statusCode).toBe(404);
+  });
+});
+
+describe('activities of two users', () => {
+  let otherId: string;
+
+  beforeEach(async () => {
+    otherId = await insertUser(db, 'Blake', 'key-blake');
+    await upsertActivities(db, userId, [activityRow({ garminId: 1, type: 'running' })]);
+    await upsertActivities(db, otherId, [activityRow({ garminId: 2, type: 'yoga' })]);
+  });
+
+  it('lists, types and metrics show only the activities of the user in the path', async () => {
+    const mine = activityListResponseSchema.parse((await get('/api/activities')).json());
+    const theirs = activityListResponseSchema.parse((await get('/api/activities', otherId)).json());
+    expect([mine.total, theirs.total]).toEqual([1, 1]);
+    expect(mine.items[0]?.type).toBe('running');
+    expect(theirs.items[0]?.type).toBe('yoga');
+    expect(
+      activityTypesResponseSchema.parse((await get('/api/activities/types')).json()).types,
+    ).toEqual(['running']);
+    expect(
+      activityMetricsResponseSchema
+        .parse((await get('/api/activities/metrics', otherId)).json())
+        .items.map((item) => item.type),
+    ).toEqual(['yoga']);
+  });
+
+  it('answers 404 for an activity of another user', async () => {
+    const theirs = activityListResponseSchema.parse((await get('/api/activities', otherId)).json());
+    const response = await get(`/api/activities/${theirs.items[0]?.id}`);
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ error: { code: 'activity_not_found' } });
+  });
+
+  it('answers 404 user_not_found for an unknown or malformed user on every route', async () => {
+    for (const user of [crypto.randomUUID(), 'not-an-id']) {
+      for (const path of ['/api/activities', '/api/activities/types', '/api/activities/metrics']) {
+        const response = await get(path, user);
+        expect(response.statusCode).toBe(404);
+        expect(response.json()).toMatchObject({ error: { code: 'user_not_found' } });
+      }
+      const detail = await get(`/api/activities/${crypto.randomUUID()}`, user);
+      expect(detail.json()).toMatchObject({ error: { code: 'user_not_found' } });
+    }
   });
 });

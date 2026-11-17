@@ -13,6 +13,8 @@ import { Panel } from '../../ui/Panel.tsx';
 import { nextTabIndex } from '../../ui/tabs.ts';
 import { WorkoutTab } from '../workout/WorkoutTab.tsx';
 import { useWorkout } from '../workout/use-workout.ts';
+import { NoUserPicked } from '../users/NoUserPicked.tsx';
+import { useCurrentUser } from '../users/use-current-user.ts';
 import { useActivity } from './use-activity.ts';
 
 const DASH = '-';
@@ -154,11 +156,19 @@ function DetailsPanel({ data, tab, setTab }: DetailsPanelProps) {
 
 export function ActivityDetailsPage() {
   const { id = '' } = useParams();
+  const { userId, isLoading: isLoadingUser } = useCurrentUser();
   const { data, error, isPending } = useActivity(id);
   // Held here, so Previous and Next keep the chosen tab. Leaving the page resets it.
   const [tab, setTab] = useState<TabName>('details');
 
-  if (isPending) {
+  if (!isLoadingUser && userId === null) {
+    return (
+      <Panel className="panel-fill">
+        <NoUserPicked />
+      </Panel>
+    );
+  }
+  if (isLoadingUser || isPending) {
     return (
       <Panel className="panel-fill">
         <p className="empty-state">Loading...</p>

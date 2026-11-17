@@ -3,11 +3,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { WorkoutItem } from '@gym-hero/shared';
 import { createDraftStore } from './workout-draft.ts';
 import { fetchExercises } from '../exercises/exercises-api.ts';
+import { useCurrentUser } from '../users/use-current-user.ts';
 import { fetchWorkout, saveWorkout } from './workout-api.ts';
 import { useStatusLine, type SaveState, type StatusLine } from './use-status-line.ts';
 import { WorkoutSaver, type SaverState, type ServerWorkout } from './workout-saver.ts';
 
-export const workoutKey = (activityId: string) => ['workout', activityId];
+export const workoutKey = (userId: string, activityId: string) => ['workout', userId, activityId];
 export const EXERCISES_KEY = ['exercises'];
 
 export function useExercises() {
@@ -34,10 +35,11 @@ export interface WorkoutController {
 // with every reply. The query is dropped when the page goes, so the next visit loads a fresh copy.
 export function useWorkout(activityId: string, isEnabled: boolean): WorkoutController {
   const queryClient = useQueryClient();
+  const { userId } = useCurrentUser();
   const query = useQuery({
-    queryKey: workoutKey(activityId),
-    queryFn: () => fetchWorkout(activityId),
-    enabled: isEnabled,
+    queryKey: workoutKey(userId ?? '', activityId),
+    queryFn: () => fetchWorkout(userId ?? '', activityId),
+    enabled: isEnabled && userId !== null,
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,
@@ -48,16 +50,19 @@ export function useWorkout(activityId: string, isEnabled: boolean): WorkoutContr
   const hasData = data !== undefined;
   const saver = useMemo(
     () =>
-      hasData
+      hasData && userId !== null
         ? new WorkoutSaver({
             activityId,
-            api: { load: fetchWorkout, save: saveWorkout },
+            api: {
+              load: (id) => fetchWorkout(userId, id),
+              save: (id, items, etag) => saveWorkout(userId, id, items, etag),
+            },
             drafts,
             onServerWorkout: (server: ServerWorkout) =>
-              queryClient.setQueryData(workoutKey(activityId), server),
+              queryClient.setQueryData(workoutKey(userId, activityId), server),
           })
         : null,
-    [activityId, hasData, queryClient],
+    [activityId, hasData, userId, queryClient],
   );
   useEffect(() => {
     if (saver && data) {

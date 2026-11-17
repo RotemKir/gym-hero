@@ -7,6 +7,7 @@ import {
 } from './workout-service.ts';
 
 const ACTIVITY = '00000000-0000-4000-8000-000000000001';
+const USER = '00000000-0000-4000-8000-0000000000aa';
 const EXERCISE = '00000000-0000-4000-8000-0000000000e1';
 const SET_A = '00000000-0000-4000-8000-0000000000a1';
 const SET_B = '00000000-0000-4000-8000-0000000000a2';
@@ -70,7 +71,7 @@ function fake(options: FakeOptions = {}): Fake {
   const store: WorkoutStore = {
     readSnapshot: async () =>
       bumped === null ? null : { version: bumped, items: [storedSet(SET_A)] },
-    transaction: async (work) => {
+    transaction: async (_userId, work) => {
       try {
         return await work(tx);
       } catch (error) {
@@ -83,17 +84,17 @@ function fake(options: FakeOptions = {}): Fake {
 }
 
 const save = (f: Fake, body: WorkoutBody = { items: [plainSet(SET_A)] }) =>
-  createWorkoutService(f.store).save(ACTIVITY, 3, body);
+  createWorkoutService(f.store).save(USER, ACTIVITY, 3, body);
 
 describe('workout service get', () => {
   it('answers null for an unknown activity', async () => {
     const { store } = fake({ bumped: null });
-    expect(await createWorkoutService(store).get(ACTIVITY)).toBeNull();
+    expect(await createWorkoutService(store).get(USER, ACTIVITY)).toBeNull();
   });
 
   it('answers the items with the version', async () => {
     const { store } = fake();
-    expect(await createWorkoutService(store).get(ACTIVITY)).toEqual({
+    expect(await createWorkoutService(store).get(USER, ACTIVITY)).toEqual({
       version: 4,
       workout: { activityId: ACTIVITY, items: [storedSet(SET_A)] },
     });
@@ -173,8 +174,8 @@ describe('workout service save', () => {
         throw new Error('connection lost');
       },
     };
-    await expect(createWorkoutService(failing).save(ACTIVITY, 3, { items: [] })).rejects.toThrow(
-      'connection lost',
-    );
+    await expect(
+      createWorkoutService(failing).save(USER, ACTIVITY, 3, { items: [] }),
+    ).rejects.toThrow('connection lost');
   });
 });

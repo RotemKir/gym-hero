@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { describeError } from '../../test/helpers.ts';
 import { activityRow } from '../../test/activity-fixtures.ts';
+import { insertUser } from '../../test/user-fixtures.ts';
 import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { createDatabase } from '../db/client.ts';
-import { activity, type NewActivityRow } from '../db/schema.ts';
+import { activity, appUser, type GarminActivityRow } from '../db/schema.ts';
 import {
   findActivity,
   findNeighbours,
@@ -19,12 +20,17 @@ import {
 const connection = createDatabase(testDatabaseUrl());
 const { db } = connection;
 
-beforeEach(() => resetDatabase(db));
+let userId: string;
+
+beforeEach(async () => {
+  await resetDatabase(db);
+  userId = await insertUser(db);
+});
 afterAll(() => connection.close());
 
 describe('upsertActivities (real Postgres)', () => {
   it('inserts new activities and counts them', async () => {
-    const result = await upsertActivities(db, [
+    const result = await upsertActivities(db, userId, [
       activityRow(),
       activityRow({ garminId: 2, rawJson: { activityId: 2 } }),
     ]);
@@ -33,9 +39,9 @@ describe('upsertActivities (real Postgres)', () => {
   });
 
   it('stores every column of an activity', async () => {
-    await upsertActivities(db, [activityRow()]);
+    await upsertActivities(db, userId, [activityRow()]);
     const [stored] = await db.select().from(activity);
-    expect(stored).toEqual({ ...activityRow(), id: stored?.id, workoutVersion: 0 });
+    expect(stored).toEqual({ ...activityRow(), id: stored?.id, userId, workoutVersion: 0 });
     expect(z.uuid().safeParse(stored?.id).success).toBe(true);
   });
 
@@ -54,20 +60,23 @@ describe('upsertActivities (real Postgres)', () => {
       anaerobicEffect: null,
       sweatLossMl: null,
     });
-    await expect(upsertActivities(db, [bare])).resolves.toEqual({ newCount: 1, updatedCount: 0 });
+    await expect(upsertActivities(db, userId, [bare])).resolves.toEqual({
+      newCount: 1,
+      updatedCount: 0,
+    });
   });
 
   it('creates no duplicate when the same activity is synced twice', async () => {
-    await upsertActivities(db, [activityRow()]);
-    const second = await upsertActivities(db, [activityRow()]);
+    await upsertActivities(db, userId, [activityRow()]);
+    const second = await upsertActivities(db, userId, [activityRow()]);
     expect(second).toEqual({ newCount: 0, updatedCount: 0 });
     expect(await db.select().from(activity)).toHaveLength(1);
   });
 
   it('updates a stored activity whose raw data changed and keeps its id', async () => {
-    await upsertActivities(db, [activityRow()]);
+    await upsertActivities(db, userId, [activityRow()]);
     const [before] = await db.select().from(activity);
-    const result = await upsertActivities(db, [
+    const result = await upsertActivities(db, userId, [
       activityRow({ name: 'Renamed', rawJson: { activityId: 24896201687, changed: true } }),
     ]);
     expect(result).toEqual({ newCount: 0, updatedCount: 1 });
@@ -76,8 +85,8 @@ describe('upsertActivities (real Postgres)', () => {
   });
 
   it('counts new and updated rows from one batch separately', async () => {
-    await upsertActivities(db, [activityRow()]);
-    const result = await upsertActivities(db, [
+    await upsertActivities(db, userId, [activityRow()]);
+    const result = await upsertActivities(db, userId, [
       activityRow({ rawJson: { changed: true } }),
       activityRow({ garminId: 3, rawJson: { activityId: 3 } }),
     ]);
@@ -85,7 +94,7 @@ describe('upsertActivities (real Postgres)', () => {
   });
 
   it('keeps the last version when a batch repeats a Garmin id', async () => {
-    const result = await upsertActivities(db, [
+    const result = await upsertActivities(db, userId, [
       activityRow({ name: 'First' }),
       activityRow({ name: 'Last' }),
     ]);
@@ -94,12 +103,15 @@ describe('upsertActivities (real Postgres)', () => {
   });
 
   it('does nothing for an empty batch', async () => {
-    await expect(upsertActivities(db, [])).resolves.toEqual({ newCount: 0, updatedCount: 0 });
+    await expect(upsertActivities(db, userId, [])).resolves.toEqual({
+      newCount: 0,
+      updatedCount: 0,
+    });
   });
 });
 
 describe('activity constraints (real Postgres)', () => {
-  const rejected: [string, Partial<NewActivityRow>, string][] = [
+  const rejected: [string, Partial<GarminActivityRow>, string][] = [
     ['a raw_json that is not an object', { rawJson: [1, 2] }, 'activity_raw_json_is_object'],
     ['a negative duration', { durationS: -1 }, 'activity_duration_non_negative'],
     ['a negative heart rate zone', { hrZone3S: -5 }, 'activity_hr_zones_non_negative'],
@@ -110,13 +122,15 @@ describe('activity constraints (real Postgres)', () => {
   ];
 
   it.each(rejected)('rejects %s', async (_label, overrides, constraint) => {
-    const error = await upsertActivities(db, [activityRow(overrides)]).catch((e: unknown) => e);
+    const error = await upsertActivities(db, userId, [activityRow(overrides)]).catch(
+      (e: unknown) => e,
+    );
     expect(describeError(error)).toContain(constraint);
   });
 
   it('accepts the effect bounds 0 and 5', async () => {
     await expect(
-      upsertActivities(db, [activityRow({ aerobicEffect: 0, anaerobicEffect: 5 })]),
+      upsertActivities(db, userId, [activityRow({ aerobicEffect: 0, anaerobicEffect: 5 })]),
     ).resolves.toEqual({ newCount: 1, updatedCount: 0 });
   });
 });
@@ -124,7 +138,7 @@ describe('activity constraints (real Postgres)', () => {
 describe('listActivities (real Postgres)', () => {
   // Local start decides the date filter, so the UTC instant is set a day off on purpose.
   async function seed() {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({
         garminId: 1,
         type: 'running',
@@ -155,27 +169,27 @@ describe('listActivities (real Postgres)', () => {
       }),
     ]);
   }
-  const ids = async (query: Parameters<typeof listActivities>[1]) =>
-    (await listActivities(db, query)).rows.map((row) => row.garminId);
+  const ids = async (query: Parameters<typeof listActivities>[2]) =>
+    (await listActivities(db, userId, query)).rows.map((row) => row.garminId);
   const all = { types: [], limit: 10, offset: 0 };
 
   it('lists newest first with the total', async () => {
     await seed();
-    const result = await listActivities(db, all);
+    const result = await listActivities(db, userId, all);
     expect(result.rows.map((row) => row.garminId)).toEqual([4, 3, 2, 1]);
     expect(result.total).toBe(4);
   });
 
   it('returns one page and still counts all matches', async () => {
     await seed();
-    const result = await listActivities(db, { ...all, limit: 2, offset: 2 });
+    const result = await listActivities(db, userId, { ...all, limit: 2, offset: 2 });
     expect(result.rows.map((row) => row.garminId)).toEqual([2, 1]);
     expect(result.total).toBe(4);
   });
 
   it('returns no rows beyond the last page but keeps the total', async () => {
     await seed();
-    const result = await listActivities(db, { ...all, offset: 40 });
+    const result = await listActivities(db, userId, { ...all, offset: 40 });
     expect(result).toMatchObject({ rows: [], total: 4 });
   });
 
@@ -211,7 +225,7 @@ describe('listActivities (real Postgres)', () => {
   });
 
   it('keeps a stable order for activities that start at the same time', async () => {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({ garminId: 10, rawJson: { n: 10 } }),
       activityRow({ garminId: 11, rawJson: { n: 11 } }),
     ]);
@@ -222,7 +236,7 @@ describe('listActivities (real Postgres)', () => {
 
 describe('listActivityMetrics (real Postgres)', () => {
   async function seed() {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({
         garminId: 1,
         type: 'running',
@@ -246,8 +260,8 @@ describe('listActivityMetrics (real Postgres)', () => {
       }),
     ]);
   }
-  const ids = async (match: Parameters<typeof listActivityMetrics>[1]) =>
-    (await listActivityMetrics(db, match)).map((row) => row.garminId);
+  const ids = async (match: Parameters<typeof listActivityMetrics>[2]) =>
+    (await listActivityMetrics(db, userId, match)).map((row) => row.garminId);
 
   it('lists every match oldest first with no paging', async () => {
     await seed();
@@ -268,28 +282,28 @@ describe('listActivityMetrics (real Postgres)', () => {
 
 describe('listActivityTypes (real Postgres)', () => {
   it('lists each stored type once, sorted', async () => {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({ garminId: 1, type: 'yoga', rawJson: { n: 1 } }),
       activityRow({ garminId: 2, type: 'running', rawJson: { n: 2 } }),
       activityRow({ garminId: 3, type: 'yoga', rawJson: { n: 3 } }),
     ]);
-    expect(await listActivityTypes(db)).toEqual(['running', 'yoga']);
+    expect(await listActivityTypes(db, userId)).toEqual(['running', 'yoga']);
   });
 
   it('is empty without activities', async () => {
-    expect(await listActivityTypes(db)).toEqual([]);
+    expect(await listActivityTypes(db, userId)).toEqual([]);
   });
 });
 
 describe('findActivity (real Postgres)', () => {
   it('finds an activity by id', async () => {
-    await upsertActivities(db, [activityRow()]);
+    await upsertActivities(db, userId, [activityRow()]);
     const [stored] = await db.select().from(activity);
-    expect(await findActivity(db, stored?.id ?? '')).toEqual(stored);
+    expect(await findActivity(db, userId, stored?.id ?? '')).toEqual(stored);
   });
 
   it('returns null for an unknown id', async () => {
-    expect(await findActivity(db, '00000000-0000-4000-8000-000000000000')).toBeNull();
+    expect(await findActivity(db, userId, '00000000-0000-4000-8000-000000000000')).toBeNull();
   });
 });
 
@@ -298,6 +312,7 @@ describe('findNeighbours (real Postgres)', () => {
   async function seed() {
     await upsertActivities(
       db,
+      userId,
       [1, 2, 3, 4].map((n) =>
         activityRow({
           garminId: n,
@@ -321,7 +336,7 @@ describe('findNeighbours (real Postgres)', () => {
 
   it('finds the nearest newer and older activity', async () => {
     const { row, id } = await seed();
-    expect(await findNeighbours(db, row(2), { types: [] })).toEqual({
+    expect(await findNeighbours(db, userId, row(2), { types: [] })).toEqual({
       previousId: id(3),
       nextId: id(1),
     });
@@ -329,11 +344,11 @@ describe('findNeighbours (real Postgres)', () => {
 
   it('answers null at the ends', async () => {
     const { row, id } = await seed();
-    expect(await findNeighbours(db, row(4), { types: [] })).toEqual({
+    expect(await findNeighbours(db, userId, row(4), { types: [] })).toEqual({
       previousId: null,
       nextId: id(3),
     });
-    expect(await findNeighbours(db, row(1), { types: [] })).toEqual({
+    expect(await findNeighbours(db, userId, row(1), { types: [] })).toEqual({
       previousId: id(2),
       nextId: null,
     });
@@ -341,11 +356,11 @@ describe('findNeighbours (real Postgres)', () => {
 
   it('skips activities that do not match the type filter', async () => {
     const { row, id } = await seed();
-    expect(await findNeighbours(db, row(2), { types: ['running'] })).toEqual({
+    expect(await findNeighbours(db, userId, row(2), { types: ['running'] })).toEqual({
       previousId: id(3),
       nextId: id(1),
     });
-    expect(await findNeighbours(db, row(3), { types: ['yoga'] })).toEqual({
+    expect(await findNeighbours(db, userId, row(3), { types: ['yoga'] })).toEqual({
       previousId: id(4),
       nextId: id(2),
     });
@@ -354,12 +369,15 @@ describe('findNeighbours (real Postgres)', () => {
   it('applies the date range to the neighbours', async () => {
     const { row, id } = await seed();
     const range = { types: [], from: '2026-10-02', to: '2026-10-03' };
-    expect(await findNeighbours(db, row(2), range)).toEqual({ previousId: id(3), nextId: null });
+    expect(await findNeighbours(db, userId, row(2), range)).toEqual({
+      previousId: id(3),
+      nextId: null,
+    });
   });
 
   it('works when the open activity does not match the filters', async () => {
     const { row, id } = await seed();
-    expect(await findNeighbours(db, row(1), { types: ['yoga'] })).toEqual({
+    expect(await findNeighbours(db, userId, row(1), { types: ['yoga'] })).toEqual({
       previousId: id(2),
       nextId: null,
     });
@@ -368,11 +386,14 @@ describe('findNeighbours (real Postgres)', () => {
   it('has no neighbours when the filtered set holds only the open activity', async () => {
     const { row } = await seed();
     const only = { types: ['yoga'], from: '2026-10-02', to: '2026-10-02' };
-    expect(await findNeighbours(db, row(2), only)).toEqual({ previousId: null, nextId: null });
+    expect(await findNeighbours(db, userId, row(2), only)).toEqual({
+      previousId: null,
+      nextId: null,
+    });
   });
 
   it('breaks a tie on the start time by id', async () => {
-    await upsertActivities(db, [
+    await upsertActivities(db, userId, [
       activityRow({ garminId: 10, rawJson: { n: 10 } }),
       activityRow({ garminId: 11, rawJson: { n: 11 } }),
     ]);
@@ -381,13 +402,90 @@ describe('findNeighbours (real Postgres)', () => {
     if (!low || !high) {
       throw new Error('two activities were not seeded');
     }
-    expect(await findNeighbours(db, low, { types: [] })).toEqual({
+    expect(await findNeighbours(db, userId, low, { types: [] })).toEqual({
       previousId: high.id,
       nextId: null,
     });
-    expect(await findNeighbours(db, high, { types: [] })).toEqual({
+    expect(await findNeighbours(db, userId, high, { types: [] })).toEqual({
       previousId: null,
       nextId: low.id,
     });
+  });
+});
+
+describe('activities of two users (real Postgres)', () => {
+  let otherId: string;
+
+  beforeEach(async () => {
+    otherId = await insertUser(db, 'Blake', 'key-blake');
+  });
+
+  it('stores the same Garmin activity for two users without a clash', async () => {
+    await upsertActivities(db, userId, [activityRow()]);
+    await expect(upsertActivities(db, otherId, [activityRow()])).resolves.toEqual({
+      newCount: 1,
+      updatedCount: 0,
+    });
+    expect(await db.select().from(activity)).toHaveLength(2);
+  });
+
+  it('updates only the row of the syncing user', async () => {
+    await upsertActivities(db, userId, [activityRow()]);
+    await upsertActivities(db, otherId, [activityRow()]);
+    await upsertActivities(db, userId, [activityRow({ name: 'Renamed', rawJson: { n: 2 } })]);
+    const names = await db.select({ userId: activity.userId, name: activity.name }).from(activity);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        { userId, name: 'Renamed' },
+        { userId: otherId, name: 'Strength' },
+      ]),
+    );
+  });
+
+  it('lists, counts, filters and reads types for one user only', async () => {
+    await upsertActivities(db, userId, [activityRow({ garminId: 1, type: 'running' })]);
+    await upsertActivities(db, otherId, [activityRow({ garminId: 2, type: 'yoga' })]);
+    const page = await listActivities(db, userId, { types: [], limit: 10, offset: 0 });
+    expect(page.rows.map((row) => row.garminId)).toEqual([1]);
+    expect(page.total).toBe(1);
+    expect(await listActivityTypes(db, userId)).toEqual(['running']);
+    expect((await listActivityMetrics(db, otherId, { types: [] })).map((r) => r.garminId)).toEqual([
+      2,
+    ]);
+  });
+
+  it('does not find the activity of another user', async () => {
+    await upsertActivities(db, otherId, [activityRow()]);
+    const [stored] = await db.select().from(activity);
+    expect(await findActivity(db, userId, stored?.id ?? '')).toBeNull();
+    expect((await findActivity(db, otherId, stored?.id ?? ''))?.id).toBe(stored?.id);
+  });
+
+  it('finds neighbours among the activities of one user', async () => {
+    await upsertActivities(db, userId, [
+      activityRow({ garminId: 1, startAt: new Date('2026-10-01T10:00:00Z') }),
+      activityRow({ garminId: 3, startAt: new Date('2026-10-03T10:00:00Z') }),
+    ]);
+    await upsertActivities(db, otherId, [
+      activityRow({ garminId: 2, startAt: new Date('2026-10-02T10:00:00Z') }),
+    ]);
+    const mine = await db.select().from(activity).where(eq(activity.userId, userId));
+    const first = mine.find((row) => row.garminId === 1);
+    const last = mine.find((row) => row.garminId === 3);
+    if (!first) {
+      throw new Error('The first activity was not seeded');
+    }
+    expect(await findNeighbours(db, userId, first, { types: [] })).toEqual({
+      previousId: last?.id,
+      nextId: null,
+    });
+  });
+
+  it('removes the activities of a removed user and no one else', async () => {
+    await upsertActivities(db, userId, [activityRow()]);
+    await upsertActivities(db, otherId, [activityRow({ garminId: 2 })]);
+    await db.delete(appUser).where(eq(appUser.id, userId));
+    const left = await db.select().from(activity);
+    expect(left.map((row) => row.userId)).toEqual([otherId]);
   });
 });

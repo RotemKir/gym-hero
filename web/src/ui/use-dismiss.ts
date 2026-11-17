@@ -1,9 +1,10 @@
 import { useEffect, type RefObject } from 'react';
 
-// Closes a popup on a press outside its container or on Escape. onEscape runs after an Escape close,
+// Closes a popup on a press outside its container or on Escape. Pass several refs when the popup is
+// rendered elsewhere in the page, such as in a portal. onEscape runs after an Escape close,
 // for example to put focus back on the control that opened the popup.
 export function useDismiss(
-  ref: RefObject<HTMLElement | null>,
+  refs: RefObject<HTMLElement | null> | RefObject<HTMLElement | null>[],
   isOpen: boolean,
   close: () => void,
   onEscape?: () => void,
@@ -13,7 +14,8 @@ export function useDismiss(
       return undefined;
     }
     const onPress = (event: MouseEvent) => {
-      if (ref.current && event.target instanceof Node && !ref.current.contains(event.target)) {
+      const { target } = event;
+      if (target instanceof Node && ![refs].flat().some((ref) => ref.current?.contains(target))) {
         close();
       }
     };
@@ -29,5 +31,5 @@ export function useDismiss(
       document.removeEventListener('mousedown', onPress);
       document.removeEventListener('keydown', onKey);
     };
-  }, [ref, isOpen, close, onEscape]);
+  }, [refs, isOpen, close, onEscape]);
 }

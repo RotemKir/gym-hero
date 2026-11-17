@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { activityRow } from '../../test/activity-fixtures.ts';
 import { describeError, rejectionOf } from '../../test/helpers.ts';
+import { insertUser } from '../../test/user-fixtures.ts';
 import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { createDatabase } from './client.ts';
@@ -14,9 +15,13 @@ beforeEach(() => resetDatabase(db));
 afterAll(() => connection.close());
 
 async function seed() {
+  const userId = await insertUser(db);
   const [first, second] = await db
     .insert(activity)
-    .values([activityRow({ garminId: 1 }), activityRow({ garminId: 2 })])
+    .values([
+      { ...activityRow({ garminId: 1 }), userId },
+      { ...activityRow({ garminId: 2 }), userId },
+    ])
     .returning({ id: activity.id });
   const [row] = await db
     .insert(exercise)

@@ -4,7 +4,7 @@ import fastifySwaggerUi from '@fastify/swagger-ui';
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { healthResponseSchema } from '@gym-hero/shared';
 import { pingDatabase, type Database } from './db/client.ts';
-import { createUnconfiguredGarminClient, type GarminClient } from './garmin/garmin-client.ts';
+import { createOfflineGarminClient, type GarminClient } from './garmin/garmin-client.ts';
 import { buildOpenApiDocument } from './openapi.ts';
 import { createActivityStore } from './repositories/activity-store.ts';
 import { createSyncStore } from './repositories/sync-store.ts';
@@ -29,7 +29,7 @@ export interface AppOptions {
   // Built SPA to serve; absent in `npm run dev`, where Vite serves it.
   webRoot?: string;
   buildInfo?: BuildInfo;
-  // Without a client every sync fails with the missing-key message.
+  // Without a client every sync fails as if Garmin were unreachable.
   garmin?: GarminClient;
   clock?: () => Date;
 }
@@ -44,7 +44,7 @@ export function buildApp(
   {
     webRoot,
     buildInfo = { version: 'dev', commit: 'unknown' },
-    garmin = createUnconfiguredGarminClient(),
+    garmin = createOfflineGarminClient(),
     clock = () => new Date(),
   }: AppOptions = {},
 ): FastifyInstance {
@@ -73,12 +73,12 @@ export function buildApp(
     return healthResponseSchema.parse({ status: 'ok', database: 'ok', ...buildInfo });
   });
 
-  registerActivityRoutes(app, createActivityService(createActivityStore(db)));
+  const users = createUserService(db, garmin);
 
+  registerActivityRoutes(app, createActivityService(createActivityStore(db)), users);
   registerExerciseRoutes(app, createExerciseService(db));
-  registerUserRoutes(app, createUserService(db, garmin));
-  registerWorkoutRoutes(app, createWorkoutService(createWorkoutStore(db)));
-
+  registerUserRoutes(app, users);
+  registerWorkoutRoutes(app, createWorkoutService(createWorkoutStore(db)), users);
   registerSyncRoutes(
     app,
     createSyncService({
@@ -87,6 +87,7 @@ export function buildApp(
       clock,
       log: { error: (details, message) => app.log.error({ err: details }, message) },
     }),
+    users,
   );
 
   if (webRoot) {

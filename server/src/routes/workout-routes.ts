@@ -1,7 +1,15 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { workoutBodySchema, workoutSchema } from '@gym-hero/shared';
-import { isId, sendActivityNotFound, sendInvalidRequest } from './http.ts';
+import {
+  findUserId,
+  isId,
+  sendActivityNotFound,
+  sendInvalidRequest,
+  sendUserFailure,
+  type UserActivityParams,
+} from './http.ts';
 import { workoutFailures } from './workout-failures.ts';
+import type { UserService } from '../services/user-service.ts';
 import type { WorkoutFailure, WorkoutService } from '../services/workout-service.ts';
 
 const sendFailure = (reply: FastifyReply, failure: WorkoutFailure) =>
@@ -21,16 +29,26 @@ function parseVersion(header: string): number {
   return version > MAX_VERSION ? -1 : version;
 }
 
-export function registerWorkoutRoutes(app: FastifyInstance, workouts: WorkoutService): void {
-  app.get<{ Params: { id: string } }>('/api/activities/:id/workout', async (request, reply) => {
-    const stored = isId(request.params.id) ? await workouts.get(request.params.id) : null;
+export function registerWorkoutRoutes(
+  app: FastifyInstance,
+  workouts: WorkoutService,
+  users: UserService,
+): void {
+  const workoutPath = '/api/users/:userId/activities/:id/workout';
+
+  app.get<{ Params: UserActivityParams }>(workoutPath, async (request, reply) => {
+    const userId = await findUserId(users, request.params.userId);
+    if (userId === null) {
+      return sendUserFailure(reply, 'user_not_found');
+    }
+    const stored = isId(request.params.id) ? await workouts.get(userId, request.params.id) : null;
     if (!stored) {
       return sendActivityNotFound(reply);
     }
     return reply.header('etag', etag(stored.version)).send(workoutSchema.parse(stored.workout));
   });
 
-  app.put<{ Params: { id: string } }>('/api/activities/:id/workout', async (request, reply) => {
+  app.put<{ Params: UserActivityParams }>(workoutPath, async (request, reply) => {
     const ifMatch = request.headers['if-match'];
     if (ifMatch === undefined) {
       return reply.code(428).send({
@@ -41,10 +59,14 @@ export function registerWorkoutRoutes(app: FastifyInstance, workouts: WorkoutSer
     if (!body.success) {
       return sendInvalidRequest(reply, 'The workout body is not valid', body.error);
     }
+    const userId = await findUserId(users, request.params.userId);
+    if (userId === null) {
+      return sendUserFailure(reply, 'user_not_found');
+    }
     if (!isId(request.params.id)) {
       return sendActivityNotFound(reply);
     }
-    const result = await workouts.save(request.params.id, parseVersion(ifMatch), body.data);
+    const result = await workouts.save(userId, request.params.id, parseVersion(ifMatch), body.data);
     if (!result.ok) {
       return sendFailure(reply, result.failure);
     }

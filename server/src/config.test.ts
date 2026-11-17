@@ -37,22 +37,13 @@ describe('parseConfig', () => {
     expect(
       parseConfig({
         ...validEnv,
-        GARMIN_API_KEY: 'key',
         GARMIN_API_BASE_URL: 'http://localhost:9999',
         GARMIN_REQUEST_TIMEOUT_MS: '5000',
       }),
     ).toMatchObject({
-      GARMIN_API_KEY: 'key',
       GARMIN_API_BASE_URL: 'http://localhost:9999',
       GARMIN_REQUEST_TIMEOUT_MS: 5000,
     });
-  });
-
-  it.each([
-    ['missing', undefined],
-    ['empty', ''],
-  ])('treats a %s Garmin key as unset', (_label, value) => {
-    expect(parseConfig({ ...validEnv, GARMIN_API_KEY: value }).GARMIN_API_KEY).toBeUndefined();
   });
 
   it.each(['PORT', 'APP_DB_USER', 'APP_DB_PASSWORD', 'POSTGRES_DB'])(

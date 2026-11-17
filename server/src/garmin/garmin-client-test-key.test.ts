@@ -9,7 +9,6 @@ function clientAnswering(
 ) {
   const calls: { url: URL; init: RequestInit }[] = [];
   const instance = createGarminClient({
-    apiKey: undefined,
     baseUrl: 'https://garmin.test',
     timeoutMs: 60_000,
     ...(keyTestTimeoutMs !== undefined && { keyTestTimeoutMs }),

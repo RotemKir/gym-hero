@@ -1,18 +1,23 @@
 import { describe, expect, it, vi } from 'vitest';
 import { activityRow } from '../../test/activity-fixtures.ts';
-import type { NewActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
+import type { GarminActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
 import type { ActivitySource } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
 import {
   createSyncService,
   SyncInProgressError,
+  SyncUserNotFoundError,
   type SyncStore,
   type UpsertResult,
 } from './sync-service.ts';
 
-function savedRun(row: NewSyncRunRow, index = 0): SyncRunRow {
+const USER = '00000000-0000-4000-8000-0000000000aa';
+const OTHER = '00000000-0000-4000-8000-0000000000bb';
+
+function savedRun(row: Omit<NewSyncRunRow, 'userId'> & { userId?: string }, index = 0): SyncRunRow {
   return {
     id: `00000000-0000-4000-8000-00000000000${index}`,
+    userId: row.userId ?? USER,
     startedAt: row.startedAt,
     finishedAt: row.finishedAt,
     isSuccess: row.isSuccess,
@@ -24,23 +29,36 @@ function savedRun(row: NewSyncRunRow, index = 0): SyncRunRow {
 
 interface FakeStore extends SyncStore {
   saved: NewSyncRunRow[];
-  upserts: NewActivityRow[][];
+  upserts: GarminActivityRow[][];
+  upsertUsers: string[];
+  lastSuccessUsers: string[];
 }
 
 function fakeStore(
   options: {
     lastSuccess?: SyncRunRow | null;
-    upsert?: (rows: NewActivityRow[]) => UpsertResult;
+    upsert?: (rows: GarminActivityRow[]) => UpsertResult;
     failSaving?: boolean;
+    keys?: Record<string, string>;
   } = {},
 ): FakeStore {
   const saved: NewSyncRunRow[] = [];
-  const upserts: NewActivityRow[][] = [];
+  const upserts: GarminActivityRow[][] = [];
+  const upsertUsers: string[] = [];
+  const lastSuccessUsers: string[] = [];
+  const keys = options.keys ?? { [USER]: 'key-a', [OTHER]: 'key-b' };
   return {
     saved,
     upserts,
-    findLastSuccess: async () => options.lastSuccess ?? null,
-    upsertActivities: async (rows) => {
+    upsertUsers,
+    lastSuccessUsers,
+    findGarminKey: async (userId) => keys[userId] ?? null,
+    findLastSuccess: async (userId) => {
+      lastSuccessUsers.push(userId);
+      return options.lastSuccess ?? null;
+    },
+    upsertActivities: async (userId, rows) => {
+      upsertUsers.push(userId);
       upserts.push(rows);
       return options.upsert ? options.upsert(rows) : { newCount: rows.length, updatedCount: 0 };
     },
@@ -51,17 +69,24 @@ function fakeStore(
       saved.push(row);
       return savedRun(row, saved.length);
     },
-    listRuns: async () => saved.map(savedRun).reverse(),
+    listRuns: async (userId) =>
+      saved
+        .filter((row) => row.userId === userId)
+        .map((row) => savedRun(row))
+        .reverse(),
   };
 }
 
 function garminWith(
-  pages: (NewActivityRow[] | Error)[],
-): ActivitySource & { since: (Date | null)[] } {
+  pages: (GarminActivityRow[] | Error)[],
+): ActivitySource & { since: (Date | null)[]; keys: string[] } {
   const since: (Date | null)[] = [];
+  const keys: string[] = [];
   return {
     since,
-    activityPages(requestedSince) {
+    keys,
+    activityPages(key, requestedSince) {
+      keys.push(key);
       since.push(requestedSince);
       return (async function* () {
         for (const page of pages) {
@@ -90,7 +115,7 @@ describe('sync service run', () => {
   it('saves a successful run when there are no activities', async () => {
     const store = fakeStore();
     const { sync } = service(store, garminWith([]));
-    const run = await sync.run();
+    const run = await sync.run(USER);
     expect(run).toMatchObject({ isSuccess: true, error: null, newCount: 0, updatedCount: 0 });
     expect(store.saved).toHaveLength(1);
   });
@@ -98,7 +123,7 @@ describe('sync service run', () => {
   it('stores exactly one activity', async () => {
     const store = fakeStore();
     const { sync } = service(store, garminWith([[activityRow()]]));
-    expect(await sync.run()).toMatchObject({ isSuccess: true, newCount: 1, updatedCount: 0 });
+    expect(await sync.run(USER)).toMatchObject({ isSuccess: true, newCount: 1, updatedCount: 0 });
     expect(store.upserts).toEqual([[activityRow()]]);
   });
 
@@ -111,13 +136,13 @@ describe('sync service run', () => {
       [activityRow({ garminId: 3 }), activityRow({ garminId: 4 }), activityRow({ garminId: 5 })],
     ];
     const { sync } = service(store, garminWith(pages));
-    expect(await sync.run()).toMatchObject({ newCount: 3, updatedCount: 2 });
+    expect(await sync.run(USER)).toMatchObject({ newCount: 3, updatedCount: 2 });
     expect(store.upserts).toHaveLength(2);
   });
 
   it('asks for all activities when there was no previous sync', async () => {
     const garmin = garminWith([]);
-    await service(fakeStore(), garmin).sync.run();
+    await service(fakeStore(), garmin).sync.run(USER);
     expect(garmin.since).toEqual([null]);
   });
 
@@ -129,14 +154,14 @@ describe('sync service run', () => {
       isSuccess: true,
     });
     const garmin = garminWith([]);
-    await service(fakeStore({ lastSuccess }), garmin).sync.run();
+    await service(fakeStore({ lastSuccess }), garmin).sync.run(USER);
     expect(garmin.since).toEqual([new Date(lastStart.getTime() - OVERLAP_MS)]);
   });
 
   it('records the time the run started, not when it ended', async () => {
     const times = [new Date('2026-11-06T16:42:00.000Z'), new Date('2026-11-06T16:42:09.000Z')];
     const store = fakeStore();
-    await service(store, garminWith([]), { clock: () => times.shift() ?? START }).sync.run();
+    await service(store, garminWith([]), { clock: () => times.shift() ?? START }).sync.run(USER);
     expect(store.saved[0]?.startedAt).toEqual(new Date('2026-11-06T16:42:00.000Z'));
     expect(store.saved[0]?.finishedAt).toEqual(new Date('2026-11-06T16:42:09.000Z'));
   });
@@ -144,7 +169,7 @@ describe('sync service run', () => {
   it('never finishes before it started when the clock goes backwards', async () => {
     const times = [new Date('2026-11-06T16:42:00.000Z'), new Date('2026-11-06T16:41:00.000Z')];
     const store = fakeStore();
-    await service(store, garminWith([]), { clock: () => times.shift() ?? START }).sync.run();
+    await service(store, garminWith([]), { clock: () => times.shift() ?? START }).sync.run(USER);
     expect(store.saved[0]?.finishedAt).toEqual(store.saved[0]?.startedAt);
   });
 });
@@ -157,7 +182,7 @@ describe('sync service failures', () => {
       new GarminError('timeout', 'Garmin did not answer within 30 seconds'),
     ]);
     const { sync, log } = service(store, garmin);
-    const run = await sync.run();
+    const run = await sync.run(USER);
     expect(run).toMatchObject({
       isSuccess: false,
       error: 'Garmin did not answer within 30 seconds',
@@ -169,12 +194,11 @@ describe('sync service failures', () => {
   });
 
   it.each([
-    ['a missing key', new GarminError('missing_key', 'GARMIN_API_KEY is not set')],
     ['a rejected key', new GarminError('rejected_key', 'Garmin rejected the API key')],
     ['an unreachable Garmin', new GarminError('unreachable', 'Could not reach Garmin')],
   ])('saves a failed run for %s', async (_label, error) => {
     const store = fakeStore();
-    const run = await service(store, garminWith([error])).sync.run();
+    const run = await service(store, garminWith([error])).sync.run(USER);
     expect(run).toMatchObject({ isSuccess: false, error: error.message, newCount: 0 });
   });
 
@@ -185,7 +209,7 @@ describe('sync service failures', () => {
       },
     });
     const { sync, log } = service(store, garminWith([[activityRow()]]));
-    const run = await sync.run();
+    const run = await sync.run(USER);
     expect(run.isSuccess).toBe(false);
     expect(run.error).toBe('Sync failed unexpectedly. Check the server log for details.');
     expect(run.error).not.toContain('hunter2');
@@ -195,11 +219,11 @@ describe('sync service failures', () => {
   it('lets the error out when the failed run cannot be saved, and allows the next run', async () => {
     const failing = fakeStore({ failSaving: true });
     const { sync } = service(failing, garminWith([]));
-    await expect(sync.run()).rejects.toThrow('database is down');
+    await expect(sync.run(USER)).rejects.toThrow('database is down');
     const next = service(fakeStore(), garminWith([])).sync;
-    await expect(next.run()).resolves.toMatchObject({ isSuccess: true });
+    await expect(next.run(USER)).resolves.toMatchObject({ isSuccess: true });
     // Same service again: the lock was released.
-    await expect(sync.run()).rejects.toThrow('database is down');
+    await expect(sync.run(USER)).rejects.toThrow('database is down');
   });
 });
 
@@ -217,19 +241,19 @@ describe('sync service concurrency', () => {
         })(),
     };
     const { sync } = service(fakeStore(), garmin);
-    const first = sync.run();
-    await expect(sync.run()).rejects.toBeInstanceOf(SyncInProgressError);
-    expect((await sync.status(10)).isRunning).toBe(true);
+    const first = sync.run(USER);
+    await expect(sync.run(USER)).rejects.toBeInstanceOf(SyncInProgressError);
+    expect((await sync.status(USER, 10)).isRunning).toBe(true);
     release();
     await first;
-    expect((await sync.status(10)).isRunning).toBe(false);
-    await expect(sync.run()).resolves.toMatchObject({ isSuccess: true });
+    expect((await sync.status(USER, 10)).isRunning).toBe(false);
+    await expect(sync.run(USER)).resolves.toMatchObject({ isSuccess: true });
   });
 
   it('allows a new run after a failed one', async () => {
     const { sync } = service(fakeStore(), garminWith([new GarminError('timeout', 'slow')]));
-    await sync.run();
-    await expect(sync.run()).resolves.toMatchObject({ isSuccess: false });
+    await sync.run(USER);
+    await expect(sync.run(USER)).resolves.toMatchObject({ isSuccess: false });
   });
 });
 
@@ -237,9 +261,63 @@ describe('sync service status', () => {
   it('returns whether a run is going and the saved runs', async () => {
     const store = fakeStore();
     const { sync } = service(store, garminWith([]));
-    await sync.run();
-    const status = await sync.status(10);
+    await sync.run(USER);
+    const status = await sync.status(USER, 10);
     expect(status.isRunning).toBe(false);
     expect(status.runs).toHaveLength(1);
+  });
+});
+
+describe('sync service users', () => {
+  it('fetches with the key of the user and stores for that user', async () => {
+    const store = fakeStore();
+    const garmin = garminWith([[activityRow()]]);
+    const { sync } = service(store, garmin);
+    await sync.run(OTHER);
+    expect(garmin.keys).toEqual(['key-b']);
+    expect(store.upsertUsers).toEqual([OTHER]);
+    expect(store.saved[0]?.userId).toBe(OTHER);
+    expect(store.lastSuccessUsers).toEqual([OTHER]);
+  });
+
+  it('rejects an unknown user without calling Garmin or saving a run', async () => {
+    const store = fakeStore();
+    const garmin = garminWith([]);
+    const { sync } = service(store, garmin);
+    await expect(sync.run('00000000-0000-4000-8000-0000000000cc')).rejects.toBeInstanceOf(
+      SyncUserNotFoundError,
+    );
+    expect(garmin.keys).toEqual([]);
+    expect(store.saved).toEqual([]);
+    // The lock is released, so the next user can sync.
+    await expect(sync.run(USER)).resolves.toMatchObject({ isSuccess: true });
+  });
+
+  it('rejects a second sync from another user while one runs', async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const garmin: ActivitySource = {
+      activityPages: () =>
+        (async function* () {
+          await gate;
+          yield [activityRow()];
+        })(),
+    };
+    const { sync } = service(fakeStore(), garmin);
+    const first = sync.run(USER);
+    await expect(sync.run(OTHER)).rejects.toBeInstanceOf(SyncInProgressError);
+    expect((await sync.status(OTHER, 10)).isRunning).toBe(true);
+    release();
+    await first;
+  });
+
+  it('lists only the runs of the user', async () => {
+    const { sync } = service(fakeStore(), garminWith([]));
+    await sync.run(USER);
+    await sync.run(OTHER);
+    expect((await sync.status(OTHER, 10)).runs).toHaveLength(1);
+    expect((await sync.status(USER, 10)).runs).toHaveLength(1);
   });
 });

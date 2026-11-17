@@ -106,7 +106,7 @@ describe('error handling', () => {
     const app = buildApp(connection.db);
     const response = await app.inject({
       method: 'PUT',
-      url: '/api/activities/00000000-0000-4000-8000-000000000001/workout',
+      url: '/api/users/00000000-0000-4000-8000-0000000000aa/activities/00000000-0000-4000-8000-000000000001/workout',
       headers: { 'content-type': 'application/json' },
       payload: '{not json',
     });
@@ -119,7 +119,7 @@ describe('error handling', () => {
     const app = buildApp(connection.db);
     const response = await app.inject({
       method: 'PUT',
-      url: '/api/activities/00000000-0000-4000-8000-000000000001/workout',
+      url: '/api/users/00000000-0000-4000-8000-0000000000aa/activities/00000000-0000-4000-8000-000000000001/workout',
       headers: { 'content-type': 'application/json' },
       payload: JSON.stringify({ padding: 'x'.repeat(2 * 1024 * 1024) }),
     });
@@ -130,7 +130,7 @@ describe('error handling', () => {
 
   it('hides the cause of an unexpected failure behind a generic 500', async () => {
     const app = buildApp(unreachable.db);
-    const response = await app.inject('/api/activities');
+    const response = await app.inject('/api/users');
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
       error: { code: 'internal_error', message: 'Something went wrong' },

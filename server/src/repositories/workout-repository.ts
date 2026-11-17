@@ -51,12 +51,16 @@ export async function readWorkoutItems(db: Database, activityId: string): Promis
   return items;
 }
 
-// The version of the workout, or null when the activity does not exist.
-export async function readWorkoutVersion(db: Database, activityId: string): Promise<number | null> {
+// The version of the workout, or null when the user has no such activity.
+export async function readWorkoutVersion(
+  db: Database,
+  userId: string,
+  activityId: string,
+): Promise<number | null> {
   const [row] = await db
     .select({ version: activity.workoutVersion })
     .from(activity)
-    .where(eq(activity.id, activityId));
+    .where(and(eq(activity.userId, userId), eq(activity.id, activityId)));
   return row?.version ?? null;
 }
 
@@ -64,13 +68,20 @@ export async function readWorkoutVersion(db: Database, activityId: string): Prom
 // when no activity matched. The row stays locked until the transaction ends, so saves queue up.
 export async function bumpWorkoutVersion(
   db: Database,
+  userId: string,
   activityId: string,
   expected: number,
 ): Promise<number | null> {
   const [row] = await db
     .update(activity)
     .set({ workoutVersion: sql`${activity.workoutVersion} + 1` })
-    .where(and(eq(activity.id, activityId), eq(activity.workoutVersion, expected)))
+    .where(
+      and(
+        eq(activity.userId, userId),
+        eq(activity.id, activityId),
+        eq(activity.workoutVersion, expected),
+      ),
+    )
     .returning({ version: activity.workoutVersion });
   return row?.version ?? null;
 }

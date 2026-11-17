@@ -1,6 +1,6 @@
-import type { NewActivityRow } from '../src/db/schema.ts';
+import type { GarminActivityRow } from '../src/db/schema.ts';
 
-export function activityRow(overrides: Partial<NewActivityRow> = {}): NewActivityRow {
+export function activityRow(overrides: Partial<GarminActivityRow> = {}): GarminActivityRow {
   return {
     garminId: 24896201687,
     type: 'strength_training',

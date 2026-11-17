@@ -3,6 +3,8 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { METRIC_IDS, METRIC_LABELS } from '@gym-hero/shared';
 import { Panel } from '../../ui/Panel.tsx';
+import { NoUserPicked } from '../users/NoUserPicked.tsx';
+import { useCurrentUser } from '../users/use-current-user.ts';
 import { fetchActivityTypes } from '../activities/activities-api.ts';
 import { ActivityFilterBar, type FilterValues } from '../activities/ActivityFilterBar.tsx';
 import {
@@ -31,14 +33,19 @@ export function ChartsPage() {
     }
   }, [params, setParams]);
 
-  const types = useQuery({ queryKey: ['activity-types'], queryFn: fetchActivityTypes });
+  const { userId, isLoading: isLoadingUser } = useCurrentUser();
+  const types = useQuery({
+    queryKey: ['activity-types', userId],
+    queryFn: () => fetchActivityTypes(userId ?? ''),
+    enabled: userId !== null,
+  });
   // The metrics are not in the key, because they only choose which lines to draw.
   const { metrics, ...query } = filters;
   const list = useQuery({
-    queryKey: ['activity-metrics', query],
-    queryFn: () => fetchActivityMetrics(filters),
+    queryKey: ['activity-metrics', userId, query],
+    queryFn: () => fetchActivityMetrics(userId ?? '', filters),
     placeholderData: keepPreviousData,
-    enabled: !needsChartDefaults(params),
+    enabled: userId !== null && !needsChartDefaults(params),
   });
 
   const apply = (next: ChartFilters) => setParams(writeChartFilters(next));
@@ -75,8 +82,10 @@ export function ChartsPage() {
       <div className="filter-rule" />
 
       <div className="details-scroll chart-scroll">
-        {list.isPending ? (
+        {isLoadingUser || (userId !== null && list.isPending) ? (
           <p className="empty-state">Loading...</p>
+        ) : userId === null ? (
+          <NoUserPicked />
         ) : items.length === 0 ? (
           <p className="empty-state">No activities found.</p>
         ) : (

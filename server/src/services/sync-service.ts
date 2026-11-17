@@ -1,5 +1,5 @@
 import type { SyncRun } from '@gym-hero/shared';
-import type { NewActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
+import type { GarminActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
 import type { ActivitySource } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
 
@@ -9,10 +9,13 @@ export interface UpsertResult {
 }
 
 export interface SyncStore {
-  findLastSuccess(): Promise<SyncRunRow | null>;
-  upsertActivities(rows: NewActivityRow[]): Promise<UpsertResult>;
+  // Null when the user does not exist. The key never leaves the sync service.
+  findGarminKey(userId: string): Promise<string | null>;
+  findLastSuccess(userId: string): Promise<SyncRunRow | null>;
+  upsertActivities(userId: string, rows: GarminActivityRow[]): Promise<UpsertResult>;
+  // The row carries its user id.
   saveRun(row: NewSyncRunRow): Promise<SyncRunRow>;
-  listRuns(limit: number): Promise<SyncRunRow[]>;
+  listRuns(userId: string, limit: number): Promise<SyncRunRow[]>;
 }
 
 export interface SyncStatus {
@@ -22,9 +25,11 @@ export interface SyncStatus {
 }
 
 export interface SyncService {
-  // Always resolves with the saved run, including a failed one. Rejects only when the run cannot be saved.
-  run(): Promise<SyncRun>;
-  status(limit: number): Promise<SyncStatus>;
+  // Syncs with the Garmin key of the user. Always resolves with the saved run, including a failed one.
+  // Rejects when another sync runs, when the user does not exist, or when the run cannot be saved.
+  run(userId: string): Promise<SyncRun>;
+  // `isRunning` is true while any user syncs, because only one sync runs at a time.
+  status(userId: string, limit: number): Promise<SyncStatus>;
 }
 
 export interface SyncServiceDependencies {
@@ -32,6 +37,13 @@ export interface SyncServiceDependencies {
   garmin: ActivitySource;
   clock: () => Date;
   log: { error(details: unknown, message: string): void };
+}
+
+export class SyncUserNotFoundError extends Error {
+  constructor() {
+    super('The user does not exist');
+    this.name = 'SyncUserNotFoundError';
+  }
 }
 
 export class SyncInProgressError extends Error {
@@ -53,17 +65,17 @@ export function createSyncService({
   clock,
   log,
 }: SyncServiceDependencies): SyncService {
-  // One process serves a single user, so a flag is enough to stop two syncs from overlapping.
+  // One process, one sync at a time for all users, so a flag is enough to stop two syncs from overlapping.
   let running = false;
 
-  async function sync(): Promise<UpsertResult> {
-    const last = await store.findLastSuccess();
+  async function sync(userId: string, key: string): Promise<UpsertResult> {
+    const last = await store.findLastSuccess(userId);
     const since = last ? new Date(last.startedAt.getTime() - OVERLAP_MS) : null;
     const total: UpsertResult = { newCount: 0, updatedCount: 0 };
     // Each page is stored as it arrives, so activities stored before a failure stay stored.
     try {
-      for await (const page of garmin.activityPages(since)) {
-        const result = await store.upsertActivities(page);
+      for await (const page of garmin.activityPages(key, since)) {
+        const result = await store.upsertActivities(userId, page);
         total.newCount += result.newCount;
         total.updatedCount += result.updatedCount;
       }
@@ -73,17 +85,21 @@ export function createSyncService({
     return total;
   }
 
-  async function run(): Promise<SyncRun> {
+  async function run(userId: string): Promise<SyncRun> {
     if (running) {
       throw new SyncInProgressError();
     }
     running = true;
     try {
+      const key = await store.findGarminKey(userId);
+      if (key === null) {
+        throw new SyncUserNotFoundError();
+      }
       const startedAt = clock();
       let counts: UpsertResult = { newCount: 0, updatedCount: 0 };
       let error: string | null = null;
       try {
-        counts = await sync();
+        counts = await sync(userId, key);
       } catch (cause) {
         const failure =
           cause instanceof PartialSyncError ? cause : new PartialSyncError(counts, cause);
@@ -92,6 +108,7 @@ export function createSyncService({
       }
       const finished = clock();
       const saved = await store.saveRun({
+        userId,
         startedAt,
         // A clock that moves backwards must not break the finished-after-started rule.
         finishedAt: finished < startedAt ? startedAt : finished,
@@ -107,10 +124,10 @@ export function createSyncService({
 
   return {
     run,
-    async status(limit) {
+    async status(userId, limit) {
       const [lastSuccess, runs] = await Promise.all([
-        store.findLastSuccess(),
-        store.listRuns(limit),
+        store.findLastSuccess(userId),
+        store.listRuns(userId, limit),
       ]);
       return {
         isRunning: running,

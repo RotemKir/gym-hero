@@ -126,3 +126,47 @@
     margin-left: 0;
   }
 }
+
+/* The user selector in the title panel (UC-14). The field reuses the type dropdown. */
+.user-selector .input-wrap .input-ring {
+  width: 12rem;
+}
+
+.user-selector-field {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.user-selector-none {
+  color: var(--muted);
+}
+
+.user-menu {
+  min-width: 12rem;
+}
+
+.user-option {
+  padding: 0.1rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-data);
+  letter-spacing: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.user-option:hover,
+.user-option:focus-visible {
+  background: var(--panel-2);
+}
+
+.user-option[aria-checked='true']::before {
+  content: '> ';
+  color: var(--picker-option-color);
+}

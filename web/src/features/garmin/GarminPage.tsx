@@ -2,6 +2,8 @@ import type { SyncRun } from '@gym-hero/shared';
 import { formatDateTime, formatDuration } from '../../ui/format.ts';
 import { Panel } from '../../ui/Panel.tsx';
 import { StatusIndicator } from '../../ui/StatusIndicator.tsx';
+import { NoUserPicked } from '../users/NoUserPicked.tsx';
+import { useCurrentUser } from '../users/use-current-user.ts';
 import { deriveSyncStatus, type StatusTone } from './sync-status.ts';
 import { useIsSyncing, useSyncRuns } from './use-sync.ts';
 
@@ -10,7 +12,8 @@ function runTone(run: SyncRun): StatusTone {
 }
 
 export function GarminPage() {
-  const { data, isPending } = useSyncRuns();
+  const { userId, isLoading: isLoadingUser } = useCurrentUser();
+  const { data, isPending } = useSyncRuns(userId);
   const isSyncing = useIsSyncing();
 
   const status = data ? deriveSyncStatus(data, isSyncing) : null;
@@ -47,8 +50,10 @@ export function GarminPage() {
 
       <Panel className="panel-fill">
         <h2 className="panel-title">Runs</h2>
-        {isPending ? (
+        {isLoadingUser || (userId !== null && isPending) ? (
           <p className="empty-state">Loading...</p>
+        ) : userId === null ? (
+          <NoUserPicked />
         ) : runs.length === 0 ? (
           <p className="empty-state">No sync runs yet.</p>
         ) : (

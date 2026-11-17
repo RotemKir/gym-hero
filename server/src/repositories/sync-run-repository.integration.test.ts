@@ -1,21 +1,29 @@
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { describeError } from '../../test/helpers.ts';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { insertUser } from '../../test/user-fixtures.ts';
 import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { createDatabase } from '../db/client.ts';
-import type { NewSyncRunRow } from '../db/schema.ts';
+import { appUser, syncRun, type NewSyncRunRow } from '../db/schema.ts';
 import { findLastSuccessfulSyncRun, insertSyncRun, listSyncRuns } from './sync-run-repository.ts';
 
 const connection = createDatabase(testDatabaseUrl());
 const { db } = connection;
 
-beforeEach(() => resetDatabase(db));
+let userId: string;
+
+beforeEach(async () => {
+  await resetDatabase(db);
+  userId = await insertUser(db);
+});
 afterAll(() => connection.close());
 
 function run(startedAt: string, overrides: Partial<NewSyncRunRow> = {}): NewSyncRunRow {
   const start = new Date(startedAt);
   return {
+    userId,
     startedAt: start,
     finishedAt: new Date(start.getTime() + 4000),
     isSuccess: true,
@@ -35,6 +43,7 @@ describe('sync run repository (real Postgres)', () => {
 
   it('defaults the counts to zero', async () => {
     const saved = await insertSyncRun(db, {
+      userId,
       startedAt: new Date('2026-11-06T16:42:00Z'),
       finishedAt: new Date('2026-11-06T16:42:01Z'),
       isSuccess: true,
@@ -46,31 +55,51 @@ describe('sync run repository (real Postgres)', () => {
     await insertSyncRun(db, run('2026-11-01T10:00:00Z'));
     await insertSyncRun(db, run('2026-11-03T10:00:00Z'));
     await insertSyncRun(db, run('2026-11-02T10:00:00Z'));
-    const all = await listSyncRuns(db, 10);
+    const all = await listSyncRuns(db, userId, 10);
     expect(all.map((r) => r.startedAt.toISOString())).toEqual([
       '2026-11-03T10:00:00.000Z',
       '2026-11-02T10:00:00.000Z',
       '2026-11-01T10:00:00.000Z',
     ]);
-    expect(await listSyncRuns(db, 2)).toHaveLength(2);
+    expect(await listSyncRuns(db, userId, 2)).toHaveLength(2);
   });
 
   it('returns an empty list when nothing was saved', async () => {
-    expect(await listSyncRuns(db, 10)).toEqual([]);
+    expect(await listSyncRuns(db, userId, 10)).toEqual([]);
   });
 
   it('finds the last successful run and ignores newer failed runs', async () => {
     await insertSyncRun(db, run('2026-11-01T10:00:00Z'));
     await insertSyncRun(db, run('2026-11-02T10:00:00Z'));
     await insertSyncRun(db, run('2026-11-03T10:00:00Z', { isSuccess: false, error: 'timeout' }));
-    const last = await findLastSuccessfulSyncRun(db);
+    const last = await findLastSuccessfulSyncRun(db, userId);
     expect(last?.startedAt.toISOString()).toBe('2026-11-02T10:00:00.000Z');
   });
 
   it('finds no last successful run when there is none', async () => {
-    expect(await findLastSuccessfulSyncRun(db)).toBeNull();
+    expect(await findLastSuccessfulSyncRun(db, userId)).toBeNull();
     await insertSyncRun(db, run('2026-11-03T10:00:00Z', { isSuccess: false, error: 'timeout' }));
-    expect(await findLastSuccessfulSyncRun(db)).toBeNull();
+    expect(await findLastSuccessfulSyncRun(db, userId)).toBeNull();
+  });
+});
+
+describe('sync runs of two users (real Postgres)', () => {
+  it('lists the runs and the last success of one user only', async () => {
+    const otherId = await insertUser(db, 'Blake', 'key-blake');
+    await insertSyncRun(db, run('2026-11-01T10:00:00Z'));
+    await insertSyncRun(db, { ...run('2026-11-05T10:00:00Z'), userId: otherId });
+    expect((await listSyncRuns(db, userId, 10)).map((r) => r.userId)).toEqual([userId]);
+    const last = await findLastSuccessfulSyncRun(db, userId);
+    expect(last?.startedAt.toISOString()).toBe('2026-11-01T10:00:00.000Z');
+    expect(await findLastSuccessfulSyncRun(db, crypto.randomUUID())).toBeNull();
+  });
+
+  it('removes the runs of a removed user and no one else', async () => {
+    const otherId = await insertUser(db, 'Blake', 'key-blake');
+    await insertSyncRun(db, run('2026-11-01T10:00:00Z'));
+    await insertSyncRun(db, { ...run('2026-11-05T10:00:00Z'), userId: otherId });
+    await db.delete(appUser).where(eq(appUser.id, userId));
+    expect((await db.select().from(syncRun)).map((r) => r.userId)).toEqual([otherId]);
   });
 });
 

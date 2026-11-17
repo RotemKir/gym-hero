@@ -21,8 +21,12 @@ export const activity = pgTable(
   'activity',
   {
     id: uuid().primaryKey().defaultRandom(),
-    // Garmin's activityId. Unique so a sync can upsert by it.
-    garminId: bigint('garmin_id', { mode: 'number' }).notNull().unique(),
+    // Removing the user removes their activities, and the sets follow through their own cascade.
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUser.id, { onDelete: 'cascade' }),
+    // Garmin's activityId. Unique per user, so a sync can upsert by it and two users can hold the same one.
+    garminId: bigint('garmin_id', { mode: 'number' }).notNull(),
     // Garmin's activityType.typeKey, for example strength_training.
     type: text().notNull(),
     name: text().notNull(),
@@ -50,7 +54,8 @@ export const activity = pgTable(
   (table) => [
     // The date filter of the list works on the local start. The list sorts by start_at and id, which no
     // index covers, and EXPLAIN on 20000 rows showed the old start_at index was never used.
-    index('activity_start_local_idx').on(table.startLocal),
+    unique('activity_user_garmin_id_unique').on(table.userId, table.garminId),
+    index('activity_user_start_local_idx').on(table.userId, table.startLocal),
     check('activity_raw_json_is_object', sql`jsonb_typeof(${table.rawJson}) = 'object'`),
     check('activity_duration_non_negative', sql`${table.durationS} >= 0`),
     check('activity_workout_version_non_negative', sql`${table.workoutVersion} >= 0`),
@@ -73,6 +78,9 @@ export const syncRun = pgTable(
   'sync_run',
   {
     id: uuid().primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => appUser.id, { onDelete: 'cascade' }),
     startedAt: timestamp('started_at', { withTimezone: true, mode: 'date' }).notNull(),
     finishedAt: timestamp('finished_at', { withTimezone: true, mode: 'date' }).notNull(),
     isSuccess: boolean('is_success').notNull(),
@@ -82,7 +90,7 @@ export const syncRun = pgTable(
     updatedCount: integer('updated_count').notNull().default(0),
   },
   (table) => [
-    index('sync_run_started_at_idx').on(table.startedAt.desc()),
+    index('sync_run_user_started_at_idx').on(table.userId, table.startedAt.desc()),
     check('sync_run_finished_after_started', sql`${table.finishedAt} >= ${table.startedAt}`),
     check(
       'sync_run_counts_non_negative',
@@ -97,6 +105,8 @@ export const syncRun = pgTable(
 
 export type ActivityRow = typeof activity.$inferSelect;
 export type NewActivityRow = typeof activity.$inferInsert;
+// What Garmin gives. The sync adds the user.
+export type GarminActivityRow = Omit<NewActivityRow, 'userId'>;
 export type SyncRunRow = typeof syncRun.$inferSelect;
 export type NewSyncRunRow = typeof syncRun.$inferInsert;
 
@@ -187,7 +197,7 @@ export const activitySet = pgTable(
 export type ExerciseRow = typeof exercise.$inferSelect;
 export type ActivitySetRow = typeof activitySet.$inferSelect;
 
-// A profile, not a login. UC-14 links the data to it.
+// A profile, not a login. Activities and sync runs belong to it.
 export const appUser = pgTable(
   'app_user',
   {

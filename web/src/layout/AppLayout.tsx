@@ -4,6 +4,7 @@ import { fetchHealth } from '../api/health.ts';
 import { DetailsNav } from '../features/activities/DetailsNav.tsx';
 import { ExerciseBack } from '../features/exercises/ExerciseBack.tsx';
 import { UserBack } from '../features/users/UserBack.tsx';
+import { UserSelector } from '../features/users/UserSelector.tsx';
 import { SyncButton } from '../features/garmin/SyncButton.tsx';
 import { formatBuildInfo } from '../ui/build-info.ts';
 import { Panel } from '../ui/Panel.tsx';
@@ -37,6 +38,7 @@ export function AppLayout() {
           {isExercise && <ExerciseBack />}
           {isUser && <UserBack />}
           <SyncButton />
+          <UserSelector />
         </div>
       </Panel>
       <div className="page-layout">

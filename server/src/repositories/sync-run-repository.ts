@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../db/client.ts';
 import { syncRun, type NewSyncRunRow, type SyncRunRow } from '../db/schema.ts';
 
@@ -11,15 +11,23 @@ export async function insertSyncRun(db: Database, row: NewSyncRunRow): Promise<S
 }
 
 // Newest first.
-export function listSyncRuns(db: Database, limit: number): Promise<SyncRunRow[]> {
-  return db.select().from(syncRun).orderBy(desc(syncRun.startedAt)).limit(limit);
+export function listSyncRuns(db: Database, userId: string, limit: number): Promise<SyncRunRow[]> {
+  return db
+    .select()
+    .from(syncRun)
+    .where(eq(syncRun.userId, userId))
+    .orderBy(desc(syncRun.startedAt))
+    .limit(limit);
 }
 
-export async function findLastSuccessfulSyncRun(db: Database): Promise<SyncRunRow | null> {
+export async function findLastSuccessfulSyncRun(
+  db: Database,
+  userId: string,
+): Promise<SyncRunRow | null> {
   const [last] = await db
     .select()
     .from(syncRun)
-    .where(eq(syncRun.isSuccess, true))
+    .where(and(eq(syncRun.userId, userId), eq(syncRun.isSuccess, true)))
     .orderBy(desc(syncRun.startedAt))
     .limit(1);
   return last ?? null;

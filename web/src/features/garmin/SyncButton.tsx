@@ -1,15 +1,22 @@
 import { Button } from '../../ui/Button.tsx';
+import { useCurrentUser } from '../users/use-current-user.ts';
 import { useIsSyncing, useRefreshWhenSyncEnds, useStartSync, useSyncRuns } from './use-sync.ts';
 
 export function SyncButton() {
   const { mutate } = useStartSync();
   const isSyncing = useIsSyncing();
-  const { data } = useSyncRuns();
+  const { userId } = useCurrentUser();
+  const { data } = useSyncRuns(userId);
   useRefreshWhenSyncEnds(data?.isRunning);
   const busy = isSyncing || data?.isRunning === true;
 
   return (
-    <Button disabled={busy} isBusy={busy} onClick={() => mutate()}>
+    // No message when no user is picked. The selector next to it shows why.
+    <Button
+      disabled={busy || userId === null}
+      isBusy={busy}
+      onClick={() => userId !== null && mutate(userId)}
+    >
       {busy ? 'Syncing...' : 'Sync'}
     </Button>
   );

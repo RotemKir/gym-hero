@@ -11,10 +11,10 @@ import {
 // Binds the repository to one database, so the activity service never sees SQL or a connection.
 export function createActivityStore(db: Database): ActivityStore {
   return {
-    list: (filter) => listActivities(db, filter),
-    types: () => listActivityTypes(db),
-    metrics: (match) => listActivityMetrics(db, match),
-    find: (id) => findActivity(db, id),
-    neighbours: (current, match) => findNeighbours(db, current, match),
+    list: (userId, filter) => listActivities(db, userId, filter),
+    types: (userId) => listActivityTypes(db, userId),
+    metrics: (userId, match) => listActivityMetrics(db, userId, match),
+    find: (userId, id) => findActivity(db, userId, id),
+    neighbours: (userId, current, match) => findNeighbours(db, userId, current, match),
   };
 }

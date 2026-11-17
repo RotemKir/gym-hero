@@ -1,5 +1,6 @@
 import type { FastifyReply } from 'fastify';
 import { z } from 'zod';
+import type { UserService } from '../services/user-service.ts';
 
 export const ACTIVITY_NOT_FOUND_MESSAGE = 'Activity not found';
 
@@ -31,6 +32,19 @@ export const userFailures = {
   user_not_found: { status: 404, message: 'User not found' },
   user_name_taken: { status: 409, message: 'A user with that name already exists' },
 } as const;
+
+// The user of a path. Null for a malformed or unknown id, which both answer 404 user_not_found.
+export async function findUserId(users: UserService, id: string): Promise<string | null> {
+  return isId(id) && (await users.find(id)) ? id : null;
+}
+
+export interface UserParams {
+  userId: string;
+}
+
+export interface UserActivityParams extends UserParams {
+  id: string;
+}
 
 export const sendUserFailure = (reply: FastifyReply, failure: keyof typeof userFailures) =>
   reply

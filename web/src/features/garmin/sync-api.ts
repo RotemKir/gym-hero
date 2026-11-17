@@ -1,6 +1,9 @@
 import { syncRunSchema, syncRunsResponseSchema } from '@gym-hero/shared';
 import { apiGet, apiPost } from '../../api/client.ts';
 
-export const fetchSyncRuns = () => apiGet('/api/sync-runs', syncRunsResponseSchema);
+const userPath = (userId: string) => `/api/users/${encodeURIComponent(userId)}`;
 
-export const startSync = () => apiPost('/api/sync', syncRunSchema);
+export const fetchSyncRuns = (userId: string) =>
+  apiGet(`${userPath(userId)}/sync-runs`, syncRunsResponseSchema);
+
+export const startSync = (userId: string) => apiPost(`${userPath(userId)}/sync`, syncRunSchema);

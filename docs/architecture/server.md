@@ -35,7 +35,7 @@ flowchart LR
 - **config**: `.env` is parsed once at startup by a Zod schema; the app fails fast if a value is missing. Nothing else reads `process.env`.
 
 ## API conventions
-- REST + JSON under `/api`, plural nouns (`/api/sessions`, `/api/exercises`, `/api/activities`), actions as sub-resources (`POST /api/sync`).
+- REST + JSON under `/api`, plural nouns (`/api/exercises`, `/api/users`), actions as sub-resources (`POST /api/users/:userId/sync`). The data of a user lives under the user: `/api/users/:userId/activities` and `/api/users/:userId/sync-runs`. Exercises are shared and stay at `/api/exercises`. An unknown or malformed user id answers 404 `user_not_found` on every route under a user.
 - **No version prefix** (`/api/...`, not `/api/v1/...`): the web app is the only client and ships in the same container as the API, and the shared Zod schemas turn a breaking change into a build error. If an external client (script, phone shortcut) is ever added, introduce `/api/v1` before it is written and move the existing routes under it.
 - Errors: `{ "error": { "code": "...", "message": "..." } }` with the right status; Zod failures return 400 with field details. A central error handler in `buildApp` gives framework errors the same shape (`invalid_request` for malformed JSON, `payload_too_large` for 413). Any 5xx is logged and answers `internal_error` with a fixed message, because database errors carry the failed SQL.
 - No pagination until a list needs it; list endpoints that can grow take `limit`/`offset`.
@@ -55,16 +55,17 @@ flowchart LR
 sequenceDiagram
     actor U as You
     participant W as Web (React)
-    participant R as POST /api/sync
+    participant R as POST /api/users/:userId/sync
     participant S as Sync service
     participant G as Garmin client
     participant A as Garmin API
     participant D as Postgres
 
     U->>W: Click "Sync now"
-    W->>R: POST /api/sync
-    R->>S: run()
-    S->>G: fetchActivities(start, limit)
+    W->>R: POST /api/users/:userId/sync
+    R->>S: run(userId)
+    S->>D: read the Garmin key of the user
+    S->>G: activityPages(key, since)
     G->>A: POST token (ApiKey) if no valid cached token
     A-->>G: JWT, valid 24 h
     loop each page until empty
@@ -79,23 +80,24 @@ sequenceDiagram
     W-->>U: status shown
 ```
 
-- Server-side only; the key never reaches the browser. Token fetched on demand, cached in memory until shortly before expiry, refetched on 401.
-- Sync pages through the activity list with `start`/`limit` (newest first) and stops after the page that reaches back past the last successful run minus seven days. The list is sorted by start time, so the overlap catches activities that Garmin received late. It upserts each page by `garmin_id`, so activities stored before a failure stay stored. Re-running is always safe.
+- Server-side only; the key never reaches the browser. The sync service reads the key of the user from `app_user` and hands it to the Garmin client on each call. The client keeps one token per key. A token is fetched on demand, cached in memory until shortly before expiry, and refetched on 401.
+- Sync pages through the activity list with `start`/`limit` (newest first) and stops after the page that reaches back past the last successful run minus seven days. The list is sorted by start time, so the overlap catches activities that Garmin received late. It upserts each page by `(user_id, garmin_id)`, so activities stored before a failure stay stored. The same Garmin activity can be stored for two users. The last successful run that sets the cutoff is the one of the same user. Re-running is always safe.
 - A run is saved in `sync_run` only when it ends with a result: success, an error or a timeout. Garmin error messages are fixed text without the key or a token. Anything unexpected is logged and saved as a generic message.
-- One run at a time: a second `POST /api/sync` while one runs answers 409 `sync_in_progress`. `GET /api/sync-runs` returns `isRunning`, the last successful run and the runs, newest first.
-- Settings: `GARMIN_API_KEY` (optional, a missing key fails the sync with a clear message), `GARMIN_API_BASE_URL` and `GARMIN_REQUEST_TIMEOUT_MS`.
+- One run at a time for the whole app: a second `POST /api/users/:userId/sync` while one runs, from any user, answers 409 `sync_in_progress`. `GET /api/users/:userId/sync-runs` returns `isRunning`, the last successful run of that user and the runs of that user, newest first. `isRunning` is true while any user syncs.
+- Settings: `GARMIN_API_BASE_URL` and `GARMIN_REQUEST_TIMEOUT_MS`. The Garmin key is per user, in the database.
 - Sync runs on demand ("Sync now") and optionally on server start. No background scheduler in v1.
 
 ## Activities
-- `GET /api/activities` takes `types` (repeatable), `from`, `to`, `limit` (default 10, at most 200) and `offset`. It answers `{ items, total }`, newest first. `from` and `to` are inclusive and compare against the local start date, not the UTC instant. A `to` before `from` answers 400.
-- `GET /api/activities/types` answers the distinct stored types, sorted.
-- `GET /api/activities/:id` answers one activity with all its details. An unknown or malformed id answers 404 `activity_not_found`.
+- Every activity route is under `/api/users/:userId`. An activity of another user answers 404 `activity_not_found`, as an unknown id does.
+- `GET /api/users/:userId/activities` takes `types` (repeatable), `from`, `to`, `limit` (default 10, at most 200) and `offset`. It answers `{ items, total }`, newest first. `from` and `to` are inclusive and compare against the local start date, not the UTC instant. A `to` before `from` answers 400.
+- `GET /api/users/:userId/activities/types` answers the distinct stored types of the user, sorted.
+- `GET /api/users/:userId/activities/:id` answers one activity with all its details. An unknown or malformed id answers 404 `activity_not_found`.
 - The local start is returned as `yyyy-mm-ddThh:mm:ss` with no zone and is never converted. The schemas and the pure helpers (labels, durations, date range) live in `shared/src/activity.ts`.
 
 ## Workout
 Decision [0006](../decisions/0006-activity-data-model-and-api.md). An activity's sets and supersets are one resource.
-- `GET /api/activities/:id/workout` answers the items in order, each a plain set or a superset with its sets. The `ETag` header is `activity.workout_version`. An unknown activity answers 404.
-- `PUT /api/activities/:id/workout` replaces the whole workout and needs `If-Match`. It answers the saved workout with the new `ETag`.
+- `GET /api/users/:userId/activities/:id/workout` answers the items in order, each a plain set or a superset with its sets. The `ETag` header is `activity.workout_version`. An unknown activity answers 404.
+- `PUT /api/users/:userId/activities/:id/workout` replaces the whole workout and needs `If-Match`. It answers the saved workout with the new `ETag`.
   - 400 for a body that fails the Zod schema.
   - 404 for an unknown activity.
   - 412 when `If-Match` is stale.

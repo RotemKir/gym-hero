@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { errorMessage, rejectionOf } from '../../test/helpers.ts';
-import type { NewActivityRow } from '../db/schema.ts';
+import type { GarminActivityRow } from '../db/schema.ts';
 import {
   createGarminClient,
-  createUnconfiguredGarminClient,
+  createOfflineGarminClient,
   type GarminClient,
 } from './garmin-client.ts';
 import { GarminError } from './garmin-error.ts';
@@ -39,13 +39,9 @@ function fakeGarmin(list: Handler) {
   return { fetch: fetchFake, calls };
 }
 
-function client(
-  list: Handler,
-  options: { apiKey?: string | undefined; timeoutMs?: number; now?: () => number } = {},
-) {
+function client(list: Handler, options: { timeoutMs?: number; now?: () => number } = {}) {
   const garmin = fakeGarmin(list);
   const instance = createGarminClient({
-    apiKey: 'apiKey' in options ? options.apiKey : KEY,
     baseUrl: BASE,
     timeoutMs: options.timeoutMs ?? 5000,
     fetch: garmin.fetch,
@@ -54,9 +50,13 @@ function client(
   return { instance, ...garmin };
 }
 
-async function collect(garmin: GarminClient, since: Date | null): Promise<NewActivityRow[][]> {
-  const pages: NewActivityRow[][] = [];
-  for await (const page of garmin.activityPages(since)) {
+async function collect(
+  garmin: GarminClient,
+  since: Date | null,
+  key: string = KEY,
+): Promise<GarminActivityRow[][]> {
+  const pages: GarminActivityRow[][] = [];
+  for await (const page of garmin.activityPages(key, since)) {
     pages.push(page);
   }
   return pages;
@@ -101,7 +101,6 @@ describe('createGarminClient authentication', () => {
   it('fails with a rejected key when the token endpoint refuses the key', async () => {
     const refuse: typeof globalThis.fetch = async () => new Response('', { status: 401 });
     const instance = createGarminClient({
-      apiKey: KEY,
       baseUrl: BASE,
       timeoutMs: 5000,
       fetch: refuse,
@@ -109,7 +108,7 @@ describe('createGarminClient authentication', () => {
     const error = await rejectionOf(collect(instance, null));
     expect(error).toBeInstanceOf(GarminError);
     expect(error).toMatchObject({ code: 'rejected_key' });
-    expect(errorMessage(error)).toContain('GARMIN_API_KEY');
+    expect(errorMessage(error)).toContain('users page');
     expect(errorMessage(error)).not.toContain(KEY);
   });
 
@@ -118,12 +117,16 @@ describe('createGarminClient authentication', () => {
     await expect(collect(instance, null)).rejects.toMatchObject({ code: 'rejected_key' });
   });
 
-  it.each([undefined, ''])('fails with a missing key when the key is %j', async (apiKey) => {
-    const { instance, calls } = client(() => json([]), { apiKey });
-    const error = await rejectionOf(collect(instance, null));
-    expect(error).toMatchObject({ code: 'missing_key' });
-    expect(errorMessage(error)).toContain('GARMIN_API_KEY');
-    expect(calls).toHaveLength(0);
+  it('keeps a token for each key, so two users never share one', async () => {
+    const { instance, calls } = client(() => json([]));
+    await collect(instance, null, 'key-one');
+    await collect(instance, null, 'key-two');
+    await collect(instance, null, 'key-one');
+    const tokenCalls = calls.filter((c) => c.url.pathname.endsWith('/token'));
+    expect(tokenCalls.map((c) => new Headers(c.init.headers).get('authorization'))).toEqual([
+      'ApiKey key-one',
+      'ApiKey key-two',
+    ]);
   });
 });
 
@@ -266,7 +269,6 @@ describe('createGarminClient failures', () => {
 
   it('fails with a timeout when the token body does not finish in time', async () => {
     const instance = createGarminClient({
-      apiKey: KEY,
       baseUrl: BASE,
       timeoutMs: 20,
       fetch: async (_input, init) => stalledBody(init?.signal),
@@ -276,7 +278,6 @@ describe('createGarminClient failures', () => {
 
   it('fails with unreachable when the connection drops during the token body', async () => {
     const instance = createGarminClient({
-      apiKey: KEY,
       baseUrl: BASE,
       timeoutMs: 5000,
       fetch: async (_input, init) => stalledBody(init?.signal, new TypeError('terminated')),
@@ -292,10 +293,13 @@ describe('createGarminClient failures', () => {
   });
 });
 
-describe('createUnconfiguredGarminClient', () => {
-  it('fails every sync with the missing key message', async () => {
-    const error = await collect(createUnconfiguredGarminClient(), null).catch((e: unknown) => e);
-    expect(error).toMatchObject({ code: 'missing_key' });
-    expect(errorMessage(error)).toContain('GARMIN_API_KEY');
+describe('createOfflineGarminClient', () => {
+  it('fails every sync as if Garmin were unreachable', async () => {
+    const error = await collect(createOfflineGarminClient(), null).catch((e: unknown) => e);
+    expect(error).toMatchObject({ code: 'unreachable' });
+  });
+
+  it('answers no answer to a key test', async () => {
+    expect(await createOfflineGarminClient().testKey('any')).toBe('no-answer');
   });
 });

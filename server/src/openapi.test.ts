@@ -35,34 +35,36 @@ describe('buildOpenApiDocument', () => {
     expect(operations.toSorted()).toEqual([
       'DELETE /api/exercises/{id}',
       'DELETE /api/users/{id}',
-      'GET /api/activities',
-      'GET /api/activities/metrics',
-      'GET /api/activities/types',
-      'GET /api/activities/{id}',
-      'GET /api/activities/{id}/workout',
       'GET /api/exercises',
       'GET /api/exercises/{id}',
       'GET /api/health',
-      'GET /api/sync-runs',
       'GET /api/users',
       'GET /api/users/{id}',
+      'GET /api/users/{userId}/activities',
+      'GET /api/users/{userId}/activities/metrics',
+      'GET /api/users/{userId}/activities/types',
+      'GET /api/users/{userId}/activities/{id}',
+      'GET /api/users/{userId}/activities/{id}/workout',
+      'GET /api/users/{userId}/sync-runs',
       'PATCH /api/exercises/{id}',
       'PATCH /api/users/{id}',
       'POST /api/exercises',
-      'POST /api/sync',
       'POST /api/users',
       'POST /api/users/test-key',
-      'PUT /api/activities/{id}/workout',
+      'POST /api/users/{userId}/sync',
+      'PUT /api/users/{userId}/activities/{id}/workout',
     ]);
   });
 
   it('turns the query schemas into query parameters', () => {
-    const names = document.paths['/api/activities']?.get?.parameters?.map(({ name }) => name);
-    expect(names?.toSorted()).toEqual(['from', 'limit', 'offset', 'to', 'types']);
+    const names = document.paths['/api/users/{userId}/activities']?.get?.parameters?.map(
+      ({ name }) => name,
+    );
+    expect(names?.toSorted()).toEqual(['from', 'limit', 'offset', 'to', 'types', 'userId']);
   });
 
   it('requires If-Match and a body to save a workout', () => {
-    const put = document.paths['/api/activities/{id}/workout']?.put;
+    const put = document.paths['/api/users/{userId}/activities/{id}/workout']?.put;
     expect(put?.parameters).toContainEqual(
       expect.objectContaining({ name: 'If-Match', in: 'header', required: true }),
     );
@@ -71,7 +73,7 @@ describe('buildOpenApiDocument', () => {
   });
 
   it('names every 422 code of a workout save, and not the one the body schema answers with 400', () => {
-    const put = document.paths['/api/activities/{id}/workout']?.put;
+    const put = document.paths['/api/users/{userId}/activities/{id}/workout']?.put;
     const description = JSON.stringify(put?.responses?.['422']);
     for (const code of [
       'not_strength',

@@ -1,24 +1,45 @@
 import type { FastifyInstance } from 'fastify';
 import { syncRunSchema, syncRunsQuerySchema, syncRunsResponseSchema } from '@gym-hero/shared';
-import { sendInvalidRequest } from './http.ts';
-import { SyncInProgressError, type SyncService } from '../services/sync-service.ts';
+import { findUserId, sendInvalidRequest, sendUserFailure, type UserParams } from './http.ts';
+import {
+  SyncInProgressError,
+  SyncUserNotFoundError,
+  type SyncService,
+} from '../services/sync-service.ts';
+import type { UserService } from '../services/user-service.ts';
 
-export function registerSyncRoutes(app: FastifyInstance, sync: SyncService): void {
+export function registerSyncRoutes(
+  app: FastifyInstance,
+  sync: SyncService,
+  users: UserService,
+): void {
   // A failed sync is a saved result, not an HTTP failure, so it answers 200 with `isSuccess: false`.
-  app.post('/api/sync', async (_request, reply) => {
+  app.post<{ Params: UserParams }>('/api/users/:userId/sync', async (request, reply) => {
+    const userId = await findUserId(users, request.params.userId);
+    if (userId === null) {
+      return sendUserFailure(reply, 'user_not_found');
+    }
     try {
-      return syncRunSchema.parse(await sync.run());
+      return syncRunSchema.parse(await sync.run(userId));
     } catch (error) {
       if (error instanceof SyncInProgressError) {
         return reply
           .code(409)
           .send({ error: { code: 'sync_in_progress', message: 'A sync is already running' } });
       }
+      // The user was removed between the check and the key read.
+      if (error instanceof SyncUserNotFoundError) {
+        return sendUserFailure(reply, 'user_not_found');
+      }
       throw error;
     }
   });
 
-  app.get('/api/sync-runs', async (request, reply) => {
+  app.get<{ Params: UserParams }>('/api/users/:userId/sync-runs', async (request, reply) => {
+    const userId = await findUserId(users, request.params.userId);
+    if (userId === null) {
+      return sendUserFailure(reply, 'user_not_found');
+    }
     const query = syncRunsQuerySchema.safeParse(request.query);
     if (!query.success) {
       return sendInvalidRequest(
@@ -27,7 +48,7 @@ export function registerSyncRoutes(app: FastifyInstance, sync: SyncService): voi
         query.error,
       );
     }
-    const status = await sync.status(query.data.limit);
+    const status = await sync.status(userId, query.data.limit);
     return syncRunsResponseSchema.parse(status);
   });
 }

@@ -93,7 +93,7 @@ Components use these role tokens. They point at the palette, so a colour change 
   - Middle ring: `--line-light` (#9cc9f5).
   - Inner ring: `--accent-d`, then the body or button face.
 - Layout:
-  - The title panel comes first and spans the full page width. The wordmark is left-aligned and page actions are right-aligned. The Sync button is always last. On the activity details page, Back, Previous and Next sit to its left in the same group.
+  - The title panel comes first and spans the full page width. The wordmark is left-aligned and page actions are right-aligned. The user selector is always last, and the Sync button sits to its left. On the activity details page, Back, Previous and Next sit to the left of Sync in the same group.
   - Below it, a left navigation column (11rem) sits beside the content column. Content panels stack in the content column.
   - Under 700px the navigation becomes a row above the content.
   - The page fills the window with 1rem of padding.
@@ -227,6 +227,13 @@ Exercises (UC-10) and Users (UC-13) share one pattern. Any new entity that the u
 - **Garmin key field:** an untouched field shows the mask, because the API never returns the full key. Focus selects the whole mask. Any edit makes the value a new key. Escape restores the mask. Save key is disabled until the field holds a non-empty new key.
 - **Test result:** plain text in `--text-data`, with no status dot and no toast. "Testing..." is `--muted`, "Garmin accepted the key" is `--good`, and "Garmin rejected the key" and "Garmin did not answer" are `--message-error-color`. It is not stored. The Test button is disabled while the call runs. A test needs a typed key, or on the user page an untouched field, which tests the saved key.
 - **Navigation:** Users sits between Exercises and Garmin. The document title is `Users - Gym Hero`, and a user page uses `<name> - Gym Hero`.
+
+## User selector (UC-14)
+- **Place:** the last item of the title panel actions, to the right of Sync. It has no label.
+- **Form:** a dropdown field like the type filter, with the menu button on its right. The field shows the picked user's name, or "Pick a user" in `--muted` when none is picked. The menu lists the users, with the current one marked by `>` as in the picker rows. There is no row to clear the choice. A person returns to no user only when the picked user is removed. With no users the menu reads "No users yet."
+- **Sync:** disabled, with no message, when no user is picked.
+- **No user picked:** the activities, charts and Garmin views show the empty state "No user picked. Pick a user in the title panel."
+- **Phone:** the selector wraps with the other title panel actions.
 
 ## Charts (UC-11)
 - **Page:** Charts sits between Activities and Exercises in the navigation. One panel fills the page height. The filters stay in place and the chart scrolls under them when the window is short.

@@ -1,6 +1,6 @@
 import { activeCalories } from '@gym-hero/shared';
 import { z } from 'zod';
-import type { NewActivityRow } from '../db/schema.ts';
+import type { GarminActivityRow } from '../db/schema.ts';
 import { GarminError } from './garmin-error.ts';
 
 // What an activity must have for us to store it. A missing or malformed value here fails the sync.
@@ -53,7 +53,7 @@ function withoutOwnerFields(item: Record<string, unknown>): Record<string, unkno
   return Object.fromEntries(Object.entries(item).filter(([key]) => !key.startsWith('owner')));
 }
 
-export function mapGarminActivity(item: unknown): NewActivityRow {
+export function mapGarminActivity(item: unknown): GarminActivityRow {
   const parsed = requiredFieldsSchema.safeParse(item);
   if (!parsed.success) {
     const withId = z.object({ activityId: z.number() }).safeParse(item);

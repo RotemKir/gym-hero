@@ -11,10 +11,11 @@ import {
   readWorkoutVersion,
 } from './workout-repository.ts';
 
-function bindTransaction(db: Database): WorkoutTransaction {
+function bindTransaction(db: Database, userId: string): WorkoutTransaction {
   return {
-    bumpVersion: (activityId, expected) => bumpWorkoutVersion(db, activityId, expected),
-    findActivityType: async (activityId) => (await findActivity(db, activityId))?.type ?? null,
+    bumpVersion: (activityId, expected) => bumpWorkoutVersion(db, userId, activityId, expected),
+    findActivityType: async (activityId) =>
+      (await findActivity(db, userId, activityId))?.type ?? null,
     countExercises: (exerciseIds) => countExercises(db, exerciseIds),
     deleteRows: (activityId) => deleteWorkoutRows(db, activityId),
     isIdOfOtherActivity: (activityId, setIds, supersetIds) =>
@@ -27,10 +28,10 @@ function bindTransaction(db: Database): WorkoutTransaction {
 // Binds the repositories to one database, so the workout service never sees SQL or a connection.
 export function createWorkoutStore(db: Database): WorkoutStore {
   return {
-    readSnapshot: (activityId) =>
+    readSnapshot: (userId, activityId) =>
       db.transaction(
         async (tx) => {
-          const version = await readWorkoutVersion(tx, activityId);
+          const version = await readWorkoutVersion(tx, userId, activityId);
           if (version === null) {
             return null;
           }
@@ -38,6 +39,6 @@ export function createWorkoutStore(db: Database): WorkoutStore {
         },
         { isolationLevel: 'repeatable read', accessMode: 'read only' },
       ),
-    transaction: (work) => db.transaction((tx) => work(bindTransaction(tx))),
+    transaction: (userId, work) => db.transaction((tx) => work(bindTransaction(tx, userId))),
   };
 }

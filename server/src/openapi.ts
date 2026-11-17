@@ -87,6 +87,11 @@ const exerciseIdParameter = { ...idParameter, description: 'The exercise id.' };
 
 const userIdParameter = { ...idParameter, description: 'The user id.' };
 
+// The user whose data a route reads. The data routes live under the user.
+const userScopeParameter = { ...userIdParameter, name: 'userId' };
+
+const userNotFound = failure('The user does not exist');
+
 // One parameter per property of a query schema.
 function queryParameters(schema: z.ZodType) {
   const { properties = {}, required = [] } = schemaFor(schema, 'input') as {
@@ -108,7 +113,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
       title: 'Gym Hero API',
       version,
       description:
-        'Single-user fitness tracker. Errors use the shape `{ "error": { "code", "message", "details?" } }`.',
+        'Fitness tracker for a few local users, with no login. Errors use the shape `{ "error": { "code", "message", "details?" } }`.',
     },
     paths: {
       '/api/health': {
@@ -120,50 +125,60 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
           },
         },
       },
-      '/api/activities': {
+      '/api/users/{userId}/activities': {
         get: {
-          summary: 'List activities, newest first',
-          parameters: queryParameters(activityQuerySchema),
+          summary: 'List the activities of a user, newest first',
+          parameters: [userScopeParameter, ...queryParameters(activityQuerySchema)],
           responses: {
             '200': reply('A page of activities', activityListResponseSchema),
             '400': failure('The filters are not valid'),
+            '404': userNotFound,
           },
         },
       },
-      '/api/activities/types': {
+      '/api/users/{userId}/activities/types': {
         get: {
-          summary: 'List the activity types that exist',
-          responses: { '200': reply('The type keys', activityTypesResponseSchema) },
+          summary: 'List the activity types the user has',
+          parameters: [userScopeParameter],
+          responses: {
+            '200': reply('The type keys', activityTypesResponseSchema),
+            '404': userNotFound,
+          },
         },
       },
-      '/api/activities/metrics': {
+      '/api/users/{userId}/activities/metrics': {
         get: {
-          summary: 'List the metric values of every matching activity, oldest first',
-          parameters: queryParameters(activityMetricsQuerySchema),
+          summary: 'List the metric values of every matching activity of the user, oldest first',
+          parameters: [userScopeParameter, ...queryParameters(activityMetricsQuerySchema)],
           responses: {
             '200': reply('The activities with their metrics', activityMetricsResponseSchema),
             '400': failure('The filters are not valid'),
+            '404': userNotFound,
           },
         },
       },
-      '/api/activities/{id}': {
+      '/api/users/{userId}/activities/{id}': {
         get: {
-          summary: 'Get one activity with its neighbours in the filtered order',
-          parameters: [idParameter, ...queryParameters(activityDetailQuerySchema)],
+          summary: 'Get one activity of the user with its neighbours in the filtered order',
+          parameters: [
+            userScopeParameter,
+            idParameter,
+            ...queryParameters(activityDetailQuerySchema),
+          ],
           responses: {
             '200': reply('The activity', activityDetailResponseSchema),
             '400': failure('The filters are not valid'),
-            '404': failure('The activity does not exist'),
+            '404': failure('The user does not exist, or the user has no such activity'),
           },
         },
       },
-      '/api/activities/{id}/workout': {
+      '/api/users/{userId}/activities/{id}/workout': {
         get: {
-          summary: 'Get the workout of a strength activity',
-          parameters: [idParameter],
+          summary: 'Get the workout of a strength activity of the user',
+          parameters: [userScopeParameter, idParameter],
           responses: {
             '200': reply('The workout', workoutSchema, etagHeader),
-            '404': failure('The activity does not exist'),
+            '404': failure('The user does not exist, or the user has no such activity'),
           },
         },
         put: {
@@ -171,6 +186,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
           description:
             'Send the ETag of the last read in `If-Match`. A stale version answers 412 so a newer save is never overwritten.',
           parameters: [
+            userScopeParameter,
             idParameter,
             {
               name: 'If-Match',
@@ -183,7 +199,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
           responses: {
             '200': reply('The saved workout', workoutSchema, etagHeader),
             '400': failure('The body is not valid'),
-            '404': failure('The activity does not exist'),
+            '404': failure('The user does not exist, or the user has no such activity'),
             '412': failure('The workout changed since it was read'),
             '422': failure(`The workout breaks a rule. The code names it: ${workout422Codes}.`),
             '428': failure('The If-Match header is missing'),
@@ -294,24 +310,27 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
           },
         },
       },
-      '/api/sync': {
+      '/api/users/{userId}/sync': {
         post: {
-          summary: 'Sync activities from Garmin',
+          summary: 'Sync activities from Garmin with the key of the user',
           description:
-            'A failed sync is a saved result, so it answers 200 with `isSuccess: false`.',
+            'A failed sync is a saved result, so it answers 200 with `isSuccess: false`. Only one sync runs at a time, for all users.',
+          parameters: [userScopeParameter],
           responses: {
             '200': reply('The result of the run', syncRunSchema),
+            '404': userNotFound,
             '409': failure('A sync is already running'),
           },
         },
       },
-      '/api/sync-runs': {
+      '/api/users/{userId}/sync-runs': {
         get: {
-          summary: 'List the sync runs, newest first',
-          parameters: queryParameters(syncRunsQuerySchema),
+          summary: 'List the sync runs of the user, newest first',
+          parameters: [userScopeParameter, ...queryParameters(syncRunsQuerySchema)],
           responses: {
             '200': reply('The runs and whether one is running', syncRunsResponseSchema),
             '400': failure('The limit is not valid'),
+            '404': userNotFound,
           },
         },
       },

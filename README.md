@@ -4,7 +4,7 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
-Current version: `0.18.1` <!-- version -->
+Current version: `0.18.2` <!-- version -->
 
 ## Prerequisites
 - Node.js 26 (`nvm use` reads `.nvmrc`)

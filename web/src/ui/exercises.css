@@ -135,6 +135,10 @@
   overflow-wrap: anywhere;
 }
 
+.remove-dialog-warning {
+  color: var(--message-error-color);
+}
+
 @media (max-width: 700px) {
   .exercise-label {
     width: 100%;

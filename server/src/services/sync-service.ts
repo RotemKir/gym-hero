@@ -26,10 +26,13 @@ export interface SyncStatus {
 
 export interface SyncService {
   // Syncs with the Garmin key of the user. Always resolves with the saved run, including a failed one.
-  // Rejects when another sync runs, when the user does not exist, or when the run cannot be saved.
+  // Rejects when another sync runs, when the user does not exist or is removed during the run,
+  // or when the run cannot be saved. A run of a removed user is not saved.
   run(userId: string): Promise<SyncRun>;
   // `isRunning` is true while any user syncs, because only one sync runs at a time.
   status(userId: string, limit: number): Promise<SyncStatus>;
+  // Aborts the running sync of the user, if there is one. Used when the user is removed.
+  cancel(userId: string): void;
 }
 
 export interface SyncServiceDependencies {
@@ -65,19 +68,22 @@ export function createSyncService({
   clock,
   log,
 }: SyncServiceDependencies): SyncService {
-  // One process, one sync at a time for all users, so a flag is enough to stop two syncs from overlapping.
-  let running = false;
+  // One process, one sync at a time for all users, so one slot is enough to stop two syncs from overlapping.
+  let current: { userId: string; abort: AbortController } | null = null;
 
-  async function sync(userId: string, key: string): Promise<UpsertResult> {
+  async function sync(userId: string, key: string, signal: AbortSignal): Promise<UpsertResult> {
     const last = await store.findLastSuccess(userId);
     const since = last ? new Date(last.startedAt.getTime() - OVERLAP_MS) : null;
     const total: UpsertResult = { newCount: 0, updatedCount: 0 };
     // Each page is stored as it arrives, so activities stored before a failure stay stored.
     try {
-      for await (const page of garmin.activityPages(key, since)) {
+      for await (const page of garmin.activityPages(key, since, signal)) {
         const result = await store.upsertActivities(userId, page);
         total.newCount += result.newCount;
         total.updatedCount += result.updatedCount;
+        if (signal.aborted) {
+          break;
+        }
       }
     } catch (error) {
       throw new PartialSyncError(total, error);
@@ -86,10 +92,11 @@ export function createSyncService({
   }
 
   async function run(userId: string): Promise<SyncRun> {
-    if (running) {
+    if (current) {
       throw new SyncInProgressError();
     }
-    running = true;
+    const abort = new AbortController();
+    current = { userId, abort };
     try {
       const key = await store.findGarminKey(userId);
       if (key === null) {
@@ -99,12 +106,16 @@ export function createSyncService({
       let counts: UpsertResult = { newCount: 0, updatedCount: 0 };
       let error: string | null = null;
       try {
-        counts = await sync(userId, key);
+        counts = await sync(userId, key, abort.signal);
       } catch (cause) {
         const failure =
           cause instanceof PartialSyncError ? cause : new PartialSyncError(counts, cause);
         counts = failure.counts;
         error = describeFailure(failure.cause, log);
+      }
+      // The abort is the signal. The lookup is the safety net, for a removal that came too late to abort.
+      if (abort.signal.aborted || (await store.findGarminKey(userId)) === null) {
+        throw new SyncUserNotFoundError();
       }
       const finished = clock();
       const saved = await store.saveRun({
@@ -118,19 +129,24 @@ export function createSyncService({
       });
       return toSyncRun(saved);
     } finally {
-      running = false;
+      current = null;
     }
   }
 
   return {
     run,
+    cancel(userId) {
+      if (current?.userId === userId) {
+        current.abort.abort();
+      }
+    },
     async status(userId, limit) {
       const [lastSuccess, runs] = await Promise.all([
         store.findLastSuccess(userId),
         store.listRuns(userId, limit),
       ]);
       return {
-        isRunning: running,
+        isRunning: current !== null,
         lastSuccess: lastSuccess ? toSyncRun(lastSuccess) : null,
         runs: runs.map(toSyncRun),
       };

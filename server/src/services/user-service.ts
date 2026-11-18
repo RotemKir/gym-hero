@@ -45,7 +45,12 @@ const fail = (failure: UserFailure): { ok: false; failure: UserFailure } => ({
   failure,
 });
 
-export function createUserService(db: Database, garmin: GarminClient): UserService {
+// `cancelSync` aborts the running sync of a user that was removed.
+export function createUserService(
+  db: Database,
+  garmin: GarminClient,
+  cancelSync: (userId: string) => void = () => {},
+): UserService {
   return {
     list: async () => (await listUsers(db)).map(toUser),
     find: async (id) => {
@@ -69,8 +74,13 @@ export function createUserService(db: Database, garmin: GarminClient): UserServi
       const updated = await updateUser(db, id, changes);
       return updated ? { ok: true, value: toUser(updated) } : fail('user_not_found');
     },
-    remove: async (id) =>
-      (await deleteUser(db, id)) ? { ok: true, value: null } : fail('user_not_found'),
+    remove: async (id) => {
+      if (!(await deleteUser(db, id))) {
+        return fail('user_not_found');
+      }
+      cancelSync(id);
+      return { ok: true, value: null };
+    },
     testKey: async (body) => {
       if ('garminKey' in body) {
         return { ok: true, value: await garmin.testKey(body.garminKey) };

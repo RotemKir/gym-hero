@@ -6,8 +6,12 @@ import { mapGarminActivity } from './map-activity.ts';
 // What a sync needs, so its fakes need no key test.
 export interface ActivitySource {
   // Pages of mapped activities, newest first, fetched with the key of one user.
-  // Stops once a page reaches back past `since`.
-  activityPages(key: string, since: Date | null): AsyncIterable<GarminActivityRow[]>;
+  // Stops once a page reaches back past `since`. An abort of `signal` cuts the request short.
+  activityPages(
+    key: string,
+    since: Date | null,
+    signal?: AbortSignal,
+  ): AsyncIterable<GarminActivityRow[]>;
 }
 
 export interface GarminClient extends ActivitySource {
@@ -74,7 +78,10 @@ export function createGarminClient({
     try {
       return await fetch(new URL(path, baseUrl), {
         ...init,
-        signal: AbortSignal.timeout(limitMs),
+        signal: AbortSignal.any([
+          AbortSignal.timeout(limitMs),
+          ...(init.signal ? [init.signal] : []),
+        ]),
       });
     } catch (error) {
       throw transportError(error);
@@ -94,10 +101,11 @@ export function createGarminClient({
     }
   }
 
-  async function fetchToken(key: string): Promise<string> {
+  async function fetchToken(key: string, signal?: AbortSignal): Promise<string> {
     const response = await request(TOKEN_PATH, {
       method: 'POST',
       headers: { Authorization: `ApiKey ${key}` },
+      signal,
     });
     if (response.status === 401 || response.status === 403) {
       throw new GarminError('rejected_key', REJECTED_KEY_MESSAGE);
@@ -117,21 +125,23 @@ export function createGarminClient({
     return value;
   }
 
-  async function token(key: string): Promise<string> {
+  async function token(key: string, signal?: AbortSignal): Promise<string> {
     const cached = cachedTokens.get(key);
-    return cached && cached.expiresAt > now() ? cached.value : fetchToken(key);
+    return cached && cached.expiresAt > now() ? cached.value : fetchToken(key, signal);
   }
 
-  async function search(key: string, start: number): Promise<unknown> {
+  async function search(key: string, start: number, signal?: AbortSignal): Promise<unknown> {
     const path = `${SEARCH_PATH}?start=${start}&limit=${PAGE_SIZE}&sortOrder=desc`;
     let response = await request(path, {
-      headers: { Authorization: `Bearer ${await token(key)}` },
+      headers: { Authorization: `Bearer ${await token(key, signal)}` },
+      signal,
     });
     if (response.status === 401) {
       // The cached token may have been revoked, so ask for a new one once.
       cachedTokens.delete(key);
       response = await request(path, {
-        headers: { Authorization: `Bearer ${await fetchToken(key)}` },
+        headers: { Authorization: `Bearer ${await fetchToken(key, signal)}` },
+        signal,
       });
     }
     if (response.status === 401 || response.status === 403) {
@@ -164,9 +174,9 @@ export function createGarminClient({
         return 'no-answer';
       }
     },
-    async *activityPages(apiKey, since) {
+    async *activityPages(apiKey, since, signal) {
       for (let page = 0; page < MAX_PAGES; page += 1) {
-        const body = await search(apiKey, page * PAGE_SIZE);
+        const body = await search(apiKey, page * PAGE_SIZE, signal);
         if (!Array.isArray(body)) {
           throw new GarminError(
             'unexpected_response',

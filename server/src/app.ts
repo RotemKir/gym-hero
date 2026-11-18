@@ -73,22 +73,19 @@ export function buildApp(
     return healthResponseSchema.parse({ status: 'ok', database: 'ok', ...buildInfo });
   });
 
-  const users = createUserService(db, garmin);
+  const sync = createSyncService({
+    store: createSyncStore(db),
+    garmin,
+    clock,
+    log: { error: (details, message) => app.log.error({ err: details }, message) },
+  });
+  const users = createUserService(db, garmin, (userId) => sync.cancel(userId));
 
   registerActivityRoutes(app, createActivityService(createActivityStore(db)), users);
   registerExerciseRoutes(app, createExerciseService(db));
   registerUserRoutes(app, users);
   registerWorkoutRoutes(app, createWorkoutService(createWorkoutStore(db)), users);
-  registerSyncRoutes(
-    app,
-    createSyncService({
-      store: createSyncStore(db),
-      garmin,
-      clock,
-      log: { error: (details, message) => app.log.error({ err: details }, message) },
-    }),
-    users,
-  );
+  registerSyncRoutes(app, sync, users);
 
   if (webRoot) {
     void app.register(fastifyStatic, { root: webRoot });

@@ -321,3 +321,70 @@ describe('sync service users', () => {
     expect((await sync.status(USER, 10)).runs).toHaveLength(1);
   });
 });
+
+describe('sync service cancel', () => {
+  // A source that waits for the abort, as a real request does.
+  function hangingGarmin(): ActivitySource {
+    return {
+      activityPages: (_key, _since, signal) =>
+        (async function* () {
+          yield [activityRow()];
+          await new Promise((_resolve, reject) => {
+            signal?.addEventListener('abort', () => reject(new Error('aborted')));
+          });
+        })(),
+    };
+  }
+
+  it('aborts the sync of the removed user, saves no run and releases the lock', async () => {
+    const keys: Record<string, string> = { [USER]: 'key-a' };
+    const store = fakeStore({ keys });
+    const { sync } = service(store, hangingGarmin());
+    const running = sync.run(USER);
+    await vi.waitFor(() => expect(store.upserts).toHaveLength(1));
+    delete keys[USER];
+    sync.cancel(USER);
+    await expect(running).rejects.toBeInstanceOf(SyncUserNotFoundError);
+    expect(store.saved).toEqual([]);
+    expect((await sync.status(USER, 10)).isRunning).toBe(false);
+  });
+
+  it('does not abort the sync of another user', async () => {
+    const store = fakeStore();
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const garmin: ActivitySource = {
+      activityPages: () =>
+        (async function* () {
+          await gate;
+          yield [activityRow()];
+        })(),
+    };
+    const { sync } = service(store, garmin);
+    const running = sync.run(USER);
+    sync.cancel(OTHER);
+    release();
+    await expect(running).resolves.toMatchObject({ isSuccess: true });
+  });
+
+  it('ignores a cancel while no sync runs', () => {
+    const { sync } = service(fakeStore(), garminWith([]));
+    expect(() => sync.cancel(USER)).not.toThrow();
+  });
+
+  it('saves no run when the user is gone at the end, even without an abort', async () => {
+    const keys: Record<string, string> = { [USER]: 'key-a' };
+    const store = fakeStore({
+      keys,
+      upsert: (rows) => {
+        delete keys[USER];
+        return { newCount: rows.length, updatedCount: 0 };
+      },
+    });
+    const { sync } = service(store, garminWith([[activityRow()]]));
+    await expect(sync.run(USER)).rejects.toBeInstanceOf(SyncUserNotFoundError);
+    expect(store.saved).toEqual([]);
+  });
+});

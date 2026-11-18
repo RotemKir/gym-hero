@@ -237,6 +237,27 @@ describe('createGarminClient failures', () => {
     expect(errorMessage(error)).toContain('did not answer');
   });
 
+  it('cuts a request short when the caller aborts, long before the timeout', async () => {
+    const { instance } = client(
+      (_url, init) =>
+        new Promise<Response>((_resolve, reject) => {
+          // The token request may finish before the abort, so the signal can be aborted already.
+          if (init.signal?.aborted) {
+            reject(init.signal.reason);
+          }
+          init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    );
+    const abort = new AbortController();
+    const pages = (async () => {
+      for await (const page of instance.activityPages(KEY, null, abort.signal)) {
+        void page;
+      }
+    })();
+    abort.abort();
+    await expect(pages).rejects.toMatchObject({ code: 'unreachable' });
+  });
+
   // A response whose body never finishes. It fails when the request signal aborts or when told to.
   function stalledBody(signal: AbortSignal | null | undefined, failWith?: unknown): Response {
     return new Response(

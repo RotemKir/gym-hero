@@ -187,6 +187,7 @@ function UserDetail({ saved }: { saved: User }) {
         <RemoveDialog
           entity="user"
           name={saved.name}
+          extraText="All their activities, sets and sync runs are removed too. Exercises stay."
           onConfirm={() => remove.mutate()}
           onClosed={() => setIsRemoving(false)}
         />

@@ -1,4 +1,5 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { syncRunSchema, syncRunsResponseSchema } from '@gym-hero/shared';
 import { activityRow } from '../../test/activity-fixtures.ts';
@@ -7,7 +8,7 @@ import { resetDatabase } from '../../test/reset-database.ts';
 import { testDatabaseUrl } from '../../test/test-database.ts';
 import { buildApp } from '../app.ts';
 import { createDatabase } from '../db/client.ts';
-import { activity, type GarminActivityRow } from '../db/schema.ts';
+import { activity, exercise, syncRun, type GarminActivityRow } from '../db/schema.ts';
 import type { GarminClient } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
 
@@ -123,6 +124,47 @@ describe('POST /api/users/:userId/sync', () => {
 
     release();
     expect((await first).statusCode).toBe(200);
+    await app.close();
+  });
+});
+
+describe('removing a user during their sync (UC-15)', () => {
+  // Stores one page, then waits until the request is aborted, as a slow Garmin does.
+  function garminHangingAfterPage(): GarminClient {
+    return {
+      testKey: () => Promise.resolve('accepted'),
+      activityPages: (_key, _since, signal) =>
+        (async function* () {
+          yield [activityRow()];
+          await new Promise((_resolve, reject) => {
+            signal?.addEventListener('abort', () => reject(new Error('aborted')));
+          });
+        })(),
+    };
+  }
+
+  it('aborts the sync, saves no run, removes only that user and frees the lock', async () => {
+    const otherId = await insertUser(db, 'Blake', 'key-blake');
+    await db.insert(activity).values({ ...activityRow({ garminId: 999 }), userId: otherId });
+    await db.insert(exercise).values({ name: 'Squat', nameKey: 'squat' });
+    const app = buildApp(db, { garmin: garminHangingAfterPage() });
+
+    const sync = app.inject({ method: 'POST', url: `/api/users/${userId}/sync` });
+    await vi.waitFor(async () => {
+      expect(await db.select().from(activity).where(eq(activity.userId, userId))).toHaveLength(1);
+    });
+    expect((await app.inject({ method: 'DELETE', url: `/api/users/${userId}` })).statusCode).toBe(
+      204,
+    );
+
+    const response = await sync;
+    expect(response.statusCode).toBe(404);
+    expect(response.json()).toMatchObject({ error: { code: 'user_not_found' } });
+    expect(await db.select().from(syncRun)).toEqual([]);
+    expect((await db.select().from(activity)).map((row) => row.userId)).toEqual([otherId]);
+    expect(await db.select().from(exercise)).toHaveLength(1);
+    const status = await app.inject(`/api/users/${otherId}/sync-runs`);
+    expect(status.json()).toMatchObject({ isRunning: false });
     await app.close();
   });
 });

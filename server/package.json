@@ -15,9 +15,9 @@
     "test:integration": "node --env-file-if-exists=../.env ../node_modules/vitest/vitest.mjs run --project integration"
   },
   "dependencies": {
-    "@fastify/static": "10.1.11",
+    "@fastify/static": "10.1.12",
     "@fastify/swagger": "9.9.5",
-    "@fastify/swagger-ui": "6.1.4",
+    "@fastify/swagger-ui": "6.1.5",
     "@gym-hero/shared": "*",
     "drizzle-orm": "0.45.4",
     "fastify": "5.12.8",

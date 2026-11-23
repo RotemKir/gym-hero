@@ -1,8 +1,12 @@
 import { sql } from 'drizzle-orm';
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { drizzle, type NodePgDatabase, type NodePgQueryResultHKT } from 'drizzle-orm/node-postgres';
+import type { PgDatabase } from 'drizzle-orm/pg-core';
 import pg from 'pg';
 
 export type Database = NodePgDatabase;
+
+// Fits both the pool database and a transaction handle. A transaction is a PgDatabase but not a NodePgDatabase.
+export type Queryable = PgDatabase<NodePgQueryResultHKT>;
 
 export interface DatabaseConnection {
   db: Database;

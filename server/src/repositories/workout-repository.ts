@@ -1,11 +1,11 @@
 import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import type { SupersetItem, WorkoutBody, WorkoutItem, WorkoutSetBody } from '@gym-hero/shared';
-import type { Database } from '../db/client.ts';
+import type { Queryable } from '../db/client.ts';
 import { activity, activitySet, activitySuperset, exercise } from '../db/schema.ts';
 
 // The sets in their order, each with the values of its superset. A superset shows at the place of
 // its first set, and its sets are next to each other by the rule of the save.
-export async function readWorkoutItems(db: Database, activityId: string): Promise<WorkoutItem[]> {
+export async function readWorkoutItems(db: Queryable, activityId: string): Promise<WorkoutItem[]> {
   const rows = await db
     .select({
       id: activitySet.id,
@@ -53,7 +53,7 @@ export async function readWorkoutItems(db: Database, activityId: string): Promis
 
 // The version of the workout, or null when the user has no such activity.
 export async function readWorkoutVersion(
-  db: Database,
+  db: Queryable,
   userId: string,
   activityId: string,
 ): Promise<number | null> {
@@ -67,7 +67,7 @@ export async function readWorkoutVersion(
 // Adds one to the version when the stored one is the expected one. Returns the new version, or null
 // when no activity matched. The row stays locked until the transaction ends, so saves queue up.
 export async function bumpWorkoutVersion(
-  db: Database,
+  db: Queryable,
   userId: string,
   activityId: string,
   expected: number,
@@ -87,7 +87,7 @@ export async function bumpWorkoutVersion(
 }
 
 // How many of these exercises exist.
-export async function countExercises(db: Database, exerciseIds: string[]): Promise<number> {
+export async function countExercises(db: Queryable, exerciseIds: string[]): Promise<number> {
   if (exerciseIds.length === 0) {
     return 0;
   }
@@ -100,7 +100,7 @@ export async function countExercises(db: Database, exerciseIds: string[]): Promi
 
 // Whether any of these ids is a set or a superset of another activity.
 export async function isIdOfOtherActivity(
-  db: Database,
+  db: Queryable,
   activityId: string,
   setIds: string[],
   supersetIds: string[],
@@ -129,14 +129,14 @@ export async function isIdOfOtherActivity(
 }
 
 // The sets go first, because they point at the supersets.
-export async function deleteWorkoutRows(db: Database, activityId: string): Promise<void> {
+export async function deleteWorkoutRows(db: Queryable, activityId: string): Promise<void> {
   await db.delete(activitySet).where(eq(activitySet.activityId, activityId));
   await db.delete(activitySuperset).where(eq(activitySuperset.activityId, activityId));
 }
 
 // Inserts the supersets, then the sets with positions 0 to n-1 in the order of the items.
 export async function insertWorkoutRows(
-  db: Database,
+  db: Queryable,
   activityId: string,
   items: WorkoutBody['items'],
 ): Promise<void> {

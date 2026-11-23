@@ -1,4 +1,4 @@
-import type { Database } from '../db/client.ts';
+import type { Database, Queryable } from '../db/client.ts';
 import type { WorkoutStore, WorkoutTransaction } from '../services/workout-service.ts';
 import { findActivity } from './activity-repository.ts';
 import {
@@ -11,7 +11,7 @@ import {
   readWorkoutVersion,
 } from './workout-repository.ts';
 
-function bindTransaction(db: Database, userId: string): WorkoutTransaction {
+function bindTransaction(db: Queryable, userId: string): WorkoutTransaction {
   return {
     bumpVersion: (activityId, expected) => bumpWorkoutVersion(db, userId, activityId, expected),
     findActivityType: async (activityId) =>

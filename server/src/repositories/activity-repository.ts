@@ -12,7 +12,7 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import type { Database } from '../db/client.ts';
+import type { Database, Queryable } from '../db/client.ts';
 import { activity, type ActivityRow, type GarminActivityRow } from '../db/schema.ts';
 import type {
   ActivityFilter,
@@ -117,7 +117,7 @@ export async function listActivityTypes(db: Database, userId: string): Promise<s
 
 // An activity of another user is not found, so the path of one user never reaches the data of another.
 export async function findActivity(
-  db: Database,
+  db: Queryable,
   userId: string,
   id: string,
 ): Promise<ActivityRow | null> {

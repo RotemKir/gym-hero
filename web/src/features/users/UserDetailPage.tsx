@@ -7,6 +7,7 @@ import { IconButton } from '../../ui/IconButton.tsx';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { Panel } from '../../ui/Panel.tsx';
 import { RemoveDialog } from '../../ui/RemoveDialog.tsx';
+import { UserSyncPanels } from '../garmin/UserSyncPanels.tsx';
 import { TestResult } from './TestResult.tsx';
 import { checkUserName, type TestState } from './user-rules.ts';
 import {
@@ -102,7 +103,7 @@ function UserDetail({ saved }: { saved: User }) {
 
   return (
     <>
-      <Panel className="panel-fill">
+      <Panel>
         <div className="exercise-title-row exercise-detail-title">
           <IconButton
             kind="remove"
@@ -183,6 +184,7 @@ function UserDetail({ saved }: { saved: User }) {
           <TestResult state={test} />
         </div>
       </Panel>
+      <UserSyncPanels userId={saved.id} />
       {isRemoving && (
         <RemoveDialog
           entity="user"

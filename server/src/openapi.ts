@@ -254,7 +254,8 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
       '/api/users': {
         get: {
           summary: 'List the users, A to Z',
-          description: 'A user has a name and a masked Garmin key. No reply holds the full key.',
+          description:
+            'A user has a name, a masked Garmin key and a sync status: `syncing`, `error`, `synced` or `never`. No reply holds the full key.',
           responses: { '200': reply('The users', usersResponseSchema) },
         },
         post: {
@@ -314,7 +315,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
         post: {
           summary: 'Sync activities from Garmin with the key of the user',
           description:
-            'A failed sync is a saved result, so it answers 200 with `isSuccess: false`. Only one sync runs at a time, for all users.',
+            'A failed sync is a saved result, so it answers 200 with `isSuccess: false`. Only one sync runs at a time, for all users, so a second sync answers 409 whoever it is for.',
           parameters: [userScopeParameter],
           responses: {
             '200': reply('The result of the run', syncRunSchema),
@@ -328,7 +329,10 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
           summary: 'List the sync runs of the user, newest first',
           parameters: [userScopeParameter, ...queryParameters(syncRunsQuerySchema)],
           responses: {
-            '200': reply('The runs and whether one is running', syncRunsResponseSchema),
+            '200': reply(
+              'The runs of this user and whether a sync runs for this user',
+              syncRunsResponseSchema,
+            ),
             '400': failure('The limit is not valid'),
             '404': userNotFound,
           },

@@ -10,7 +10,6 @@ import { ExerciseDetailPage } from './features/exercises/ExerciseDetailPage.tsx'
 import { ExercisesPage } from './features/exercises/ExercisesPage.tsx';
 import { UserDetailPage } from './features/users/UserDetailPage.tsx';
 import { UsersPage } from './features/users/UsersPage.tsx';
-import { GarminPage } from './features/garmin/GarminPage.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { DevBanner } from './ui/DevBanner.tsx';
 import { ToastRegion } from './ui/Toast.tsx';
@@ -44,7 +43,6 @@ createRoot(root).render(
             <Route path="exercises/:id" element={<ExerciseDetailPage />} />
             <Route path="users" element={<UsersPage />} />
             <Route path="users/:id" element={<UserDetailPage />} />
-            <Route path="garmin" element={<GarminPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

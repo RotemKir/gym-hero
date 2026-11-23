@@ -1,4 +1,5 @@
 import {
+  deriveUserSyncStatus,
   maskGarminKey,
   type KeyTestResult,
   type TestKeyBody,
@@ -16,6 +17,7 @@ import {
   listUsers,
   updateUser,
 } from '../repositories/user-repository.ts';
+import { findLatestRunResults } from '../repositories/sync-run-repository.ts';
 
 export type UserFailure = 'user_not_found' | 'user_name_taken';
 
@@ -34,10 +36,15 @@ export interface UserService {
 }
 
 // The full key never leaves this file.
-const toUser = (row: AppUserRow): User => ({
+const toUser = (
+  row: AppUserRow,
+  runningUserId: string | null,
+  results: Map<string, boolean>,
+): User => ({
   id: row.id,
   name: row.name,
   garminKeyMask: maskGarminKey(row.garminKey),
+  syncStatus: deriveUserSyncStatus(runningUserId === row.id, results.get(row.id) ?? null),
 });
 
 const fail = (failure: UserFailure): { ok: false; failure: UserFailure } => ({
@@ -46,20 +53,30 @@ const fail = (failure: UserFailure): { ok: false; failure: UserFailure } => ({
 });
 
 // `cancelSync` aborts the running sync of a user that was removed.
+// `runningUserId` names the user who is syncing now, for the sync status of each user.
 export function createUserService(
   db: Database,
   garmin: GarminClient,
   cancelSync: (userId: string) => void = () => {},
+  runningUserId: () => string | null = () => null,
 ): UserService {
+  async function withStatus(row: AppUserRow): Promise<User> {
+    return toUser(row, runningUserId(), await findLatestRunResults(db, row.id));
+  }
+
   return {
-    list: async () => (await listUsers(db)).map(toUser),
+    list: async () => {
+      const [rows, results] = await Promise.all([listUsers(db), findLatestRunResults(db)]);
+      const running = runningUserId();
+      return rows.map((row) => toUser(row, running, results));
+    },
     find: async (id) => {
       const row = await findUser(db, id);
-      return row ? toUser(row) : null;
+      return row ? withStatus(row) : null;
     },
     create: async (name, garminKey) => {
       const row = await createUser(db, name, garminKey);
-      return row ? { ok: true, value: toUser(row) } : fail('user_name_taken');
+      return row ? { ok: true, value: await withStatus(row) } : fail('user_name_taken');
     },
     update: async (id, changes) => {
       if (!(await findUser(db, id))) {
@@ -72,7 +89,7 @@ export function createUserService(
         }
       }
       const updated = await updateUser(db, id, changes);
-      return updated ? { ok: true, value: toUser(updated) } : fail('user_not_found');
+      return updated ? { ok: true, value: await withStatus(updated) } : fail('user_not_found');
     },
     remove: async (id) => {
       if (!(await deleteUser(db, id))) {

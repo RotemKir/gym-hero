@@ -1,6 +1,6 @@
 import type { SyncRun, SyncRunsResponse } from '@gym-hero/shared';
 import { describe, expect, it } from 'vitest';
-import { deriveSyncStatus, formatResult } from './sync-status.ts';
+import { deriveSyncStatus, formatResult, userStatusView } from './sync-status.ts';
 
 const run = (overrides: Partial<SyncRun> = {}): SyncRun => ({
   id: '3f2b8a52-6d0e-4f0e-9d5e-0c1c2b3a4d5e',
@@ -100,5 +100,16 @@ describe('deriveSyncStatus', () => {
     expect(
       deriveSyncStatus(response({ isRunning: true, lastSuccess: ok, runs: [ok] }), false),
     ).toMatchObject({ lastSync: '06/11/2026 18:42', lastResult: '3 new, 1 updated' });
+  });
+});
+
+describe('userStatusView', () => {
+  it.each([
+    ['syncing', 'syncing', 'Syncing'],
+    ['error', 'error', 'Error'],
+    ['synced', 'synced', 'Synced'],
+    ['never', 'idle', 'Never synced'],
+  ] as const)('shows %s as the %s dot with the text %s', (status, tone, label) => {
+    expect(userStatusView(status)).toEqual({ tone, label });
   });
 });

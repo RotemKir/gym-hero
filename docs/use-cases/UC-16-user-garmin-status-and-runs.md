@@ -1,6 +1,6 @@
 # UC-16: Garmin status and runs on the user page
 
-Status: draft
+Status: done
 Depends on: UC-13 and UC-14
 
 ## Actor and goal
@@ -22,13 +22,14 @@ The owner opens a user from the users page.
 - A sync that is running shows on the user page of the user it runs for. Other users show their last stored result.
 - Per user, the last sync time and the runs are those of UC-14. This use case adds no table.
 
-## Open questions
-To settle in the design session:
-- Where does the Sync button live? It can stay in the title panel and sync the picked user (UC-14), or it can move to the user page and sync that user.
-- Does the title panel selector of UC-14 stay, now that the user page shows the Garmin data of its own user?
-- Layout of the user page: the details and the status in one panel with the runs below, or the status and the runs as two more panels. The page must still fill the page height with the runs table scrolling.
-- Does a user who never synced show the same empty text as UC-01 ("No sync runs yet.")?
-- Should the users list show a status dot on each row, so the owner sees a failed sync without opening the user?
+## Settled in the design session
+- **Sync button:** it stays in the title panel and syncs the picked user (UC-14). The user page has no Sync button. A sync started for a user other than the one whose page is open shows its progress on the page of the user it runs for.
+- **Selector:** the selector in the title panel stays. It picks the current user for the activities, charts and Sync. The user page shows the Garmin data of its own user.
+- **Layout:** three panels in the content column. Details (name and key rows), then the status bar, then the runs table, which fills the page height and scrolls.
+- **Status block:** one line with Status, Last sync and Last result, as the Garmin page had. The latest error sits under it.
+- **Empty runs text:** "No sync runs yet.", as in UC-01.
+- **Users list:** a status dot per row in a narrow first column with no visible title, so the Name header lines up with the names. The dot has hidden text with the status, and the column header has the hidden text "Garmin status".
+- **Busy Sync button:** the Sync button is disabled and shows "Syncing..." while any user syncs, because only one sync runs at a time (UC-14). The users list tells the button, and it polls while a sync runs. Confirmed in the build session.
 
 ## Edge cases
 - A user with no sync runs shows the empty state and an empty status, as the Garmin page did before the first sync.
@@ -36,20 +37,28 @@ To settle in the design session:
 - A failed request shows the error toast, and the status line keeps the last known values, as the Garmin page does.
 
 ## UI
-To be designed in the design session. A sketch is needed.
+Approved sketch: `docs/use-cases/UC-16-sketch.html` (git-ignored, copied for the build session). The decisions are in the Garmin status and runs section of `docs/design-brief.md`. The choices were A, D, G and H of the sketch.
+- **User page** (`/users/:id`): the first panel is unchanged from UC-13. Under it a panel without a title holds the status bar. Under that a panel titled "Sync runs" fills the page height and scrolls the runs table.
+- **Users list:** a first column with no visible title and a status dot in each row, then Name and Garmin key. The dot colours are grey for running, green for synced, red for error and `--muted` for never synced.
+- **Navigation:** the Garmin entry is removed. The document title rule for Garmin is removed.
+- **Phone:** the status fields wrap, as on the Garmin page.
 
 ## Schema
 No change.
 
 ## API
-To be defined. The runs route of UC-14 is scoped to one user, and the user page calls it with its own user id.
+No new route for the runs. The user page calls `GET /api/users/:userId/sync-runs` of UC-14 with its own user id. Two changes, approved in the design session:
+- `isRunning` in the sync-runs response becomes true only while that user is the one syncing. It is global today. The sync service gains `runningUserId()`.
+- The shared `User` type gains a required `syncStatus`: `syncing` (the user is the one syncing), else `error` (the latest run failed), else `synced` (the latest run succeeded), else `never`. Every reply that returns a user carries it: the list, get, create and update. A new user is `never`. The users list shows it as the dot without extra requests per user. One query reads the latest run of every user (`distinct on (user_id)`, covered by the index of UC-14).
+- The web client refreshes the users list when a sync ends.
+- `server/src/openapi.ts`: the descriptions of `/api/users`, of the sync-runs `200` reply and of the sync operation are reworded. The generated `User` schema lists `syncStatus` as required, and `openapi.test.ts` asserts it.
 
 ## Definition of done
-- [ ] The user page shows the status, the last sync time, the last result and the latest error of that user.
-- [ ] The user page shows the runs of that user and no one else's.
-- [ ] A running sync shows on the page of its own user only.
-- [ ] The Garmin entry and the `/garmin` page are gone, and no link or title points to them.
-- [ ] The empty, loading and error states are shown, and a failed request shows the error toast.
-- [ ] The page works at phone width.
-- [ ] Tests cover the per-user runs and status data.
-- [ ] Full definition of done from `docs/development-rules.md` met.
+- [x] The user page shows the status, the last sync time, the last result and the latest error of that user.
+- [x] The user page shows the runs of that user and no one else's.
+- [x] A running sync shows on the page of its own user only.
+- [x] The Garmin entry and the `/garmin` page are gone, and no link or title points to them.
+- [x] The empty, loading and error states are shown, and a failed request shows the error toast.
+- [x] The page works at phone width.
+- [x] Tests cover the per-user runs and status data.
+- [x] Full definition of done from `docs/development-rules.md` met.

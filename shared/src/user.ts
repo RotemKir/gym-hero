@@ -35,11 +35,31 @@ const garminKeySchema = z
   .transform((key) => key.trim())
   .pipe(z.string().min(1).max(512));
 
+// `syncing` while the user is the one syncing, else `error` or `synced` by the latest run, else `never`.
+export const USER_SYNC_STATUSES = ['syncing', 'error', 'synced', 'never'] as const;
+
+export type UserSyncStatus = (typeof USER_SYNC_STATUSES)[number];
+
+// `latestRunSucceeded` is null when the user has no run.
+export function deriveUserSyncStatus(
+  isSyncing: boolean,
+  latestRunSucceeded: boolean | null,
+): UserSyncStatus {
+  if (isSyncing) {
+    return 'syncing';
+  }
+  if (latestRunSucceeded === null) {
+    return 'never';
+  }
+  return latestRunSucceeded ? 'synced' : 'error';
+}
+
 export const userSchema = z.object({
   id: z.uuid(),
   name: z.string().min(1).max(USER_NAME_MAX),
   // Never the full key.
   garminKeyMask: z.string(),
+  syncStatus: z.enum(USER_SYNC_STATUSES),
 });
 
 export type User = z.infer<typeof userSchema>;

@@ -3,14 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { invalidateSyncedData, syncJustEnded } from './sync-refresh.ts';
 
 describe('invalidateSyncedData', () => {
-  it('invalidates the activities, activity types and activity detail queries', async () => {
+  it('invalidates the activities, activity types, activity detail and user queries', async () => {
     const queryClient = new QueryClient();
     const spy = vi.spyOn(queryClient, 'invalidateQueries');
 
     await invalidateSyncedData(queryClient);
 
     const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
-    expect(keys).toEqual([['activities'], ['activity-types'], ['activity']]);
+    expect(keys).toEqual([['activities'], ['activity-types'], ['activity'], ['users'], ['user']]);
   });
 
   it('marks queries with longer keys stale, so filters stay in place', async () => {

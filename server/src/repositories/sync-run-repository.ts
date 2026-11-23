@@ -32,3 +32,16 @@ export async function findLastSuccessfulSyncRun(
     .limit(1);
   return last ?? null;
 }
+
+// The result of the latest run of each user that has one, or of one user. Users with no run are absent.
+export async function findLatestRunResults(
+  db: Database,
+  userId?: string,
+): Promise<Map<string, boolean>> {
+  const rows = await db
+    .selectDistinctOn([syncRun.userId], { userId: syncRun.userId, isSuccess: syncRun.isSuccess })
+    .from(syncRun)
+    .where(userId === undefined ? undefined : eq(syncRun.userId, userId))
+    .orderBy(syncRun.userId, desc(syncRun.startedAt));
+  return new Map(rows.map((row) => [row.userId, row.isSuccess]));
+}

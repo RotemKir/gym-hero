@@ -14,4 +14,5 @@ Single-user local fitness tracker (Garmin Venu 4 sync + manual strength logging)
 ## Non-negotiable
 - Never commit on `main`; do not commit or push unless asked.
 - Never read, print or commit `.env` values or Garmin tokens.
+- Only the user starts and stops the `npm run dev` servers. If you need them running, ask the user to start them.
 - Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.

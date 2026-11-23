@@ -116,7 +116,9 @@ export {
   GARMIN_KEY_VISIBLE,
   KEY_TEST_RESULTS,
   USER_NAME_MAX,
+  USER_SYNC_STATUSES,
   createUserBodySchema,
+  deriveUserSyncStatus,
   maskGarminKey,
   normalizeUserName,
   testKeyBodySchema,
@@ -131,5 +133,6 @@ export {
   type TestKeyResponse,
   type UpdateUserBody,
   type User,
+  type UserSyncStatus,
   type UsersResponse,
 } from './user.ts';

@@ -29,8 +29,10 @@ export interface SyncService {
   // Rejects when another sync runs, when the user does not exist or is removed during the run,
   // or when the run cannot be saved. A run of a removed user is not saved.
   run(userId: string): Promise<SyncRun>;
-  // `isRunning` is true while any user syncs, because only one sync runs at a time.
+  // `isRunning` is true only while this user is the one syncing.
   status(userId: string, limit: number): Promise<SyncStatus>;
+  // The user whose sync runs now, or null. Only one sync runs at a time.
+  runningUserId(): string | null;
   // Aborts the running sync of the user, if there is one. Used when the user is removed.
   cancel(userId: string): void;
 }
@@ -140,13 +142,14 @@ export function createSyncService({
         current.abort.abort();
       }
     },
+    runningUserId: () => current?.userId ?? null,
     async status(userId, limit) {
       const [lastSuccess, runs] = await Promise.all([
         store.findLastSuccess(userId),
         store.listRuns(userId, limit),
       ]);
       return {
-        isRunning: current !== null,
+        isRunning: current?.userId === userId,
         lastSuccess: lastSuccess ? toSyncRun(lastSuccess) : null,
         runs: runs.map(toSyncRun),
       };

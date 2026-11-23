@@ -6,6 +6,7 @@ import { USER_NAME_MAX } from '@gym-hero/shared';
 import { Button } from '../../ui/Button.tsx';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { Panel } from '../../ui/Panel.tsx';
+import { userStatusView } from '../garmin/sync-status.ts';
 import { AddUserDialog } from './AddUserDialog.tsx';
 import { filterUsers, splitMask } from './user-rules.ts';
 import { USERS_KEY, fetchUsers } from './users-api.ts';
@@ -67,6 +68,9 @@ export function UsersPage() {
               <table className="data-table user-table">
                 <thead>
                   <tr className="data-table-header-row">
+                    <th className="data-table-header-cell user-status-cell">
+                      <span className="visually-hidden">Garmin status</span>
+                    </th>
                     <th className="data-table-header-cell">Name</th>
                     <th className="data-table-header-cell">Garmin key</th>
                   </tr>
@@ -74,6 +78,7 @@ export function UsersPage() {
                 <tbody>
                   {shown.map((user) => {
                     const mask = splitMask(user.garminKeyMask);
+                    const status = userStatusView(user.syncStatus);
                     return (
                       <tr
                         className="data-table-row data-table-row-link exercise-row"
@@ -82,6 +87,15 @@ export function UsersPage() {
                         onClick={() => void navigate(userPath(user.id))}
                         onKeyDown={(event) => onRowKeyDown(event, user.id)}
                       >
+                        <td className="data-table-cell user-status-cell">
+                          <span className="status-indicator">
+                            <span className="visually-hidden">{status.label}</span>
+                            <span
+                              className={`status-dot status-dot-${status.tone}`}
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </td>
                         <td className="data-table-cell">{user.name}</td>
                         <td className="data-table-cell">
                           <span className="user-value">

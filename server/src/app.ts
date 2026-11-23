@@ -79,7 +79,12 @@ export function buildApp(
     clock,
     log: { error: (details, message) => app.log.error({ err: details }, message) },
   });
-  const users = createUserService(db, garmin, (userId) => sync.cancel(userId));
+  const users = createUserService(
+    db,
+    garmin,
+    (userId) => sync.cancel(userId),
+    () => sync.runningUserId(),
+  );
 
   registerActivityRoutes(app, createActivityService(createActivityStore(db)), users);
   registerExerciseRoutes(app, createExerciseService(db));

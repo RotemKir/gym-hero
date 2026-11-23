@@ -179,7 +179,7 @@ Each use case is a file in `docs/use-cases/` with its own definition of done. A 
 - [x] 12. [UC-13 Manage users](use-cases/UC-13-manage-users.md)
 - [x] 13. [UC-14 Per-user data](use-cases/UC-14-per-user-data.md)
 - [x] 14. [UC-15 Remove a user with their data](use-cases/UC-15-remove-user-with-data.md)
-- [ ] 15. [UC-16 Garmin status and runs on the user page](use-cases/UC-16-user-garmin-status-and-runs.md) (draft)
+- [x] 15. [UC-16 Garmin status and runs on the user page](use-cases/UC-16-user-garmin-status-and-runs.md)
 
 ### Deferred
 The user will add more use cases once the list above is implemented. These earlier ideas have no use case yet:

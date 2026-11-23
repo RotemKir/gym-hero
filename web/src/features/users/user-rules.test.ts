@@ -6,6 +6,7 @@ const user = (id: string, name: string): User => ({
   id,
   name,
   garminKeyMask: `abcd-1234-secr${'•'.repeat(12)}`,
+  syncStatus: 'never',
 });
 
 const ann = user('1', 'Ann Lee');

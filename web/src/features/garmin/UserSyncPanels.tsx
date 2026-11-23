@@ -2,19 +2,18 @@ import type { SyncRun } from '@gym-hero/shared';
 import { formatDateTime, formatDuration } from '../../ui/format.ts';
 import { Panel } from '../../ui/Panel.tsx';
 import { StatusIndicator } from '../../ui/StatusIndicator.tsx';
-import { NoUserPicked } from '../users/NoUserPicked.tsx';
-import { useCurrentUser } from '../users/use-current-user.ts';
 import { deriveSyncStatus, type StatusTone } from './sync-status.ts';
-import { useIsSyncing, useSyncRuns } from './use-sync.ts';
+import { useIsSyncing, useRefreshWhenSyncEnds, useSyncRuns } from './use-sync.ts';
 
 function runTone(run: SyncRun): StatusTone {
   return run.isSuccess ? 'synced' : 'error';
 }
 
-export function GarminPage() {
-  const { userId, isLoading: isLoadingUser } = useCurrentUser();
+// The sync status and the sync runs of one user, as two panels under the details of the user page.
+export function UserSyncPanels({ userId }: { userId: string }) {
   const { data, isPending } = useSyncRuns(userId);
-  const isSyncing = useIsSyncing();
+  const isSyncing = useIsSyncing(userId);
+  useRefreshWhenSyncEnds(data?.isRunning);
 
   const status = data ? deriveSyncStatus(data, isSyncing) : null;
   const runs = data?.runs ?? [];
@@ -49,11 +48,9 @@ export function GarminPage() {
       </Panel>
 
       <Panel className="panel-fill">
-        <h2 className="panel-title">Runs</h2>
-        {isLoadingUser || (userId !== null && isPending) ? (
+        <h2 className="panel-title">Sync runs</h2>
+        {isPending ? (
           <p className="empty-state">Loading...</p>
-        ) : userId === null ? (
-          <NoUserPicked />
         ) : runs.length === 0 ? (
           <p className="empty-state">No sync runs yet.</p>
         ) : (

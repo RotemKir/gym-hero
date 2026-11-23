@@ -1,6 +1,12 @@
 import { Button } from '../../ui/Button.tsx';
 import { useCurrentUser } from '../users/use-current-user.ts';
-import { useIsSyncing, useRefreshWhenSyncEnds, useStartSync, useSyncRuns } from './use-sync.ts';
+import {
+  useIsAnySyncRunning,
+  useIsSyncing,
+  useRefreshWhenSyncEnds,
+  useStartSync,
+  useSyncRuns,
+} from './use-sync.ts';
 
 export function SyncButton() {
   const { mutate } = useStartSync();
@@ -8,7 +14,9 @@ export function SyncButton() {
   const { userId } = useCurrentUser();
   const { data } = useSyncRuns(userId);
   useRefreshWhenSyncEnds(data?.isRunning);
-  const busy = isSyncing || data?.isRunning === true;
+  const isAnyRunning = useIsAnySyncRunning();
+  // Only one sync runs at a time, so the button waits for a sync of any user.
+  const busy = isSyncing || isAnyRunning || data?.isRunning === true;
 
   return (
     // No message when no user is picked. The selector next to it shows why.

@@ -16,14 +16,13 @@ export function AppLayout() {
   const { data: health } = useQuery({ queryKey: ['health'], queryFn: fetchHealth });
   // Long lists scroll inside one panel that fills the window (docs/design-brief.md).
   const isActivities = useMatch('/activities/*') !== null;
-  const isGarmin = useMatch('/garmin') !== null;
   const isExerciseList = useMatch('/exercises') !== null;
   const isCharts = useMatch('/charts') !== null;
   const isUserList = useMatch('/users') !== null;
   const isUser = useMatch('/users/:id') !== null;
   const isExercise = useMatch('/exercises/:id') !== null;
   const fillsPage =
-    isActivities || isGarmin || isExerciseList || isCharts || isExercise || isUserList || isUser;
+    isActivities || isExerciseList || isCharts || isExercise || isUserList || isUser;
   const isDetails = useMatch('/activities/:id') !== null;
 
   return (

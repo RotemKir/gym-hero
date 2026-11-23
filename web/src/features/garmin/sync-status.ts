@@ -1,4 +1,4 @@
-import type { SyncRun, SyncRunsResponse } from '@gym-hero/shared';
+import type { SyncRun, SyncRunsResponse, UserSyncStatus } from '@gym-hero/shared';
 import { formatDateTime } from '../../ui/format.ts';
 
 export type StatusTone = 'idle' | 'syncing' | 'synced' | 'error';
@@ -35,4 +35,16 @@ export function deriveSyncStatus(data: SyncRunsResponse, isSyncing: boolean): Sy
     return { tone: 'synced', label: 'Synced', lastSync, lastResult, error: null };
   }
   return { tone: 'idle', label: 'Never synced', lastSync, lastResult, error: null };
+}
+
+const USER_STATUS_VIEWS: Record<UserSyncStatus, { tone: StatusTone; label: string }> = {
+  syncing: { tone: 'syncing', label: 'Syncing' },
+  error: { tone: 'error', label: 'Error' },
+  synced: { tone: 'synced', label: 'Synced' },
+  never: { tone: 'idle', label: 'Never synced' },
+};
+
+// The dot and the text of a user in the users list.
+export function userStatusView(status: UserSyncStatus): { tone: StatusTone; label: string } {
+  return USER_STATUS_VIEWS[status];
 }

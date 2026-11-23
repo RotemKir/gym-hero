@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { pageTitle } from './page-title.ts';
 
 describe('pageTitle', () => {
-  it('names the activities and Garmin pages', () => {
+  it('names the activities page', () => {
     expect(pageTitle('/activities', null, false)).toBe('Activities - Gym Hero');
-    expect(pageTitle('/garmin', null, false)).toBe('Garmin - Gym Hero');
   });
 
   it('names the charts page', () => {
@@ -34,6 +33,6 @@ describe('pageTitle', () => {
   });
 
   it('adds the DEV prefix in a dev run', () => {
-    expect(pageTitle('/garmin', null, true)).toBe('DEV - Garmin - Gym Hero');
+    expect(pageTitle('/activities', null, true)).toBe('DEV - Activities - Gym Hero');
   });
 });

@@ -1,8 +1,14 @@
 import type { QueryClient } from '@tanstack/react-query';
 
 // Query keys of data a sync can change. Each key also matches the longer keys under it,
-// so lists keep their filters and page and refetch in place.
-export const SYNCED_DATA_KEYS = [['activities'], ['activity-types'], ['activity']] as const;
+// so lists keep their filters and page and refetch in place. The users carry a sync status.
+export const SYNCED_DATA_KEYS = [
+  ['activities'],
+  ['activity-types'],
+  ['activity'],
+  ['users'],
+  ['user'],
+] as const;
 
 export function invalidateSyncedData(queryClient: QueryClient): Promise<unknown> {
   return Promise.all(

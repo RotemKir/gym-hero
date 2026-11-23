@@ -1,5 +1,6 @@
-import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
+import { USERS_KEY, fetchUsers } from '../users/users-api.ts';
 import { fetchSyncRuns, startSync } from './sync-api.ts';
 import { invalidateSyncedData, syncJustEnded } from './sync-refresh.ts';
 
@@ -44,6 +45,25 @@ export function useRefreshWhenSyncEnds(isRunning: boolean | undefined): void {
 }
 
 // True while this browser waits for its own sync, which the server list cannot show yet.
-export function useIsSyncing(): boolean {
-  return useIsMutating({ mutationKey: SYNC_MUTATION_KEY }) > 0;
+// With a user id, only a sync for that user counts.
+export function useIsSyncing(userId?: string): boolean {
+  const syncing = useMutationState({
+    filters: { mutationKey: SYNC_MUTATION_KEY, status: 'pending' },
+    select: (mutation) => mutation.state.variables,
+  });
+  return userId === undefined ? syncing.length > 0 : syncing.includes(userId);
+}
+
+// True while any user syncs, read from the users list. Only one sync runs at a time for all users.
+// The list is polled while a sync runs, so a sync started in another tab ends here without a reload.
+export function useIsAnySyncRunning(): boolean {
+  const { data } = useQuery({
+    queryKey: USERS_KEY,
+    queryFn: fetchUsers,
+    refetchInterval: (query) =>
+      query.state.data?.items.some((user) => user.syncStatus === 'syncing')
+        ? POLL_WHILE_RUNNING_MS
+        : false,
+  });
+  return data?.items.some((user) => user.syncStatus === 'syncing') ?? false;
 }

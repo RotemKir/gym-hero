@@ -308,7 +308,9 @@ describe('sync service users', () => {
     const { sync } = service(fakeStore(), garmin);
     const first = sync.run(USER);
     await expect(sync.run(OTHER)).rejects.toBeInstanceOf(SyncInProgressError);
-    expect((await sync.status(OTHER, 10)).isRunning).toBe(true);
+    expect((await sync.status(USER, 10)).isRunning).toBe(true);
+    expect((await sync.status(OTHER, 10)).isRunning).toBe(false);
+    expect(sync.runningUserId()).toBe(USER);
     release();
     await first;
   });

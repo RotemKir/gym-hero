@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createUserBodySchema,
+  deriveUserSyncStatus,
   maskGarminKey,
   normalizeUserName,
   testKeyBodySchema,
@@ -84,5 +85,21 @@ describe('testKeyBodySchema', () => {
     expect(testKeyBodySchema.safeParse({ garminKey: 'k', userId: ID }).success).toBe(false);
     expect(testKeyBodySchema.safeParse({}).success).toBe(false);
     expect(testKeyBodySchema.safeParse({ userId: 'nope' }).success).toBe(false);
+  });
+});
+
+describe('deriveUserSyncStatus', () => {
+  it('is syncing while the user syncs, whatever the last run was', () => {
+    expect(deriveUserSyncStatus(true, false)).toBe('syncing');
+    expect(deriveUserSyncStatus(true, null)).toBe('syncing');
+  });
+
+  it('follows the latest run when the user is not syncing', () => {
+    expect(deriveUserSyncStatus(false, false)).toBe('error');
+    expect(deriveUserSyncStatus(false, true)).toBe('synced');
+  });
+
+  it('is never for a user with no run', () => {
+    expect(deriveUserSyncStatus(false, null)).toBe('never');
   });
 });

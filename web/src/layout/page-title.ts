@@ -10,23 +10,21 @@ export function pageTitle(
   isDev: boolean,
   userName: string | null = null,
 ): string {
-  const section = pathname.startsWith('/garmin')
-    ? 'Garmin'
-    : pathname.startsWith('/charts')
-      ? 'Charts'
-      : pathname.startsWith('/exercises')
-        ? 'Exercises'
-        : pathname.startsWith('/users/')
-          ? (userName ?? 'Users')
-          : pathname.startsWith('/users')
-            ? 'Users'
-            : pathname.startsWith('/activities/')
-              ? activityType === null
-                ? 'Activity'
-                : activityTypeLabel(activityType)
-              : pathname.startsWith('/activities')
-                ? 'Activities'
-                : null;
+  const section = pathname.startsWith('/charts')
+    ? 'Charts'
+    : pathname.startsWith('/exercises')
+      ? 'Exercises'
+      : pathname.startsWith('/users/')
+        ? (userName ?? 'Users')
+        : pathname.startsWith('/users')
+          ? 'Users'
+          : pathname.startsWith('/activities/')
+            ? activityType === null
+              ? 'Activity'
+              : activityTypeLabel(activityType)
+            : pathname.startsWith('/activities')
+              ? 'Activities'
+              : null;
   const title = section === null ? APP_NAME : `${section} - ${APP_NAME}`;
   return isDev ? `DEV - ${title}` : title;
 }

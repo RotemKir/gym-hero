@@ -1,7 +1,12 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { syncRunSchema, syncRunsResponseSchema } from '@gym-hero/shared';
+import {
+  syncRunSchema,
+  syncRunsResponseSchema,
+  userSchema,
+  usersResponseSchema,
+} from '@gym-hero/shared';
 import { activityRow } from '../../test/activity-fixtures.ts';
 import { insertUser } from '../../test/user-fixtures.ts';
 import { resetDatabase } from '../../test/reset-database.ts';
@@ -121,6 +126,11 @@ describe('POST /api/users/:userId/sync', () => {
     const otherId = await insertUser(db, 'Blake', 'key-blake');
     const third = await app.inject({ method: 'POST', url: `/api/users/${otherId}/sync` });
     expect(third.statusCode).toBe(409);
+    // The sync shows on the user it runs for and on no one else.
+    const other = await app.inject(`/api/users/${otherId}/sync-runs`);
+    expect(other.json()).toMatchObject({ isRunning: false });
+    const list = usersResponseSchema.parse((await app.inject('/api/users')).json());
+    expect(list.items.map((user) => user.syncStatus)).toEqual(['syncing', 'never']);
 
     release();
     expect((await first).statusCode).toBe(200);
@@ -218,6 +228,35 @@ describe('GET /api/users/:userId/sync-runs', () => {
     expect(mine.runs).toHaveLength(1);
     expect(mine.lastSuccess).not.toBeNull();
     expect(theirs).toEqual({ isRunning: false, lastSuccess: null, runs: [] });
+    await app.close();
+  });
+
+  it('gives each user the sync status of their latest run', async () => {
+    const failedId = await insertUser(db, 'Blake', 'key-blake');
+    await insertUser(db, 'Casey', 'key-casey');
+    const clock = Date.parse('2026-11-06T16:00:00Z');
+    const runs = [
+      { userId, isSuccess: false, error: 'Garmin did not answer', at: 0 },
+      { userId, isSuccess: true, error: null, at: 1 },
+      { userId: failedId, isSuccess: true, error: null, at: 0 },
+      { userId: failedId, isSuccess: false, error: 'Garmin did not answer', at: 1 },
+    ];
+    await db.insert(syncRun).values(
+      runs.map(({ at, ...run }) => ({
+        ...run,
+        startedAt: new Date(clock + at * 60_000),
+        finishedAt: new Date(clock + at * 60_000 + 1000),
+      })),
+    );
+    const app = buildApp(db);
+    const list = usersResponseSchema.parse((await app.inject('/api/users')).json());
+    expect(list.items.map(({ name, syncStatus }) => [name, syncStatus])).toEqual([
+      ['Alex', 'synced'],
+      ['Blake', 'error'],
+      ['Casey', 'never'],
+    ]);
+    const one = await app.inject(`/api/users/${failedId}`);
+    expect(userSchema.parse(one.json()).syncStatus).toBe('error');
     await app.close();
   });
 

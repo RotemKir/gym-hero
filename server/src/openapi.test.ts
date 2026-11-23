@@ -56,6 +56,14 @@ describe('buildOpenApiDocument', () => {
     ]);
   });
 
+  it('lists the sync status as a required field of a user', () => {
+    const reply = JSON.stringify(document.paths['/api/users/{id}']?.get?.responses['200']);
+    expect(reply).toContain(
+      '"syncStatus":{"type":"string","enum":["syncing","error","synced","never"]}',
+    );
+    expect(reply).toContain('"required":["id","name","garminKeyMask","syncStatus"]');
+  });
+
   it('turns the query schemas into query parameters', () => {
     const names = document.paths['/api/users/{userId}/activities']?.get?.parameters?.map(
       ({ name }) => name,

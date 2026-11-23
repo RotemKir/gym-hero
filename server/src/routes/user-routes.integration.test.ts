@@ -69,6 +69,7 @@ describe('POST /api/users', () => {
     expect(userSchema.parse(response.json())).toMatchObject({
       name: 'Ann Lee',
       garminKeyMask: MASK,
+      syncStatus: 'never',
     });
     expect(response.body).not.toContain(FULL_KEY);
   });

@@ -170,3 +170,8 @@
   content: '> ';
   color: var(--picker-option-color);
 }
+
+/* The status dot column of the users list. It has no visible title, so the Name header lines up with the names. */
+.user-status-cell {
+  width: 2.5rem;
+}

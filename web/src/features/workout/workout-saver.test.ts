@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addSet, type Workout, type WorkoutItem, type WorkoutSet } from '@gym-hero/shared';
 import { ApiError } from '../../api/client.ts';
+import { ERROR_MESSAGES, errorMessage } from '../../api/error-message.ts';
 import { DRAFT_FORMAT, createDraftStore, type WorkoutDraft } from './workout-draft.ts';
 import {
   RETRY_DELAYS_MS,
@@ -306,10 +307,24 @@ describe('422', () => {
     const state = saver.getState();
     expect(state.localWorkout).toEqual([plain(7)]);
     expect(state.etag).toBe('"2"');
-    expect(state.error).toBe('POST failed with 422');
+    expect(state.error).toBeInstanceOf(ApiError);
     expect(state.conflict).toBeNull();
     expect(state.isDirty).toBe(false);
     expect(storage.map.has(KEY)).toBe(false);
+  });
+
+  it('gives a fixed message that holds no request path', async () => {
+    const { saver, save, load } = setup();
+    save.mockRejectedValueOnce(
+      new ApiError(422, 'PUT /api/users/u1/activities/a1/workout failed with 422'),
+    );
+    load.mockResolvedValue(server([], '"2"'));
+    saver.change((items) => addSet(items, makeSet(1)));
+    await flush();
+
+    const message = errorMessage(saver.getState().error);
+    expect(message).toBe(ERROR_MESSAGES.rejected);
+    expect(message).not.toContain('/api/');
   });
 
   it('clears the error with the next change', async () => {

@@ -25,6 +25,11 @@
   text-align: left;
 }
 
+/* An invalid input shows an inset border. */
+.text-input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 var(--border-step) var(--input-invalid-color);
+}
+
 .panel {
   background: var(--line);
 }
@@ -64,7 +69,9 @@
 
 .title-panel-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.75rem;
 }
 
@@ -170,6 +177,7 @@
 @media (max-width: 700px) {
   .side-nav {
     flex-direction: row;
+    flex-wrap: wrap;
     margin-bottom: 1.25rem;
   }
 }
@@ -237,7 +245,7 @@
 
 .error-message {
   margin: 1rem 0 0;
-  color: var(--status-error-color);
+  color: var(--message-error-color);
   font-size: var(--text-data);
 }
 
@@ -266,10 +274,6 @@
 .data-table-header-cell-number,
 .data-table-cell-number {
   text-align: right;
-}
-
-.data-table-scroll {
-  overflow-x: auto;
 }
 
 .empty-state {

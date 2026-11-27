@@ -49,6 +49,13 @@ export function registerWorkoutRoutes(
   });
 
   app.put<{ Params: UserActivityParams }>(workoutPath, async (request, reply) => {
+    const userId = await findUserId(users, request.params.userId);
+    if (userId === null) {
+      return sendUserFailure(reply, 'user_not_found');
+    }
+    if (!isId(request.params.id)) {
+      return sendActivityNotFound(reply);
+    }
     const ifMatch = request.headers['if-match'];
     if (ifMatch === undefined) {
       return reply.code(428).send({
@@ -58,13 +65,6 @@ export function registerWorkoutRoutes(
     const body = workoutBodySchema.safeParse(request.body);
     if (!body.success) {
       return sendInvalidRequest(reply, 'The workout body is not valid', body.error);
-    }
-    const userId = await findUserId(users, request.params.userId);
-    if (userId === null) {
-      return sendUserFailure(reply, 'user_not_found');
-    }
-    if (!isId(request.params.id)) {
-      return sendActivityNotFound(reply);
     }
     const result = await workouts.save(userId, request.params.id, parseVersion(ifMatch), body.data);
     if (!result.ok) {

@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Builds the review report from the raw reviewer replies.
 //
-// Usage: node .claude/skills/review/build-report.mjs <input.json>
+// Usage: node .claude/skills/review/build-report.mjs <inputs-dir | input.json>
 //
-// Input JSON:
+// Input directory: holds architect.json, frontend.json and db.json, each written by its reviewer,
+// and an optional meta.json with { "preexisting": [...] }. A missing or unparsable file is a failed reviewer.
+//
+// Input JSON (single file form):
 //   {
 //     "agents": { "architect": <reply|null>, "frontend": <reply|null>, "db": <reply|null> },
 //     "failed": { "<agent>": "raw text of an invalid reply" },
@@ -16,14 +19,14 @@
 // Prints one JSON summary on stdout. Exits 1 if no reply was usable.
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const inputPath = process.argv[2];
 if (!inputPath) {
-  console.error("Usage: node build-report.mjs <input.json>");
+  console.error("Usage: node build-report.mjs <inputs-dir | input.json>");
   process.exit(2);
 }
 
@@ -35,7 +38,26 @@ const AGENTS = {
 const SEVERITIES = ["critical", "high", "medium", "low", "info"];
 const EFFORTS = ["S", "M", "L"];
 
-const input = JSON.parse(readFileSync(inputPath, "utf8"));
+function loadInput(path) {
+  if (!statSync(path).isDirectory()) return JSON.parse(readFileSync(path, "utf8"));
+  const loaded = { agents: {}, failed: {}, preexisting: [] };
+  for (const key of Object.keys(AGENTS)) {
+    const file = join(path, `${key}.json`);
+    if (!existsSync(file)) {
+      loaded.failed[key] = `${key}.json was not written`;
+      continue;
+    }
+    try {
+      loaded.agents[key] = JSON.parse(readFileSync(file, "utf8"));
+    } catch (e) {
+      loaded.failed[key] = `${key}.json is not valid JSON: ${e.message}`;
+    }
+  }
+  const meta = join(path, "meta.json");
+  if (existsSync(meta)) loaded.preexisting = JSON.parse(readFileSync(meta, "utf8")).preexisting ?? [];
+  return loaded;
+}
+const input = loadInput(inputPath);
 const failed = { ...(input.failed ?? {}) };
 const preexisting = new Set(input.preexisting ?? []);
 
@@ -136,7 +158,7 @@ for (const [key, a] of Object.entries(agentInfo)) {
       const r = docker([noun, verb, id]);
       let state;
       if (r.ok) state = "STILL PRESENT";
-      else if (/no such/i.test(r.err)) state = "removed";
+      else if (/no such|not found/i.test(r.err)) state = "removed";
       else {
         state = "could not verify";
         dockerUnavailable = true;

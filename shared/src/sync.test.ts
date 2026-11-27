@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  activeCalories,
-  syncRunSchema,
-  syncRunsQuerySchema,
-  syncRunsResponseSchema,
-} from './sync.ts';
+import { syncRunSchema, syncRunsQuerySchema, syncRunsResponseSchema } from './sync.ts';
 
 const run = {
   id: '3f2b8a52-6d0e-4f0e-9d5e-0c1c2b3a4d5e',
@@ -49,25 +44,6 @@ describe('syncRunsResponseSchema', () => {
 
   it('rejects a payload without isRunning', () => {
     expect(syncRunsResponseSchema.safeParse({ lastSuccess: null, runs: [] }).success).toBe(false);
-  });
-});
-
-describe('activeCalories', () => {
-  it('subtracts the resting calories from the total', () => {
-    expect(activeCalories(497, 83)).toBe(414);
-  });
-
-  it('is zero when the activity burned only resting calories', () => {
-    expect(activeCalories(83, 83)).toBe(0);
-  });
-
-  it.each([
-    ['total calories are missing', null, 83],
-    ['resting calories are missing', 497, null],
-    ['both are missing', null, null],
-    ['the result would be negative', 50, 83],
-  ])('is null when %s', (_label, calories, bmr) => {
-    expect(activeCalories(calories, bmr)).toBeNull();
   });
 });
 

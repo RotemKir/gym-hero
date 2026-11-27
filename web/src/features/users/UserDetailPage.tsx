@@ -40,8 +40,8 @@ export function UserDetailPage() {
       </Panel>
     );
   }
-  // The key restarts the form from the saved values after a save.
-  return <UserDetail key={`${user.data.name}|${user.data.garminKeyMask}`} saved={user.data} />;
+  // The key restarts the form for another user. A save keeps the form, so focus stays where it was.
+  return <UserDetail key={user.data.id} saved={user.data} />;
 }
 
 function UserDetail({ saved }: { saved: User }) {
@@ -57,17 +57,24 @@ function UserDetail({ saved }: { saved: User }) {
   const keyId = useId();
   const errorId = useId();
 
-  const saveDone = async (updated: User) => {
+  // The form shows the saved values after a save, so resetForm runs once the saved user is stored.
+  const saveDone = async (updated: User, resetForm: () => void) => {
     queryClient.setQueryData(userKey(saved.id), updated);
+    resetForm();
     await queryClient.invalidateQueries({ queryKey: USERS_KEY });
   };
   const rename = useMutation({
     mutationFn: (value: string) => renameUser(saved.id, value),
-    onSuccess: saveDone,
+    onSuccess: (updated) => saveDone(updated, () => setName(updated.name)),
   });
   const replaceKey = useMutation({
     mutationFn: (value: string) => replaceUserKey(saved.id, value),
-    onSuccess: saveDone,
+    // The mask of the new key shows, and a test result of the old text no longer applies.
+    onSuccess: (updated) =>
+      saveDone(updated, () => {
+        setTypedKey(null);
+        setTest(null);
+      }),
   });
   const remove = useMutation({
     mutationFn: () => removeUser(saved.id),

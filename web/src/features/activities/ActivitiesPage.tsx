@@ -8,6 +8,7 @@ import {
   formatLocalDateTime,
 } from '@gym-hero/shared';
 import { Button } from '../../ui/Button.tsx';
+import { LinkRow } from '../../ui/LinkRow.tsx';
 import { Panel } from '../../ui/Panel.tsx';
 import { NoUserPicked } from '../users/NoUserPicked.tsx';
 import { useCurrentUser } from '../users/use-current-user.ts';
@@ -93,23 +94,13 @@ export function ActivitiesPage() {
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr
-                  className="data-table-row data-table-row-link"
-                  key={item.id}
-                  tabIndex={0}
-                  onClick={() => open(item.id)}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      open(item.id);
-                    }
-                  }}
-                >
+                <LinkRow key={item.id} onOpen={() => open(item.id)}>
                   <td className="data-table-cell">{formatLocalDateTime(item.startLocal)}</td>
                   <td className="data-table-cell">{activityTypeLabel(item.type)}</td>
                   <td className="data-table-cell data-table-cell-number">
                     {formatActivityDuration(item.durationS)}
                   </td>
-                </tr>
+                </LinkRow>
               ))}
             </tbody>
           </table>

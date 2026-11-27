@@ -1,10 +1,7 @@
 import type { WorkoutBody, WorkoutItem } from '@gym-hero/shared';
 import { describe, expect, it } from 'vitest';
-import {
-  createWorkoutService,
-  type WorkoutStore,
-  type WorkoutTransaction,
-} from './workout-service.ts';
+import { createWorkoutService } from './workout-service.ts';
+import type { WorkoutStore, WorkoutTransaction } from './workout-store.ts';
 
 const ACTIVITY = '00000000-0000-4000-8000-000000000001';
 const USER = '00000000-0000-4000-8000-0000000000aa';

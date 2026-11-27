@@ -47,3 +47,34 @@ describe('non-negative checks (real Postgres)', () => {
     expect(describeError(error)).toContain('activity_set_position_non_negative');
   });
 });
+
+describe('exercise and heart rate checks (real Postgres)', () => {
+  it('rejects a blank exercise name', async () => {
+    const error = await rejectionOf(db.insert(exercise).values({ name: '  ', nameKey: 'x' }));
+    expect(describeError(error)).toContain('exercise_name_not_empty');
+  });
+
+  it('rejects an empty exercise name key', async () => {
+    const error = await rejectionOf(db.insert(exercise).values({ name: 'Squat', nameKey: '' }));
+    expect(describeError(error)).toContain('exercise_name_key_not_empty');
+  });
+
+  it('rejects a heart rate of zero', async () => {
+    const id = await seedActivity();
+    const average = await rejectionOf(
+      db.update(activity).set({ avgHr: 0 }).where(eq(activity.id, id)),
+    );
+    expect(describeError(average)).toContain('activity_hr_positive');
+    const maximum = await rejectionOf(
+      db.update(activity).set({ maxHr: 0 }).where(eq(activity.id, id)),
+    );
+    expect(describeError(maximum)).toContain('activity_hr_positive');
+  });
+
+  it('accepts a missing heart rate', async () => {
+    const id = await seedActivity();
+    await db.update(activity).set({ avgHr: null, maxHr: null }).where(eq(activity.id, id));
+    const [row] = await db.select({ avgHr: activity.avgHr }).from(activity);
+    expect(row?.avgHr).toBeNull();
+  });
+});

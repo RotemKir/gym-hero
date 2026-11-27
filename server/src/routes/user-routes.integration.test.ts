@@ -255,3 +255,11 @@ describe('POST /api/users/test-key', () => {
     expect(response.body).not.toContain(FULL_KEY);
   });
 });
+
+describe('PATCH /api/users/:id order of checks', () => {
+  it('answers 404 for a malformed id before it reads the body', async () => {
+    const response = await call('PATCH', '/api/users/not-an-id', { name: 3 });
+    expect(response.statusCode).toBe(404);
+    expect(errorCode(response.json())).toBe('user_not_found');
+  });
+});

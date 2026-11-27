@@ -6,9 +6,11 @@ import { healthResponseSchema } from '@gym-hero/shared';
 import { pingDatabase, type Database } from './db/client.ts';
 import { createOfflineGarminClient, type GarminClient } from './garmin/garmin-client.ts';
 import { buildOpenApiDocument } from './openapi.ts';
-import { createActivityStore } from './repositories/activity-store.ts';
-import { createSyncStore } from './repositories/sync-store.ts';
-import { createWorkoutStore } from './repositories/workout-store.ts';
+import { createActivityStore } from './repositories/activity-db-store.ts';
+import { createExerciseStore } from './repositories/exercise-db-store.ts';
+import { createSyncStore } from './repositories/sync-db-store.ts';
+import { createUserStore } from './repositories/user-db-store.ts';
+import { createWorkoutStore } from './repositories/workout-db-store.ts';
 import { registerActivityRoutes } from './routes/activity-routes.ts';
 import { registerExerciseRoutes } from './routes/exercise-routes.ts';
 import { registerUserRoutes } from './routes/user-routes.ts';
@@ -80,14 +82,14 @@ export function buildApp(
     log: { error: (details, message) => app.log.error({ err: details }, message) },
   });
   const users = createUserService(
-    db,
+    createUserStore(db),
     garmin,
     (userId) => sync.cancel(userId),
     () => sync.runningUserId(),
   );
 
   registerActivityRoutes(app, createActivityService(createActivityStore(db)), users);
-  registerExerciseRoutes(app, createExerciseService(db));
+  registerExerciseRoutes(app, createExerciseService(createExerciseStore(db)));
   registerUserRoutes(app, users);
   registerWorkoutRoutes(app, createWorkoutService(createWorkoutStore(db)), users);
   registerSyncRoutes(app, sync, users);

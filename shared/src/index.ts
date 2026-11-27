@@ -1,5 +1,6 @@
 export {
   PAGE_SIZE,
+  activeCalories,
   activityDetailQuerySchema,
   activityDetailResponseSchema,
   activityDetailSchema,
@@ -12,6 +13,7 @@ export {
   effectLabel,
   effectLevel,
   formatActivityDuration,
+  formatZoneTime,
   fromIsoDate,
   formatIsoDate,
   formatLocalDateTime,
@@ -79,7 +81,6 @@ export {
 } from './workout.ts';
 export { healthResponseSchema, type HealthResponse } from './health.ts';
 export {
-  activeCalories,
   syncRunSchema,
   syncRunsQuerySchema,
   syncRunsResponseSchema,

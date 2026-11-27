@@ -208,6 +208,9 @@ export function formatMetricValue(item: ActivityMetricItem, id: MetricId): strin
       return `${value} bpm`;
     case 'sweatLoss':
       return `${value} ml`;
+    case 'calories':
+    case 'activeCalories':
+      return `${value} kcal`;
     case 'aerobicEffect':
     case 'anaerobicEffect':
       return effectLabel(value) ?? DASH;

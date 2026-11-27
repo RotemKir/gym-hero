@@ -5,6 +5,7 @@ import {
   effectLabel,
   formatActivityDuration,
   formatLocalDateTime,
+  formatZoneTime,
   STRENGTH_ACTIVITY_TYPE,
   zoneShares,
   type ActivityDetail,
@@ -26,8 +27,8 @@ function fields(activity: ActivityDetail): [string, string][] {
   return [
     ['Date', formatLocalDateTime(activity.startLocal)],
     ['Duration', formatActivityDuration(activity.durationS)],
-    ['Calories', withUnit(activity.calories, '')],
-    ['Active calories', withUnit(activity.activeCalories, '')],
+    ['Calories', withUnit(activity.calories, 'kcal')],
+    ['Active calories', withUnit(activity.activeCalories, 'kcal')],
     ['Average heart rate', withUnit(activity.avgHr, 'bpm')],
     ['Maximum heart rate', withUnit(activity.maxHr, 'bpm')],
     ['Sweat loss', withUnit(activity.sweatLossMl, 'ml')],
@@ -35,9 +36,6 @@ function fields(activity: ActivityDetail): [string, string][] {
     ['Anaerobic effect', effectLabel(activity.anaerobicEffect) ?? DASH],
   ];
 }
-
-// m:ss, or h:mm:ss from an hour up, as in the grid.
-const zoneTime = (seconds: number) => formatActivityDuration(seconds).replace(/^0:/, '');
 
 function Zones({ zonesS }: { zonesS: ActivityDetail['hrZonesS'] }) {
   if (zonesS === null) {
@@ -50,7 +48,7 @@ function Zones({ zonesS }: { zonesS: ActivityDetail['hrZonesS'] }) {
         <div className={`zone-column zone-${index + 1}`} key={index}>
           <span className="zone-column-name">Zone {index + 1}</span>
           <span className="zone-column-value">
-            <span className="zone-column-time">{zoneTime(seconds)}</span>
+            <span className="zone-column-time">{formatZoneTime(seconds)}</span>
             <span className="zone-column-share">{shares[index]}%</span>
           </span>
         </div>
@@ -112,13 +110,14 @@ function DetailsPanel({ data, tab, setTab }: DetailsPanelProps) {
               </button>
             ))}
           </div>
-          {/* The region stays mounted, because a screen reader announces changes inside it and not a new one. */}
-          <div className="status-region" role="status" aria-live="polite">
-            <span
-              className={workout.status.className}
-              role={workout.status.isUrgent ? 'alert' : undefined}
-              key={workout.status.key}
-            >
+          {/* The region stays mounted, because a screen reader announces changes inside it and not a new one.
+              It is one region, and an urgent message makes it assertive, so nothing is announced twice. */}
+          <div
+            className="status-region"
+            role="status"
+            aria-live={workout.status.isUrgent ? 'assertive' : 'polite'}
+          >
+            <span className={workout.status.className} key={workout.status.key}>
               {workout.status.text}
             </span>
           </div>

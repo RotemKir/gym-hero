@@ -120,7 +120,6 @@ export function DateFilter({
             id={id}
             className="text-input filter-input"
             type="text"
-            inputMode="numeric"
             autoComplete="off"
             placeholder="dd/mm/yyyy"
             value={text}

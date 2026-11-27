@@ -82,3 +82,33 @@ export function setReadmeVersion(readme: string, version: string): string {
   if (!README_LINE.test(readme)) throw new Error('README.md has no marked version line');
   return readme.replace(README_LINE, `$1${version}$2`);
 }
+
+export interface VersionFiles {
+  package: string;
+  lock: string;
+  readme: string;
+}
+
+// The version on the marked README line, or undefined when there is no such line.
+function readReadmeVersion(readme: string): string | undefined {
+  const match = README_LINE.exec(readme);
+  return match
+    ? match[0].slice(match[1]?.length, match[0].length - (match[2]?.length ?? 0))
+    : undefined;
+}
+
+// Both version fields of the lockfile must match, as `setLockVersion` writes both.
+function lockIsAt(lockJson: string, version: string): boolean {
+  const lock = parseObject(lockJson, 'package-lock.json');
+  const root = isObject(lock['packages']) ? lock['packages'][''] : undefined;
+  return lock['version'] === version && isObject(root) && root['version'] === version;
+}
+
+// The files that do not carry `expected`, so a check can name them. Empty when all three agree.
+export function findStaleFiles(files: VersionFiles, expected: string): string[] {
+  const stale: string[] = [];
+  if (readVersion(files.package) !== expected) stale.push('package.json');
+  if (!lockIsAt(files.lock, expected)) stale.push('package-lock.json');
+  if (readReadmeVersion(files.readme) !== expected) stale.push('README.md');
+  return stale;
+}

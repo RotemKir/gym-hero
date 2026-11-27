@@ -35,12 +35,12 @@ export function registerExerciseRoutes(app: FastifyInstance, exercises: Exercise
   });
 
   app.patch<{ Params: { id: string } }>('/api/exercises/:id', async (request, reply) => {
+    if (!isId(request.params.id)) {
+      return sendExerciseFailure(reply, 'exercise_not_found');
+    }
     const body = renameExerciseBodySchema.safeParse(request.body);
     if (!body.success) {
       return sendInvalidRequest(reply, NAME_MESSAGE, body.error);
-    }
-    if (!isId(request.params.id)) {
-      return sendExerciseFailure(reply, 'exercise_not_found');
     }
     const result = await exercises.rename(request.params.id, body.data.name);
     return result.ok

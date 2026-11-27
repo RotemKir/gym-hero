@@ -25,10 +25,6 @@
   width: 100%;
 }
 
-.user-input[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 var(--border-step) var(--bad);
-}
-
 /* The message keeps its height, so the rows below never move when it appears. */
 .user-error {
   min-height: 1.5rem;
@@ -43,7 +39,7 @@
 }
 
 .user-key-mask {
-  color: var(--muted);
+  color: var(--summary-color);
 }
 
 .user-test-result {
@@ -53,11 +49,11 @@
 }
 
 .user-test-result-testing {
-  color: var(--muted);
+  color: var(--status-idle-color);
 }
 
 .user-test-result-accepted {
-  color: var(--good);
+  color: var(--message-success-color);
 }
 
 .user-test-result-rejected,
@@ -95,8 +91,9 @@
   width: 9rem;
 }
 
+/* The message starts under the input: the 9rem label slot plus the 0.8rem gap of the field row. */
 .user-dialog-error {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.5rem 9.8rem;
 }
 
 .user-dialog-result {
@@ -141,7 +138,7 @@
 }
 
 .user-selector-none {
-  color: var(--muted);
+  color: var(--summary-color);
 }
 
 .user-menu {

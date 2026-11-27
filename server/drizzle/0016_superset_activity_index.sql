@@ -1,0 +1,1 @@
+CREATE INDEX "activity_superset_activity_id_idx" ON "activity_superset" USING btree ("activity_id");

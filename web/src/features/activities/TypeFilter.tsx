@@ -29,7 +29,7 @@ export function TypeFilter({ available, selected, onChange }: TypeFilterProps) {
             type="button"
             className="text-input filter-input"
             aria-label="Activity types"
-            aria-haspopup="true"
+            aria-haspopup="dialog"
             aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
           >
@@ -40,12 +40,13 @@ export function TypeFilter({ available, selected, onChange }: TypeFilterProps) {
           kind="menu"
           label="Open type menu"
           hasMenu
+          popup="dialog"
           isExpanded={isOpen}
           onClick={() => setIsOpen(!isOpen)}
         />
         {isOpen && (
           <Popup>
-            <div className="type-menu" role="group" aria-label="Activity types">
+            <div className="type-menu" role="dialog" aria-label="Activity types">
               {available.length === 0 && <span className="empty-state">No types yet.</span>}
               {available.map((type) => (
                 <label className="type-option" key={type}>

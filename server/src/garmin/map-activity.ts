@@ -3,6 +3,18 @@ import { z } from 'zod';
 import type { GarminActivityRow } from '../db/schema.ts';
 import { GarminError } from './garmin-error.ts';
 
+// Garmin writes the local start as "2026-10-01 08:30:00". Postgres rejects anything else, and a bad
+// value would otherwise fail the whole page upsert with no hint about the activity.
+// The wall-clock time is read as UTC only to check it, so a day or hour that does not exist is caught.
+const localStartSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?$/)
+  .refine((value) => {
+    const iso = value.replace(' ', 'T');
+    const date = new Date(`${iso}Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso.slice(0, 10);
+  });
+
 // What an activity must have for us to store it. A missing or malformed value here fails the sync.
 // Loose, so the optional metrics stay readable on the parsed object.
 const requiredFieldsSchema = z.looseObject({
@@ -10,7 +22,7 @@ const requiredFieldsSchema = z.looseObject({
   activityName: z.string(),
   activityType: z.object({ typeKey: z.string().min(1) }),
   startTimeGMT: z.string(),
-  startTimeLocal: z.string(),
+  startTimeLocal: localStartSchema,
   duration: z.number().finite().min(0),
 });
 

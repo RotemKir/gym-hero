@@ -28,6 +28,12 @@ beforeEach(async () => {
 });
 afterAll(() => connection.close());
 
+// The queries return only the columns the API needs, so the Garmin id is looked up by the row id.
+async function garminIdsOf(rows: { id: string }[]): Promise<number[]> {
+  const stored = await db.select({ id: activity.id, garminId: activity.garminId }).from(activity);
+  return rows.map((row) => stored.find((candidate) => candidate.id === row.id)?.garminId ?? -1);
+}
+
 describe('upsertActivities (real Postgres)', () => {
   it('inserts new activities and counts them', async () => {
     const result = await upsertActivities(db, userId, [
@@ -82,6 +88,14 @@ describe('upsertActivities (real Postgres)', () => {
     expect(result).toEqual({ newCount: 0, updatedCount: 1 });
     const [after] = await db.select().from(activity).where(eq(activity.garminId, 24896201687));
     expect(after).toMatchObject({ id: before?.id, name: 'Renamed' });
+  });
+
+  it('updates a stored activity whose mapped values changed under the same raw data', async () => {
+    await upsertActivities(db, userId, [activityRow({ calories: 100 })]);
+    const result = await upsertActivities(db, userId, [activityRow({ calories: 250 })]);
+    expect(result).toEqual({ newCount: 0, updatedCount: 1 });
+    const [after] = await db.select().from(activity);
+    expect(after?.calories).toBe(250);
   });
 
   it('counts new and updated rows from one batch separately', async () => {
@@ -170,20 +184,26 @@ describe('listActivities (real Postgres)', () => {
     ]);
   }
   const ids = async (query: Parameters<typeof listActivities>[2]) =>
-    (await listActivities(db, userId, query)).rows.map((row) => row.garminId);
+    garminIdsOf((await listActivities(db, userId, query)).rows);
   const all = { types: [], limit: 10, offset: 0 };
 
   it('lists newest first with the total', async () => {
     await seed();
     const result = await listActivities(db, userId, all);
-    expect(result.rows.map((row) => row.garminId)).toEqual([4, 3, 2, 1]);
+    expect(await garminIdsOf(result.rows)).toEqual([4, 3, 2, 1]);
     expect(result.total).toBe(4);
+  });
+
+  it('leaves the raw Garmin JSON out of the rows', async () => {
+    await seed();
+    const { rows } = await listActivities(db, userId, all);
+    expect(rows.every((row) => !('rawJson' in row))).toBe(true);
   });
 
   it('returns one page and still counts all matches', async () => {
     await seed();
     const result = await listActivities(db, userId, { ...all, limit: 2, offset: 2 });
-    expect(result.rows.map((row) => row.garminId)).toEqual([2, 1]);
+    expect(await garminIdsOf(result.rows)).toEqual([2, 1]);
     expect(result.total).toBe(4);
   });
 
@@ -261,11 +281,17 @@ describe('listActivityMetrics (real Postgres)', () => {
     ]);
   }
   const ids = async (match: Parameters<typeof listActivityMetrics>[2]) =>
-    (await listActivityMetrics(db, userId, match)).map((row) => row.garminId);
+    garminIdsOf(await listActivityMetrics(db, userId, match));
 
   it('lists every match oldest first with no paging', async () => {
     await seed();
     expect(await ids({ types: [] })).toEqual([2, 3, 1]);
+  });
+
+  it('leaves the raw Garmin JSON out of the rows', async () => {
+    await seed();
+    const rows = await listActivityMetrics(db, userId, { types: [] });
+    expect(rows.every((row) => !('rawJson' in row))).toBe(true);
   });
 
   it('filters by type and by inclusive local dates', async () => {
@@ -299,7 +325,9 @@ describe('findActivity (real Postgres)', () => {
   it('finds an activity by id', async () => {
     await upsertActivities(db, userId, [activityRow()]);
     const [stored] = await db.select().from(activity);
-    expect(await findActivity(db, userId, stored?.id ?? '')).toEqual(stored);
+    const found = await findActivity(db, userId, stored?.id ?? '');
+    expect(found).toMatchObject({ id: stored?.id, type: stored?.type, startAt: stored?.startAt });
+    expect(found).not.toHaveProperty('rawJson');
   });
 
   it('returns null for an unknown id', async () => {
@@ -446,12 +474,10 @@ describe('activities of two users (real Postgres)', () => {
     await upsertActivities(db, userId, [activityRow({ garminId: 1, type: 'running' })]);
     await upsertActivities(db, otherId, [activityRow({ garminId: 2, type: 'yoga' })]);
     const page = await listActivities(db, userId, { types: [], limit: 10, offset: 0 });
-    expect(page.rows.map((row) => row.garminId)).toEqual([1]);
+    expect(await garminIdsOf(page.rows)).toEqual([1]);
     expect(page.total).toBe(1);
     expect(await listActivityTypes(db, userId)).toEqual(['running']);
-    expect((await listActivityMetrics(db, otherId, { types: [] })).map((r) => r.garminId)).toEqual([
-      2,
-    ]);
+    expect(await garminIdsOf(await listActivityMetrics(db, otherId, { types: [] }))).toEqual([2]);
   });
 
   it('does not find the activity of another user', async () => {

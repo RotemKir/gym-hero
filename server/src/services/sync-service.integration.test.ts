@@ -10,7 +10,7 @@ import { activity, syncRun, type GarminActivityRow } from '../db/schema.ts';
 import type { ActivitySource } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
 import { mapGarminActivity } from '../garmin/map-activity.ts';
-import { createSyncStore } from '../repositories/sync-store.ts';
+import { createSyncStore } from '../repositories/sync-db-store.ts';
 import { createSyncService } from './sync-service.ts';
 
 const connection = createDatabase(testDatabaseUrl());

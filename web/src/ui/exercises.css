@@ -55,31 +55,6 @@
   overflow-wrap: anywhere;
 }
 
-/* Hover gives a lighter face. Keyboard focus draws a bar at the top and the bottom of the row, and the
-   outer edge of the first and last cell closes it. */
-.exercise-row:focus-visible {
-  outline: none;
-}
-
-.exercise-row:focus-visible .data-table-cell {
-  background: var(--panel-2);
-  box-shadow:
-    inset 0 var(--border-step) 0 var(--accent),
-    inset 0 calc(-1 * var(--border-step)) 0 var(--accent);
-}
-
-.exercise-row:focus-visible .data-table-cell:first-child {
-  box-shadow:
-    inset var(--border-step) var(--border-step) 0 var(--accent),
-    inset 0 calc(-1 * var(--border-step)) 0 var(--accent);
-}
-
-.exercise-row:focus-visible .data-table-cell:last-child {
-  box-shadow:
-    inset calc(-1 * var(--border-step)) var(--border-step) 0 var(--accent),
-    inset 0 calc(-1 * var(--border-step)) 0 var(--accent);
-}
-
 /* The exercise page */
 .exercise-name-row,
 .exercise-used-row {
@@ -104,10 +79,6 @@
 
 .exercise-name-input {
   width: 100%;
-}
-
-.exercise-name-input[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 var(--border-step) var(--bad);
 }
 
 /* The message keeps its height, so the rows below never move when it appears. */

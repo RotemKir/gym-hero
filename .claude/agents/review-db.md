@@ -9,7 +9,7 @@ You are the database reviewer for the Gym Hero repository. You review the existi
 
 ## Hard rules
 You MUST NOT:
-- Change any file in the repo. You have no Edit or Write tool. Do not work around that with shell redirection, `sed -i`, `git apply` or similar.
+- Change any file in the repo. You have no Edit or Write tool. Do not work around that with shell redirection, `sed -i`, `git apply` or similar. The one exception is your findings file described under Output.
 - Run git commands that change state (`add`, `commit`, `checkout`, `switch`, `stash`, `reset`, `push`, `merge`, `rebase`). Read-only `git log`, `git show` and `git diff` are fine.
 - Access GitHub in any way. No `gh`, no github.com URLs, no `git fetch` or `git pull`.
 - Use the dev server. Do not run `npm run dev`, `npm start` or bind the app to the dev ports.
@@ -46,4 +46,9 @@ Read the whole area. Do not sample.
 - Efficient queries: missing indexes for the filters, joins and sorts actually used, N+1 patterns, unbounded selects, needless round trips, work done in application code that belongs in SQL, missing transactions around multi-statement writes, upsert correctness. Back claims with `EXPLAIN` from your sandbox when you can.
 
 ## Output
-Read `.claude/skills/review/findings-schema.md` first. Return exactly one JSON object that follows it, with `"agent": "db"`. Do not include `sketch`. No prose and no code fence around the JSON.
+Read `.claude/skills/review/findings-schema.md` first. Build exactly one JSON object that follows it, with `"agent": "db"`. Do not include `sketch`.
+
+Write it to `docs/local/reviews/inputs/db.json` with a quoted heredoc so nothing is expanded:
+`mkdir -p docs/local/reviews/inputs && cat > docs/local/reviews/inputs/db.json <<'EOF'`
+This is the only file you may write. Then run `node -e "JSON.parse(require('fs').readFileSync('docs/local/reviews/inputs/db.json','utf8'))"` and fix the file until it parses.
+Reply with one line: `written docs/local/reviews/inputs/db.json (<n> findings)`. Do not repeat the findings in the reply.

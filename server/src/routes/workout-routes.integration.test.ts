@@ -423,4 +423,17 @@ describe('workouts of two users', () => {
     const save = await call('PUT', path, { payload: body(), headers: { 'if-match': '"0"' } });
     expect(errorCode(save.json())).toBe('user_not_found');
   });
+
+  it('answers 404 user_not_found before it checks the header or the body', async () => {
+    const path = `/api/users/${randomUUID()}/activities/${randomUUID()}/workout`;
+    const badBody = await call('PUT', path, {
+      payload: { items: 3 },
+      headers: { 'if-match': '"0"' },
+    });
+    expect(badBody.statusCode).toBe(404);
+    expect(errorCode(badBody.json())).toBe('user_not_found');
+    const noHeader = await call('PUT', path, { payload: body() });
+    expect(noHeader.statusCode).toBe(404);
+    expect(errorCode(noHeader.json())).toBe('user_not_found');
+  });
 });

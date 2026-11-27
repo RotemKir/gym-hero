@@ -31,8 +31,8 @@ export function ExerciseDetailPage() {
       </Panel>
     );
   }
-  // The key restarts the form from the saved name after a rename.
-  return <ExerciseDetail key={exercise.data.name} saved={exercise.data} />;
+  // The key restarts the form for another exercise. A save keeps the form, so focus stays where it was.
+  return <ExerciseDetail key={exercise.data.id} saved={exercise.data} />;
 }
 
 function ExerciseDetail({ saved }: { saved: ExerciseWithCount }) {
@@ -48,6 +48,8 @@ function ExerciseDetail({ saved }: { saved: ExerciseWithCount }) {
     mutationFn: (value: string) => renameExercise(saved.id, value),
     onSuccess: async (renamed) => {
       queryClient.setQueryData(exerciseKey(saved.id), renamed);
+      // The form shows the saved name, which the server may have trimmed.
+      setName(renamed.name);
       await queryClient.invalidateQueries({ queryKey: EXERCISES_KEY });
     },
   });

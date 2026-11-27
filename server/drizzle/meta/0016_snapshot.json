@@ -1,0 +1,735 @@
+{
+  "id": "67d50234-ba19-4e3d-b464-8002f485007f",
+  "prevId": "048f2b85-69be-49f9-b130-28a147e0ec49",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.activity": {
+      "name": "activity",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "garmin_id": {
+          "name": "garmin_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_at": {
+          "name": "start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_local": {
+          "name": "start_local",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "duration_s": {
+          "name": "duration_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calories": {
+          "name": "calories",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active_calories": {
+          "name": "active_calories",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avg_hr": {
+          "name": "avg_hr",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "max_hr": {
+          "name": "max_hr",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hr_zone_1_s": {
+          "name": "hr_zone_1_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hr_zone_2_s": {
+          "name": "hr_zone_2_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hr_zone_3_s": {
+          "name": "hr_zone_3_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hr_zone_4_s": {
+          "name": "hr_zone_4_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hr_zone_5_s": {
+          "name": "hr_zone_5_s",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aerobic_effect": {
+          "name": "aerobic_effect",
+          "type": "numeric(2, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "anaerobic_effect": {
+          "name": "anaerobic_effect",
+          "type": "numeric(2, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sweat_loss_ml": {
+          "name": "sweat_loss_ml",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "workout_version": {
+          "name": "workout_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "raw_json": {
+          "name": "raw_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "activity_user_start_local_idx": {
+          "name": "activity_user_start_local_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "start_local",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "activity_user_id_app_user_id_fk": {
+          "name": "activity_user_id_app_user_id_fk",
+          "tableFrom": "activity",
+          "tableTo": "app_user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "activity_user_garmin_id_unique": {
+          "name": "activity_user_garmin_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "user_id",
+            "garmin_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "activity_raw_json_is_object": {
+          "name": "activity_raw_json_is_object",
+          "value": "jsonb_typeof(\"activity\".\"raw_json\") = 'object'"
+        },
+        "activity_duration_non_negative": {
+          "name": "activity_duration_non_negative",
+          "value": "\"activity\".\"duration_s\" >= 0"
+        },
+        "activity_workout_version_non_negative": {
+          "name": "activity_workout_version_non_negative",
+          "value": "\"activity\".\"workout_version\" >= 0"
+        },
+        "activity_hr_zones_non_negative": {
+          "name": "activity_hr_zones_non_negative",
+          "value": "coalesce(\"activity\".\"hr_zone_1_s\", 0) >= 0 and coalesce(\"activity\".\"hr_zone_2_s\", 0) >= 0 and coalesce(\"activity\".\"hr_zone_3_s\", 0) >= 0 and coalesce(\"activity\".\"hr_zone_4_s\", 0) >= 0 and coalesce(\"activity\".\"hr_zone_5_s\", 0) >= 0"
+        },
+        "activity_effects_in_range": {
+          "name": "activity_effects_in_range",
+          "value": "coalesce(\"activity\".\"aerobic_effect\", 0) between 0 and 5 and coalesce(\"activity\".\"anaerobic_effect\", 0) between 0 and 5"
+        },
+        "activity_non_negative_amounts": {
+          "name": "activity_non_negative_amounts",
+          "value": "coalesce(\"activity\".\"calories\", 0) >= 0 and coalesce(\"activity\".\"active_calories\", 0) >= 0 and coalesce(\"activity\".\"sweat_loss_ml\", 0) >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.activity_set": {
+      "name": "activity_set",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "activity_id": {
+          "name": "activity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exercise_id": {
+          "name": "exercise_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "repetitions": {
+          "name": "repetitions",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "duration_seconds": {
+          "name": "duration_seconds",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rounds": {
+          "name": "rounds",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "weight_kg": {
+          "name": "weight_kg",
+          "type": "numeric(4, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "weight_count": {
+          "name": "weight_count",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "superset_id": {
+          "name": "superset_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "activity_set_exercise_id_idx": {
+          "name": "activity_set_exercise_id_idx",
+          "columns": [
+            {
+              "expression": "exercise_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "activity_set_superset_id_idx": {
+          "name": "activity_set_superset_id_idx",
+          "columns": [
+            {
+              "expression": "superset_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "activity_set_activity_id_activity_id_fk": {
+          "name": "activity_set_activity_id_activity_id_fk",
+          "tableFrom": "activity_set",
+          "tableTo": "activity",
+          "columnsFrom": [
+            "activity_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "activity_set_exercise_id_exercise_id_fk": {
+          "name": "activity_set_exercise_id_exercise_id_fk",
+          "tableFrom": "activity_set",
+          "tableTo": "exercise",
+          "columnsFrom": [
+            "exercise_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "activity_set_superset_activity_fk": {
+          "name": "activity_set_superset_activity_fk",
+          "tableFrom": "activity_set",
+          "tableTo": "activity_superset",
+          "columnsFrom": [
+            "superset_id",
+            "activity_id"
+          ],
+          "columnsTo": [
+            "id",
+            "activity_id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "activity_set_activity_position_unique": {
+          "name": "activity_set_activity_position_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "activity_id",
+            "position"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "activity_set_position_non_negative": {
+          "name": "activity_set_position_non_negative",
+          "value": "\"activity_set\".\"position\" >= 0"
+        },
+        "activity_set_repetitions_in_range": {
+          "name": "activity_set_repetitions_in_range",
+          "value": "\"activity_set\".\"repetitions\" between 1 and 100"
+        },
+        "activity_set_duration_in_range": {
+          "name": "activity_set_duration_in_range",
+          "value": "\"activity_set\".\"duration_seconds\" between 1 and 600"
+        },
+        "activity_set_rounds_in_range": {
+          "name": "activity_set_rounds_in_range",
+          "value": "\"activity_set\".\"rounds\" between 1 and 20"
+        },
+        "activity_set_weight_in_range": {
+          "name": "activity_set_weight_in_range",
+          "value": "\"activity_set\".\"weight_kg\" between 3 and 100 and \"activity_set\".\"weight_kg\" * 2 = round(\"activity_set\".\"weight_kg\" * 2)"
+        },
+        "activity_set_weight_count_in_range": {
+          "name": "activity_set_weight_count_in_range",
+          "value": "\"activity_set\".\"weight_count\" between 1 and 2"
+        },
+        "activity_set_weight_with_count": {
+          "name": "activity_set_weight_with_count",
+          "value": "(\"activity_set\".\"weight_kg\" is null) = (\"activity_set\".\"weight_count\" is null)"
+        },
+        "activity_set_reps_or_duration": {
+          "name": "activity_set_reps_or_duration",
+          "value": "\"activity_set\".\"repetitions\" is null or \"activity_set\".\"duration_seconds\" is null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.activity_superset": {
+      "name": "activity_superset",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "activity_id": {
+          "name": "activity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rounds": {
+          "name": "rounds",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "duration_seconds": {
+          "name": "duration_seconds",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "activity_superset_activity_id_idx": {
+          "name": "activity_superset_activity_id_idx",
+          "columns": [
+            {
+              "expression": "activity_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "activity_superset_activity_id_activity_id_fk": {
+          "name": "activity_superset_activity_id_activity_id_fk",
+          "tableFrom": "activity_superset",
+          "tableTo": "activity",
+          "columnsFrom": [
+            "activity_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "activity_superset_id_activity_unique": {
+          "name": "activity_superset_id_activity_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "id",
+            "activity_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "activity_superset_rounds_in_range": {
+          "name": "activity_superset_rounds_in_range",
+          "value": "\"activity_superset\".\"rounds\" between 1 and 20"
+        },
+        "activity_superset_duration_in_range": {
+          "name": "activity_superset_duration_in_range",
+          "value": "\"activity_superset\".\"duration_seconds\" between 1 and 600"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.app_user": {
+      "name": "app_user",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "garmin_key": {
+          "name": "garmin_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "app_user_name_lower_unique": {
+          "name": "app_user_name_lower_unique",
+          "columns": [
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "app_user_name_not_empty": {
+          "name": "app_user_name_not_empty",
+          "value": "length(trim(\"app_user\".\"name\")) > 0"
+        },
+        "app_user_garmin_key_not_empty": {
+          "name": "app_user_garmin_key_not_empty",
+          "value": "length(trim(\"app_user\".\"garmin_key\")) > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.exercise": {
+      "name": "exercise",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name_key": {
+          "name": "name_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "exercise_name_key_unique": {
+          "name": "exercise_name_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sync_run": {
+      "name": "sync_run",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_success": {
+          "name": "is_success",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "error": {
+          "name": "error",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "new_count": {
+          "name": "new_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "updated_count": {
+          "name": "updated_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "sync_run_user_started_at_idx": {
+          "name": "sync_run_user_started_at_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "started_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sync_run_user_id_app_user_id_fk": {
+          "name": "sync_run_user_id_app_user_id_fk",
+          "tableFrom": "sync_run",
+          "tableTo": "app_user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "sync_run_finished_after_started": {
+          "name": "sync_run_finished_after_started",
+          "value": "\"sync_run\".\"finished_at\" >= \"sync_run\".\"started_at\""
+        },
+        "sync_run_counts_non_negative": {
+          "name": "sync_run_counts_non_negative",
+          "value": "\"sync_run\".\"new_count\" >= 0 and \"sync_run\".\"updated_count\" >= 0"
+        },
+        "sync_run_error_matches_result": {
+          "name": "sync_run_error_matches_result",
+          "value": "(\"sync_run\".\"is_success\" and \"sync_run\".\"error\" is null) or (not \"sync_run\".\"is_success\" and \"sync_run\".\"error\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

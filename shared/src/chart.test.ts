@@ -59,7 +59,7 @@ describe('formatMetricValue', () => {
   it('formats as the details page does', () => {
     const a = item();
     expect(formatMetricValue(a, 'duration')).toBe('0:59:34');
-    expect(formatMetricValue(a, 'calories')).toBe('497');
+    expect(formatMetricValue(a, 'calories')).toBe('497 kcal');
     expect(formatMetricValue(a, 'avgHr')).toBe('139 bpm');
     expect(formatMetricValue(a, 'sweatLoss')).toBe('917 ml');
     expect(formatMetricValue(a, 'aerobicEffect')).toBe('Improving');

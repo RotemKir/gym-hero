@@ -1,26 +1,15 @@
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  getTableColumns,
-  gt,
-  gte,
-  inArray,
-  lt,
-  or,
-  sql,
-} from 'drizzle-orm';
+import { and, asc, count, desc, eq, getTableColumns, gte, inArray, lt, sql } from 'drizzle-orm';
 import type { Database, Queryable } from '../db/client.ts';
 import { activity, type ActivityRow, type GarminActivityRow } from '../db/schema.ts';
 import type {
   ActivityFilter,
+  ActivityDetailRow,
   ActivityMatch,
+  ActivityMetricRow,
   ActivityPage,
   Neighbours,
 } from '../services/activity-store.ts';
-import type { UpsertResult } from '../services/sync-service.ts';
+import type { UpsertResult } from '../services/sync-store.ts';
 
 const {
   id: _id,
@@ -39,7 +28,44 @@ const updateFromIncoming = Object.fromEntries(
   ]),
 );
 
-// A row only counts as updated when its raw data changed, so the overlap re-fetch of a sync is not noise.
+// True when any Garmin column differs from the incoming row. The raw JSON is one of them, so a
+// change of the mapping also updates rows that Garmin did not change.
+const differsFromIncoming = sql`(${sql.join(
+  Object.values(updatableColumns).map((column) => sql`${column}`),
+  sql`, `,
+)}) is distinct from (${sql.join(
+  Object.values(updatableColumns).map((column) => sql.raw(`excluded."${column.name}"`)),
+  sql`, `,
+)})`;
+
+// The raw Garmin JSON is about 3 KB a row and no response reads it, so the reads select columns.
+const listColumns = {
+  id: activity.id,
+  type: activity.type,
+  startLocal: activity.startLocal,
+  durationS: activity.durationS,
+};
+const metricColumns = {
+  ...listColumns,
+  calories: activity.calories,
+  activeCalories: activity.activeCalories,
+  avgHr: activity.avgHr,
+  maxHr: activity.maxHr,
+  sweatLossMl: activity.sweatLossMl,
+  aerobicEffect: activity.aerobicEffect,
+  anaerobicEffect: activity.anaerobicEffect,
+};
+const detailColumns = {
+  ...metricColumns,
+  startAt: activity.startAt,
+  hrZone1S: activity.hrZone1S,
+  hrZone2S: activity.hrZone2S,
+  hrZone3S: activity.hrZone3S,
+  hrZone4S: activity.hrZone4S,
+  hrZone5S: activity.hrZone5S,
+};
+
+// A row only counts as updated when a Garmin column changed, so the overlap re-fetch of a sync is not noise.
 export async function upsertActivities(
   db: Database,
   userId: string,
@@ -56,7 +82,7 @@ export async function upsertActivities(
     .onConflictDoUpdate({
       target: [activity.userId, activity.garminId],
       set: updateFromIncoming,
-      setWhere: sql`${activity.rawJson} is distinct from excluded."raw_json"`,
+      setWhere: differsFromIncoming,
     })
     // xmax is zero only on a row this statement inserted.
     .returning({ inserted: sql<boolean>`(xmax = 0)` });
@@ -81,7 +107,7 @@ export async function listActivities(
   const where = matches(userId, match);
   const [rows, [totals]] = await Promise.all([
     db
-      .select()
+      .select(listColumns)
       .from(activity)
       .where(where)
       // The id keeps the order stable between pages when two activities start together.
@@ -98,9 +124,9 @@ export function listActivityMetrics(
   db: Database,
   userId: string,
   match: ActivityMatch,
-): Promise<ActivityRow[]> {
+): Promise<ActivityMetricRow[]> {
   return db
-    .select()
+    .select(metricColumns)
     .from(activity)
     .where(matches(userId, match))
     .orderBy(asc(activity.startAt), asc(activity.id));
@@ -120,9 +146,9 @@ export async function findActivity(
   db: Queryable,
   userId: string,
   id: string,
-): Promise<ActivityRow | null> {
+): Promise<ActivityDetailRow | null> {
   const [row] = await db
-    .select()
+    .select(detailColumns)
     .from(activity)
     .where(and(eq(activity.userId, userId), eq(activity.id, id)));
   return row ?? null;
@@ -142,10 +168,8 @@ export async function findNeighbours(
       .where(
         and(
           matches(userId, match),
-          or(
-            gt(activity.startAt, current.startAt),
-            and(eq(activity.startAt, current.startAt), gt(activity.id, current.id)),
-          ),
+          // A row comparison, so the index on (user_id, start_at, id) serves it as a range.
+          sql`(${activity.startAt}, ${activity.id}) > (${current.startAt}, ${current.id})`,
         ),
       )
       .orderBy(asc(activity.startAt), asc(activity.id))
@@ -156,10 +180,7 @@ export async function findNeighbours(
       .where(
         and(
           matches(userId, match),
-          or(
-            lt(activity.startAt, current.startAt),
-            and(eq(activity.startAt, current.startAt), lt(activity.id, current.id)),
-          ),
+          sql`(${activity.startAt}, ${activity.id}) < (${current.startAt}, ${current.id})`,
         ),
       )
       .orderBy(desc(activity.startAt), desc(activity.id))

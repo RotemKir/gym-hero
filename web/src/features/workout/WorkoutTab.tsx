@@ -17,6 +17,7 @@ import {
 } from '@gym-hero/shared';
 import { Button, ButtonRings } from '../../ui/Button.tsx';
 import { formatDateTime } from '../../ui/format.ts';
+import { showErrorToast } from '../../ui/toast-store.ts';
 import { ItemMenu, type MenuEntry } from './ItemMenu.tsx';
 import { moveAvailability } from './item-menu.ts';
 import { newId } from './new-id.ts';
@@ -88,6 +89,15 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
     setMenu((current) => (current?.id === next.id ? null : next));
 
   const count = state ? sets.length : undefined;
+
+  // A refused save drops the draft, so the toast says so with a fixed message. A new error object
+  // is a new failure, and the next change clears it.
+  const saveError = state?.error ?? null;
+  useEffect(() => {
+    if (saveError) {
+      showErrorToast(saveError);
+    }
+  }, [saveError]);
 
   // A set is added at the end, so the list scrolls down to show it.
   useEffect(() => {
@@ -376,11 +386,6 @@ export function WorkoutTab({ controller, panelId, tabId }: WorkoutTabProps) {
               entries={menuEntries(menu)}
               onClose={closeMenu}
             />
-          )}
-          {state.error && (
-            <p className="set-error" role="alert">
-              Could not save: {state.error}
-            </p>
           )}
           {editing !== undefined && exercises.data && (
             <SetDialog

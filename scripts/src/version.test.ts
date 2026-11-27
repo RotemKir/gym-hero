@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   applyBump,
   bumpKindFromMessages,
+  findStaleFiles,
   readVersion,
   setLockVersion,
   setPackageVersion,
@@ -117,5 +118,61 @@ describe('file rewriting', () => {
 
   it('rejects a README without the marker', () => {
     expect(() => setReadmeVersion('# T\n', '0.1.0')).toThrow('marked version line');
+  });
+});
+
+describe('findStaleFiles', () => {
+  const files = (
+    version: string,
+    overrides: Partial<Record<'package' | 'lock' | 'readme', string>> = {},
+  ) => ({
+    package: `{"name":"gym-hero","version":"${version}"}`,
+    lock: JSON.stringify({
+      name: 'gym-hero',
+      version,
+      packages: { '': { name: 'gym-hero', version }, 'node_modules/x': { version: '9.9.9' } },
+    }),
+    readme: `# T\n\nCurrent version: \`${version}\` <!-- version -->\n`,
+    ...overrides,
+  });
+
+  it('finds nothing when the three files carry the expected version', () => {
+    expect(findStaleFiles(files('0.2.0'), '0.2.0')).toEqual([]);
+  });
+
+  it('names a package.json with another version', () => {
+    expect(findStaleFiles(files('0.1.0'), '0.2.0')).toEqual([
+      'package.json',
+      'package-lock.json',
+      'README.md',
+    ]);
+  });
+
+  it('names only the lockfile when its top version is stale', () => {
+    const stale = files('0.2.0', { lock: files('0.1.0').lock });
+    expect(findStaleFiles(stale, '0.2.0')).toEqual(['package-lock.json']);
+  });
+
+  it('names the lockfile when only the root entry is stale', () => {
+    const lock = JSON.stringify({
+      name: 'gym-hero',
+      version: '0.2.0',
+      packages: { '': { name: 'gym-hero', version: '0.1.0' } },
+    });
+    expect(findStaleFiles(files('0.2.0', { lock }), '0.2.0')).toEqual(['package-lock.json']);
+  });
+
+  it('names the lockfile when it has no root entry', () => {
+    const lock = JSON.stringify({ name: 'gym-hero', version: '0.2.0', packages: {} });
+    expect(findStaleFiles(files('0.2.0', { lock }), '0.2.0')).toEqual(['package-lock.json']);
+  });
+
+  it('names only the README when its version line is stale', () => {
+    const stale = files('0.2.0', { readme: files('0.1.0').readme });
+    expect(findStaleFiles(stale, '0.2.0')).toEqual(['README.md']);
+  });
+
+  it('names a README without the marked line', () => {
+    expect(findStaleFiles(files('0.2.0', { readme: '# T\n' }), '0.2.0')).toEqual(['README.md']);
   });
 });

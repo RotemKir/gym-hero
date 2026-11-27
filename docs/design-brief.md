@@ -57,6 +57,8 @@ Components use these role tokens. They point at the palette, so a colour change 
 | `--status-idle-color` | `--muted` | Status dot when there is no run yet |
 | `--message-error-color` | `--bad` | Error and warning text such as the set error, the workout notice and the filter error |
 | `--message-success-color` | `--good` | The save status message |
+| `--input-invalid-color` | `--bad` | The inset border of an invalid input |
+| `--summary-color` | `--muted` | Secondary text such as a set or superset summary, a key mask and a "Pick a user" prompt |
 | `--tab-current-color` | `--accent-d` | Text, underline and focus ring of the current or focused tab |
 | `--menu-icon-color` | `--accent-d` | Icon of the item menu and its trigger |
 | `--menu-focus-ring-color` | `--accent` | Inset ring of a focused item menu entry |
@@ -112,7 +114,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 ## Filters, inputs and popups (UC-02)
 - The filters take three lines. The first has Reset. The second has From and To, with a range error to their right. The third has the type dropdown with the chosen types as chips to its right. Each label sits on the left of its control. Each line wraps on a phone.
 - Inputs, dropdown buttons and the Reset button share one height token, `--control-height` (3.25rem), with 24px text (`--text-data`).
-- An input looks recessed so it cannot be mistaken for a panel or button. It has square corners, a 3px `--input-border-color` border, a 3px dither band inside it (a checkerboard of 3px squares in `--input-dither-color` and `--input-face-color`, the `--input-band` token) and a white `--input-face-color` face. The outer ring turns `--input-focus-ring-color` on keyboard focus. An invalid input shows a `--bad` inset border and an error message in `--bad`. A date range error marks both date inputs and shows to their right.
+- An input looks recessed so it cannot be mistaken for a panel or button. It has square corners, a 3px `--input-border-color` border, a 3px dither band inside it (a checkerboard of 3px squares in `--input-dither-color` and `--input-face-color`, the `--input-band` token) and a white `--input-face-color` face. The outer ring turns `--input-focus-ring-color` on keyboard focus. An invalid input shows a `--input-invalid-color` inset border and an error message in `--message-error-color`. A date range error marks both date inputs and shows to their right.
 - Selected filter values show as chips (`--accent` face, white text, `--text-label`) to the right of the type dropdown.
 - Popups, such as the type menu and the calendar, use the panel border style and sit under their input. The popup is a sibling of the input frame, because the frame's clip-path would cut it off.
 - **Dropdown buttons:** the From, To and Type fields each have the menu button of the item menu (a square icon button with a down-pointing triangle) on their right. The button toggles the popup. A press on the field itself opens it too. A press on a date input only opens the calendar and never closes it, so a user can fix a digit with it open. From, To and Type share one frame width of 14rem. The type field has no caret in its text.
@@ -151,7 +153,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Sets share panels:** a run of plain sets sits in one panel, and a superset is one panel with a `--panel-2` header band (3px `--accent-d` rule under it) above its sets. Rows are separated by a 2px `--rule` line. A ticked row has a `--line-light` face. Classes: `set-group`, `set-group-rows`, `set-row`, `set-row-ticked`.
 - **Add a set:** a normal button (see Buttons) at the top left of the workout panel, above the list. It stays in view while the list scrolls.
 - **Row text alignment:** the set name and the superset title sit on the bottom edge of the buttons in their row, above the button lip.
-- **Set popup:** the picker dialog widened to 60rem at most (UC-07), with two columns. The left column is the search field and the exercise list. The right column is as wide as its content, so it sits against the right padding, with a `--rule` bar on its left, and holds Rounds, Reps, Time (s), Weight (kg) and Weights from top to bottom (UC-05). A label sits on the left of its input, in `--text-label` and `--data-label-color`, in a slot 7rem wide.
+- **Set popup:** the picker dialog widened to 60rem at most (UC-07), with two columns. The left column is the search field and the exercise list. The right column is as wide as its content, so it sits against the right padding, with a `--rule` bar on its left, and holds Rounds, Reps, Time (s), Weight (kg) and Weights from top to bottom (UC-05). A label sits on the left of its input, in `--text-data` and `--data-label-color`, in a slot 9.5rem wide. The label size matches the Name label of the exercise page. The slot fits the longest label.
 - **Pill toggle (UC-05):** a two-state switch with "1" and "2" labels, inside the input frame and as wide as a number input. The knob is an `--accent` half that slides over 0.15s, and the label on it is `--onaccent`. The other label is `--data-label-color`. When disabled the face is `--panel-2` and the knob is `--rule`.
 - **Number input:** the input frame, 5rem wide, with right-aligned text. An invalid input shows the `--bad` inset border.
 - **Dialog buttons:** Cancel and Save are plain buttons of one style. There is no Close button. A keyboard-focused button gets the light-blue ring (see the focus tokens).
@@ -185,7 +187,7 @@ Components use these role tokens. They point at the palette, so a colour change 
 - **Edit mode:** a superset in edit mode shows the cancel and confirm buttons in place of the menu button, and the menu buttons of the sets are disabled.
 
 ## Error toast (UC-09)
-- **When:** any failed request shows a toast, a mutation or a load. Pages have no inline error line for a failed load. The Workout autosave keeps "Not saved, retrying" and raises no toast. Background polls raise none either.
+- **When:** any failed request shows a toast, a mutation or a load. Pages have no inline error line for a failed load. The Workout autosave keeps "Not saved, retrying" for a retryable failure and raises no toast for it. A save the server refuses raises the toast, because the draft is dropped. Background polls raise none.
 - **Look:** a panel with the three-ring stepped border in red shades (`--toast-ring-*-color`), a `--panel` face and the message in `--bad` and `--text-data`. The close button is on the right.
 - **Close button:** an icon button of `--touch-target` with the red minus glyph (14px wide, 4px tall) and a red frame (`--toast-ring-outer-color`) and lip (`--toast-ring-middle-color`). It has the name "Close error message". Hover turns the face `--button-face-hover-color`, as on any button. Keyboard focus turns the frame `--button-focus-ring-color`.
 - **Position:** fixed at the bottom of the window with 1rem of margin. On a wide screen it sits at the right and is 26rem wide at most. Under 700px it spans the width.
@@ -305,7 +307,7 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Details navigation | `button` in `title-panel-actions` | Back, Previous and Next; no extra class |
 | Title row and tabs | `title-row`, `title-divider`, `tabs`, `tab` | Current tab has `aria-selected="true"` |
 | Picker dialog | `picker-dialog`, `picker-head`, `picker-search`, `picker-search-input`, `picker-results`, `picker-list`, `picker-option`, `picker-option-active`, `picker-option-new` | A native `dialog` that wraps a `panel` |
-| Sets | `set-list`, `set-add-bar`, `set-scroll`, `set-error` | `set-list` holds the group panels. `set-add-bar` holds the Add a set button above the scrolling list |
+| Sets | `set-list`, `set-add-bar`, `set-scroll` | `set-list` holds the group panels. `set-add-bar` holds the Add a set button above the scrolling list |
 | Set exercise button | `set-exercise`, `set-exercise-name`, `set-exercise-summary` | Opens the set popup. "Add a set" is a plain `button`. |
 | Set popup | `set-dialog`, `set-dialog-main`, `set-dialog-list`, `set-dialog-fields`, `set-field`, `set-field-label`, `set-dialog-actions` | Built on `picker-dialog`. Number inputs reuse the `input-ring` frame. |
 | Pill toggle | `pill`, `pill-knob`, `pill-label` | A `button` with `role="switch"` inside `input-ring` |
@@ -319,10 +321,10 @@ Every element has a descriptive kebab-case class, so a style can be found by wha
 | Status message | `status-message` | At the right end of the tab row. `status-message-saving`, `status-message-saved`, `status-message-warn` and `status-message-leaving` are the states. |
 | Draft notice | `workout-notice` | Above the workout list. `set-list-dimmed` dims the list while it is open. |
 | Error toast | `toast`, `toast-ring-middle`, `toast-ring-inner`, `toast-body`, `toast-message`, `toast-close` | UC-09. `toast` is the outer ring. The close button is an `icon-button`. |
-| Exercises | `exercise-search`, `exercise-table`, `exercise-row`, `exercise-detail`, `exercise-name-row`, `exercise-charts-placeholder` | UC-10. The table reuses `data-table`. The row has `tabindex="0"`. |
+| Exercises | `exercise-search`, `exercise-table`, `exercise-detail`, `exercise-name-row`, `exercise-charts-placeholder` | UC-10. The table reuses `data-table`. Its rows are `LinkRow`s (`data-table-row-link`). |
 | Charts | `chart-scroll`, `metric-bar`, `metric-list`, `metric-option`, `metric-key`, `chart-box`, `chart-svg`, `chart-grid`, `chart-base`, `chart-line`, `chart-mark`, `chart-cursor`, `chart-tip` | UC-11. `metric-option` is a label with a `select-check`. `chart-tip` is a panel. |
 | Chart tooltip | `tip-table`, `tip-change`, `tip-change-up`, `tip-change-down`, `tip-change-same`, `tip-change-slot` | UC-11. The change icon column. |
-| Users | `user-table`, `user-row`, `user-label`, `user-input`, `user-error`, `user-key-mask`, `user-test-result`, `user-test-result-testing`, `user-test-result-accepted`, `user-test-result-rejected`, `user-test-result-no-answer`, `user-test-line`, `user-dialog`, `user-dialog-field`, `user-dialog-actions` | UC-13. The list reuses `exercise-search`, `data-table` and `exercise-row`. The user page reuses `exercise-title-row` and `exercise-detail-title`. The names are provisional until the build. |
+| Users | `user-table`, `user-row`, `user-label`, `user-input`, `user-error`, `user-key-mask`, `user-test-result`, `user-test-result-testing`, `user-test-result-accepted`, `user-test-result-rejected`, `user-test-result-no-answer`, `user-test-line`, `user-dialog`, `user-dialog-field`, `user-dialog-actions` | UC-13. The list reuses `exercise-search`, `data-table` and `LinkRow`. The user page reuses `exercise-title-row` and `exercise-detail-title`. The names are provisional until the build. |
 | Footer | `build-info` | Already exists |
 
 ## Components (see draft)

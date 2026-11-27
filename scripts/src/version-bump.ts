@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import {
   applyBump,
   bumpKindFromMessages,
+  findStaleFiles,
   readVersion,
   setLockVersion,
   setPackageVersion,
@@ -45,14 +46,14 @@ const current = {
 };
 
 if (values.check) {
-  const actual = readVersion(current.package);
-  if (actual !== expected) {
+  const stale = findStaleFiles(current, expected);
+  if (stale.length > 0) {
     console.error(
-      `Version is ${actual} but ${base} is ${baseVersion} and this PR is a ${kind} bump, so it must be ${expected}. Run: npm run version:bump -- --title "<PR title>"`,
+      `${base} is ${baseVersion} and this PR is a ${kind} bump, so the version must be ${expected}. Out of date: ${stale.join(', ')}. Run: npm run version:bump -- --title "<PR title>"`,
     );
     process.exit(1);
   }
-  console.log(`Version ${actual} is correct (${baseVersion} + ${kind}).`);
+  console.log(`Version ${expected} is correct in all three files (${baseVersion} + ${kind}).`);
 } else {
   writeFileSync(files.package, setPackageVersion(current.package, expected));
   writeFileSync(files.lock, setLockVersion(current.lock, expected));

@@ -2,6 +2,7 @@ import type { KeyTestResult } from '@gym-hero/shared';
 import type { GarminActivityRow } from '../db/schema.ts';
 import { GarminError } from './garmin-error.ts';
 import { mapGarminActivity } from './map-activity.ts';
+import { createTokenCache } from './token-cache.ts';
 
 // What a sync needs, so its fakes need no key test.
 export interface ActivitySource {
@@ -34,8 +35,8 @@ const SEARCH_PATH = '/activitylist-service/activities/search/activities';
 const PAGE_SIZE = 99;
 // About 10,000 activities. A run that gets this far means Garmin ignores the offset.
 const MAX_PAGES = 100;
-// Garmin tokens last 24 hours, so a cached one is dropped an hour early.
 const KEY_TEST_TIMEOUT_MS = 10_000;
+// Garmin tokens last 24 hours, so a cached one is dropped an hour early.
 const TOKEN_LIFETIME_MS = 23 * 60 * 60 * 1000;
 
 const REJECTED_KEY_MESSAGE =
@@ -48,8 +49,7 @@ export function createGarminClient({
   fetch = globalThis.fetch,
   now = Date.now,
 }: GarminClientOptions): GarminClient {
-  // One token per key, so each user syncs with their own. A token is dropped on the next use after it expires.
-  const cachedTokens = new Map<string, { value: string; expiresAt: number }>();
+  const cachedTokens = createTokenCache(now, TOKEN_LIFETIME_MS);
 
   // A timeout covers the whole exchange, body included. So a body read can time out too.
   function transportError(error: unknown): GarminError {
@@ -121,13 +121,12 @@ export function createGarminClient({
     if (value === '') {
       throw new GarminError('unexpected_response', 'Garmin sent an empty token');
     }
-    cachedTokens.set(key, { value, expiresAt: now() + TOKEN_LIFETIME_MS });
+    cachedTokens.set(key, value);
     return value;
   }
 
   async function token(key: string, signal?: AbortSignal): Promise<string> {
-    const cached = cachedTokens.get(key);
-    return cached && cached.expiresAt > now() ? cached.value : fetchToken(key, signal);
+    return cachedTokens.get(key) ?? fetchToken(key, signal);
   }
 
   async function search(key: string, start: number, signal?: AbortSignal): Promise<unknown> {

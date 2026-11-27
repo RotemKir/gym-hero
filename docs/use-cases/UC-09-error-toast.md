@@ -17,7 +17,7 @@ Any request from the web app to the server fails. Examples are a network error, 
 
 ## Edge cases
 Settled with the user:
-- **Which failures raise a toast.** Every failed request made through the API client, except two kinds. The Workout autosave keeps its "Not saved, retrying" message and raises no toast. Background polls, such as the sync-runs poll while a sync runs, stay quiet. Failed mutations and failed loads (opening a page, changing a filter) both raise a toast.
+- **Which failures raise a toast.** Every failed request made through the API client, except two kinds. The Workout autosave keeps its "Not saved, retrying" message for a retryable failure and raises no toast for it. A save the server refuses raises the toast, because the draft is dropped. Background polls, such as the sync-runs poll while a sync runs, stay quiet. Failed mutations and failed loads (opening a page, changing a filter) both raise a toast.
 - **Inline error lines.** The inline error lines for failed loads are removed, so the toast is the only error signal for a load. The Garmin page keeps the error text of a stored failed sync run, because that is stored data and not a failed request.
 - **Wording.** One fixed message per kind of failure. Raw server output is never shown.
   - Network error: "Cannot reach the server. Check that it is running."

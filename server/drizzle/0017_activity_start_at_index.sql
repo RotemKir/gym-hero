@@ -1,0 +1,1 @@
+CREATE INDEX "activity_user_start_at_id_idx" ON "activity" USING btree ("user_id","start_at" DESC NULLS LAST,"id" DESC NULLS LAST);

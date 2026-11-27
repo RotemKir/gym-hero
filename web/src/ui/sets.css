@@ -229,7 +229,7 @@
 
 .set-exercise-summary {
   margin-left: 0.75rem;
-  color: var(--muted);
+  color: var(--summary-color);
   font-size: var(--text-label);
 }
 
@@ -285,12 +285,6 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-}
-
-.set-error {
-  margin: 0.75rem 0 0;
-  color: var(--message-error-color);
-  font-size: var(--text-label);
 }
 
 .set-list {
@@ -433,7 +427,7 @@
 
 .superset-summary {
   margin-left: 0.75rem;
-  color: var(--muted);
+  color: var(--summary-color);
   font-size: var(--text-label);
 }
 
@@ -649,10 +643,6 @@
   outline: none;
 }
 
-.set-field-input[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 var(--border-step) var(--bad);
-}
-
 /* The message keeps its height, so the buttons never move when it appears. */
 .set-dialog-error {
   flex: none;
@@ -685,14 +675,8 @@
   }
 }
 
-/* Superset rounds and time (UC-07). The header text is a button, built on the exercise button. */
-.set-exercise .summary-placeholder,
-.superset-button .summary-placeholder {
-  color: var(--muted);
-}
-
-.superset-button .superset-name {
-  color: var(--data-value-color);
+.set-exercise .summary-placeholder {
+  color: var(--summary-color);
 }
 
 /* The superset popup has no list column, so it is only as tall as its content. */
@@ -714,7 +698,7 @@
 /* A locked field in the set popup shows the superset's value and cannot be changed. */
 .set-field-input:disabled {
   background: var(--panel-2);
-  color: var(--muted);
+  color: var(--disabled-text-color);
   cursor: not-allowed;
 }
 
@@ -794,5 +778,5 @@
 }
 
 .item-menu-item-remove .item-menu-icon {
-  color: var(--bad);
+  color: var(--message-error-color);
 }

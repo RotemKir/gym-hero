@@ -4,6 +4,7 @@ import { IconButton } from '../../ui/IconButton.tsx';
 import { InputFrame } from '../../ui/InputFrame.tsx';
 import { Popup } from '../../ui/Popup.tsx';
 import { useDismiss } from '../../ui/use-dismiss.ts';
+import { useMenuKeyboard } from '../../ui/use-menu-keyboard.ts';
 import { selectedUserStore } from './selected-user.ts';
 import { useCurrentUser } from './use-current-user.ts';
 import { fetchUsers, USERS_KEY } from './users-api.ts';
@@ -48,22 +49,30 @@ export function UserSelector() {
     setIsOpen(true);
   };
 
-  // The place is read on every frame while the menu is open, because the layout can still shift
-  // after the click (fonts, list loads).
+  // The place is read again when the window resizes, when anything scrolls and when the field or
+  // the page changes size, because the layout can still shift after the click (fonts, list loads).
   useEffect(() => {
     if (!isOpen) {
       return undefined;
     }
-    let frame = 0;
     const follow = () => {
       const next = measure();
       setPosition((current) =>
         current && next && current.top === next.top && current.left === next.left ? current : next,
       );
-      frame = requestAnimationFrame(follow);
     };
-    frame = requestAnimationFrame(follow);
-    return () => cancelAnimationFrame(frame);
+    window.addEventListener('resize', follow);
+    window.addEventListener('scroll', follow, true);
+    const observer = new ResizeObserver(follow);
+    if (container.current) {
+      observer.observe(container.current);
+    }
+    observer.observe(document.body);
+    return () => {
+      window.removeEventListener('resize', follow);
+      window.removeEventListener('scroll', follow, true);
+      observer.disconnect();
+    };
   }, [isOpen, measure]);
 
   const { userId } = useCurrentUser();
@@ -76,6 +85,16 @@ export function UserSelector() {
     close();
     focusField();
   };
+
+  // The menu is drawn at the end of the page, so focus is moved into it when it opens.
+  const onMenuKeyDown = useMenuKeyboard(
+    menu,
+    isOpen && position !== null && users.length > 0,
+    () => {
+      close();
+      focusField();
+    },
+  );
 
   return (
     <div className="user-selector" ref={container}>
@@ -107,7 +126,8 @@ export function UserSelector() {
         {isOpen &&
           position &&
           createPortal(
-            <div ref={menu}>
+            // The keydown from an option bubbles up to this element.
+            <div ref={menu} onKeyDown={onMenuKeyDown}>
               <Popup style={position}>
                 <div className="type-menu user-menu" role="menu" aria-label="Users">
                   {users.length === 0 && <span className="empty-state">No users yet.</span>}

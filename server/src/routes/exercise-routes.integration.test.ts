@@ -218,3 +218,11 @@ describe('DELETE /api/exercises/:id', () => {
     },
   );
 });
+
+describe('PATCH /api/exercises/:id order of checks', () => {
+  it('answers 404 for a malformed id before it reads the body', async () => {
+    const response = await call('PATCH', '/api/exercises/not-an-id', { name: 3 });
+    expect(response.statusCode).toBe(404);
+    expect(errorCode(response.json())).toBe('exercise_not_found');
+  });
+});

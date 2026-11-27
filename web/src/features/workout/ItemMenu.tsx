@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PixelIcon, type PixelIconKind } from '../../ui/PixelIcon.tsx';
 import { Popup } from '../../ui/Popup.tsx';
+import { useMenuKeyboard } from '../../ui/use-menu-keyboard.ts';
 import { placeMenu, type MenuPosition } from './item-menu.ts';
 
 export interface MenuEntry {
@@ -49,15 +50,7 @@ export function ItemMenu({ anchor, label, entries, onClose }: ItemMenuProps) {
     );
   }, [anchor]);
 
-  // A hidden element cannot take focus, so this waits until the menu has its place and shows.
-  const isPlaced = position !== null;
-  useLayoutEffect(() => {
-    if (isPlaced) {
-      menuRef.current
-        ?.querySelector<HTMLButtonElement>('button:enabled')
-        ?.focus({ preventScroll: true });
-    }
-  }, [isPlaced]);
+  const onKeyDown = useMenuKeyboard(menuRef, position !== null, () => close(true));
 
   // The menu is fixed to the window, so anything that moves the button would leave it behind.
   useEffect(() => {
@@ -80,24 +73,6 @@ export function ItemMenu({ anchor, label, entries, onClose }: ItemMenuProps) {
       window.removeEventListener('resize', closeQuietly);
     };
   }, [anchor, onClose]);
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' || event.key === 'Tab') {
-      event.preventDefault();
-      close(true);
-      return;
-    }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
-      return;
-    }
-    event.preventDefault();
-    const enabled = [
-      ...(menuRef.current?.querySelectorAll<HTMLButtonElement>('button:enabled') ?? []),
-    ];
-    const step = event.key === 'ArrowDown' ? 1 : -1;
-    const next = enabled.findIndex((button) => button === document.activeElement) + step;
-    enabled[(next + enabled.length) % enabled.length]?.focus();
-  };
 
   return (
     <Popup

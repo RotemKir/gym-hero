@@ -21,10 +21,20 @@ describe('activity indexes (real Postgres)', () => {
     expect(names).not.toContain('activity_start_at_idx');
   });
 
+  it('indexes the user, start time and id for the list order and the neighbours', async () => {
+    const names = await indexNames('activity');
+    expect(names).toContain('activity_user_start_at_id_idx');
+  });
+
   it('makes the Garmin id unique per user and not across users', async () => {
     const names = await indexNames('activity');
     expect(names).toContain('activity_user_garmin_id_unique');
     expect(names).not.toContain('activity_garmin_id_unique');
+  });
+
+  it('indexes the supersets by activity for the workout save and the cascade delete', async () => {
+    const names = await indexNames('activity_superset');
+    expect(names).toContain('activity_superset_activity_id_idx');
   });
 
   it('indexes the sync runs by user and start time', async () => {

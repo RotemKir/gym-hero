@@ -117,9 +117,29 @@
   background: var(--panel-2);
 }
 
+/* Hover gives a lighter face. Keyboard focus draws a bar at the top and the bottom of the row, and the
+   outer edge of the first and last cell closes it. */
 .data-table-row-link:focus-visible {
-  outline: var(--border-step) solid var(--accent-d);
-  outline-offset: calc(-1 * var(--border-step));
+  outline: none;
+}
+
+.data-table-row-link:focus-visible .data-table-cell {
+  background: var(--panel-2);
+  box-shadow:
+    inset 0 var(--border-step) 0 var(--accent),
+    inset 0 calc(-1 * var(--border-step)) 0 var(--accent);
+}
+
+.data-table-row-link:focus-visible .data-table-cell:first-child {
+  box-shadow:
+    inset var(--border-step) var(--border-step) 0 var(--accent),
+    inset 0 calc(-1 * var(--border-step)) 0 var(--accent);
+}
+
+.data-table-row-link:focus-visible .data-table-cell:last-child {
+  box-shadow:
+    inset calc(-1 * var(--border-step)) var(--border-step) 0 var(--accent),
+    inset 0 calc(-1 * var(--border-step)) 0 var(--accent);
 }
 
 /* Filter bar: one line, each label on the left of its control. */
@@ -134,6 +154,7 @@
   position: relative;
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -144,7 +165,8 @@
 
 /* Date inputs and the type dropdown share one width. */
 .input-wrap .input-ring {
-  width: 14rem;
+  width: min(14rem, 100%);
+  min-width: 0;
 }
 
 .input-wrap {
@@ -187,10 +209,6 @@
   cursor: pointer;
 }
 
-.filter-input[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 var(--border-step) var(--bad);
-}
-
 /* The Reset button shares the control height. */
 .filter-bar .button-face {
   display: flex;
@@ -225,7 +243,7 @@
 
 .filter-chip-all {
   background: var(--panel-2);
-  color: var(--muted);
+  color: var(--data-label-color);
 }
 
 .filter-rule {
@@ -327,7 +345,7 @@
 .date-picker-weekday {
   padding-bottom: 0.2rem;
   border-bottom: var(--rule-width) solid var(--rule);
-  color: var(--muted);
+  color: var(--data-label-color);
   font-size: var(--text-label);
   font-weight: 400;
   text-align: center;
@@ -340,7 +358,8 @@
 
 .date-picker-day {
   width: 100%;
-  height: 2.4rem;
+  /* 2.4rem for a mouse. A finger gets the larger touch target. */
+  height: max(2.4rem, var(--touch-target));
   padding: 0;
   border: var(--rule-width) solid transparent;
   background: transparent;
@@ -360,7 +379,7 @@
 }
 
 .date-picker-day-outside .date-picker-day {
-  color: var(--muted);
+  color: var(--data-label-color);
 }
 
 .date-picker-day-range .date-picker-day {

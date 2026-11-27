@@ -27,14 +27,15 @@ Do not tick `docs/plan.md` or use case boxes here. Do not bump the version here.
 - For a frontend finding with sketches, open the before and after files named in its section.
 
 ## 3. Present it
-Show:
+Show the full details of the finding exactly as the review agent returned them. Do not shorten, summarize or reword them. Copy every field from the finding's section in the report:
 - id, severity, effort and title
-- the locations as `file:line`
-- the problem
-- the suggested fix
+- all locations as `file:line`
+- the full problem text
+- the full suggested fix text
+- any other field the agent returned, such as evidence, rationale or impact
 - the sketch paths, if any
 
-Keep it short. Check that the locations still match the code. If the code has changed and the finding no longer applies, say so and recommend Ignore.
+Add your own check after the details. Check that the locations still match the code. If the code has changed and the finding no longer applies, say so and recommend Ignore.
 
 Write the whole presentation as regular chat text before the question. Do not repeat it inside the question. The question text is one short line that names the finding id and asks what to do. Use AskUserQuestion only for the decision.
 
@@ -86,16 +87,38 @@ Use AskUserQuestion with these options:
 - **Next finding**: go back to step 2, then present the finding (step 3) and ask Fix or Ignore (step 4). Do not fix anything yet.
 - **Stop**: end here.
 
-If the user stops and there are fix commits that are not shipped, ask whether to ship them now. If yes, go to step 11. The report stays in place with its open items.
+If the user stops and there are fix commits that are not shipped, ask whether to ship them now. If yes, go to step 12. The report stays in place with its open items.
 
-## 10. Archive the review
-When no `- [ ]` line is left:
+## 10. Improve the guidelines
+When no `- [ ]` line is left, and before archiving or shipping, look back over all findings in the report, fixed and ignored. Suggest changes to the repo guidelines so the same kind of issue does not come back.
+
+Where to look:
+- `CLAUDE.md`, `docs/development-rules.md`, `docs/architecture.md` and `docs/architecture/`, `docs/terminology.md`, `docs/design-brief.md`, `docs/decisions/`.
+- Read the relevant files first. Do not suggest a rule that already exists. Suggest a stronger wording if the rule exists but was missed.
+
+How to write a suggestion:
+- Each rule must be generic. It covers a whole class of issue, not the one case you just fixed.
+- Good: "Do every uniqueness check on a lowercased value in the database."
+- Bad: "The user endpoint should return a create date."
+- Group findings that share a cause into one rule. Skip findings that are one-off mistakes with no general lesson.
+- State the target file, the section and the exact text to add or change.
+
+Process:
+- Present all suggestions as regular chat text. Number them. For each one, name the finding ids it comes from.
+- Use AskUserQuestion once to ask which suggestions to apply: all, none, or pick some via "Other".
+- Never edit a guideline file before the user answers.
+- Apply the approved ones. Stage the files by name and commit them as one commit, for example `docs: add guidelines from review findings`, with the trailer from step 8. Do not bump the version.
+- If there are no useful suggestions, say so and go on.
+- If there are no fix commits and no approved guideline changes, skip the commit.
+
+## 11. Archive the review
+After step 10:
 - Create `docs/local/reviews/archive/` if needed.
 - Move the markdown file, the HTML file with the same name, and the `review-<stamp>-sketches/` folder if it exists, into the archive. Use `mv`, not copy.
 - Tell the user where they are.
 
-## 11. Ship
-- If there are no fix commits (every finding was ignored), say so and stop.
+## 12. Ship
+- If there are no commits at all (every finding was ignored and no guideline change was applied), say so and stop.
 - Otherwise run the `ship` skill. Suggest a title such as `fix: resolve review findings` and let the `ship` skill confirm it with the user.
 - Do not merge. The `ship` skill asks for approval before it merges.
 

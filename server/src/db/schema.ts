@@ -52,16 +52,21 @@ export const activity = pgTable(
     rawJson: jsonb('raw_json').notNull(),
   },
   (table) => [
-    // The date filter of the list works on the local start. The list sorts by start_at and id, which no
-    // index covers, and EXPLAIN on 20000 rows showed the old start_at index was never used.
+    // The date filter of the list works on the local start. The list and the neighbours sort by
+    // start_at and id, which the second index covers.
     unique('activity_user_garmin_id_unique').on(table.userId, table.garminId),
     index('activity_user_start_local_idx').on(table.userId, table.startLocal),
+    index('activity_user_start_at_id_idx').on(table.userId, table.startAt.desc(), table.id.desc()),
     check('activity_raw_json_is_object', sql`jsonb_typeof(${table.rawJson}) = 'object'`),
     check('activity_duration_non_negative', sql`${table.durationS} >= 0`),
     check('activity_workout_version_non_negative', sql`${table.workoutVersion} >= 0`),
     check(
       'activity_hr_zones_non_negative',
       sql`coalesce(${table.hrZone1S}, 0) >= 0 and coalesce(${table.hrZone2S}, 0) >= 0 and coalesce(${table.hrZone3S}, 0) >= 0 and coalesce(${table.hrZone4S}, 0) >= 0 and coalesce(${table.hrZone5S}, 0) >= 0`,
+    ),
+    check(
+      'activity_hr_positive',
+      sql`coalesce(${table.avgHr}, 1) > 0 and coalesce(${table.maxHr}, 1) > 0`,
     ),
     check(
       'activity_effects_in_range',
@@ -110,14 +115,21 @@ export type GarminActivityRow = Omit<NewActivityRow, 'userId'>;
 export type SyncRunRow = typeof syncRun.$inferSelect;
 export type NewSyncRunRow = typeof syncRun.$inferInsert;
 
-export const exercise = pgTable('exercise', {
-  id: uuid().primaryKey().defaultRandom(),
-  // The display name after trimming and collapsing spaces.
-  name: text().notNull(),
-  // The lower-cased name. Unique, so two names never differ only by case.
-  nameKey: text('name_key').notNull().unique(),
-  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
-});
+export const exercise = pgTable(
+  'exercise',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    // The display name after trimming and collapsing spaces.
+    name: text().notNull(),
+    // The lower-cased name. Unique, so two names never differ only by case.
+    nameKey: text('name_key').notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('exercise_name_not_empty', sql`length(trim(${table.name})) > 0`),
+    check('exercise_name_key_not_empty', sql`length(${table.nameKey}) > 0`),
+  ],
+);
 
 // A group of sets done back to back. Deleting the row returns its sets to plain sets.
 export const activitySuperset = pgTable(
@@ -134,6 +146,8 @@ export const activitySuperset = pgTable(
   (table) => [
     // Lets a set reference the superset together with its activity.
     unique('activity_superset_id_activity_unique').on(table.id, table.activityId),
+    // Serves the delete on every workout save and the cascade from the activity.
+    index('activity_superset_activity_id_idx').on(table.activityId),
     check('activity_superset_rounds_in_range', sql`${table.rounds} between 1 and 20`),
     check('activity_superset_duration_in_range', sql`${table.durationSeconds} between 1 and 600`),
   ],

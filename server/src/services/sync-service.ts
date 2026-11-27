@@ -1,22 +1,8 @@
 import type { SyncRun } from '@gym-hero/shared';
-import type { GarminActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
+import type { SyncRunRow } from '../db/schema.ts';
 import type { ActivitySource } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
-
-export interface UpsertResult {
-  newCount: number;
-  updatedCount: number;
-}
-
-export interface SyncStore {
-  // Null when the user does not exist. The key never leaves the sync service.
-  findGarminKey(userId: string): Promise<string | null>;
-  findLastSuccess(userId: string): Promise<SyncRunRow | null>;
-  upsertActivities(userId: string, rows: GarminActivityRow[]): Promise<UpsertResult>;
-  // The row carries its user id.
-  saveRun(row: NewSyncRunRow): Promise<SyncRunRow>;
-  listRuns(userId: string, limit: number): Promise<SyncRunRow[]>;
-}
+import type { SyncStore, UpsertResult } from './sync-store.ts';
 
 export interface SyncStatus {
   isRunning: boolean;

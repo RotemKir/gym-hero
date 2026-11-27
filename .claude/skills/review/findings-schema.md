@@ -1,6 +1,6 @@
 # Review findings schema
 
-Every review agent returns exactly one JSON object in this shape. Nothing else. No prose before or after it and no code fence.
+Every review agent writes exactly one JSON object in this shape to `docs/local/reviews/inputs/<agent>.json`. The file holds nothing else. No prose before or after it and no code fence. The agent's chat reply is one line with the path and the finding count.
 
 ```json
 {

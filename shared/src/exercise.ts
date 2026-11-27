@@ -1,19 +1,14 @@
 import { z } from 'zod';
+import { nameKey, normalizeName } from './name.ts';
 
 export const EXERCISE_NAME_MAX = 60;
 
 // Garmin's type key. Only these activities can have sets for now.
 export const STRENGTH_ACTIVITY_TYPE = 'strength_training';
 
-// The display name: trimmed, with inner runs of whitespace collapsed to one space.
-export function normalizeExerciseName(name: string): string {
-  return name.trim().replaceAll(/\s+/g, ' ');
-}
-
-// The key that makes names unique without regard to case.
-export function exerciseNameKey(name: string): string {
-  return normalizeExerciseName(name).toLowerCase();
-}
+// Users and exercises share one rule for names, so a change to it is made in `name.ts` only.
+export const normalizeExerciseName = normalizeName;
+export const exerciseNameKey = nameKey;
 
 export const exerciseSchema = z.object({
   id: z.uuid(),

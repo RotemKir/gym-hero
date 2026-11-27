@@ -155,6 +155,16 @@ describe('mapGarminActivity edge cases', () => {
     ['a missing duration', { ...minimal, duration: undefined }],
     ['a negative duration', { ...minimal, duration: -1 }],
     ['a start time that is not a date', { ...minimal, startTimeGMT: 'soon' }],
+    ['a local start time that is not a date', { ...minimal, startTimeLocal: 'soon' }],
+    ['a local start time without seconds', { ...minimal, startTimeLocal: '2026-10-01 08:30' }],
+    [
+      'a local start time on a day that does not exist',
+      { ...minimal, startTimeLocal: '2026-02-30 08:30:00' },
+    ],
+    [
+      'a local start time with an hour above 23',
+      { ...minimal, startTimeLocal: '2026-10-01 24:00:00' },
+    ],
     ['a payload that is not an object', 'nope'],
   ])('rejects %s', (_label, payload) => {
     expect(() => mapGarminActivity(payload)).toThrow(GarminError);

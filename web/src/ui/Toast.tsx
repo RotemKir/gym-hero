@@ -13,13 +13,15 @@ export function ToastRegion() {
     if (id === undefined) {
       return undefined;
     }
+    // An open dialog or popup takes the Escape press and closes. The toast waits for the next one.
+    // The listener runs in the capture phase, so it looks before those layers close themselves.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open], .popup')) {
         setLeavingId(id);
       }
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
   }, [id]);
 
   if (!toast) {

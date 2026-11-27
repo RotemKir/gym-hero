@@ -30,6 +30,7 @@ flowchart LR
 - **routes**: HTTP only. Parse and validate input with Zod, call one service, shape the response. No business logic, no SQL.
 - **services**: business logic and transactions (sync, session logging, comparisons). Receive dependencies (db, garmin client, clock) as arguments so tests can pass fakes.
 - **repositories**: all SQL/Drizzle queries. Nothing outside this layer touches the DB.
+- **store ports**: each service states what it needs from storage in `services/<name>-store.ts`, as an interface. `repositories/<name>-db-store.ts` binds the repositories to that port, and `app.ts` wires it. A unit test passes an in-memory fake instead.
 - **garmin client**: the only code that knows Garmin URLs, auth and payload shapes. It returns our own `Activity` type; the Garmin payload is mapped in one place and also kept raw in `raw_json`.
 - **pure logic** (e1RM, volume, deltas) lives in `shared/` with no I/O, so it is trivially unit-testable and usable by both sides.
 - **config**: `.env` is parsed once at startup by a Zod schema; the app fails fast if a value is missing. Nothing else reads `process.env`.
@@ -103,7 +104,8 @@ Decision [0006](../decisions/0006-activity-data-model-and-api.md). An activity's
   - 404 for an unknown activity.
   - 412 when `If-Match` is stale.
   - 422 with a code for a broken rule: `not_strength`, `exercise_not_found`, `superset_too_small`, `superset_value_on_set`, `duplicate_id` or `id_in_other_activity`. Bad set values (both repetitions and time, or a weight without its count) never reach this point, because the body schema answers them with 400.
-  - 428 when `If-Match` is missing. It is checked before the body.
+  - 428 when `If-Match` is missing. It is checked before the body, and after the user and the activity id.
+  - The order of checks is the same on every route with an id: the id (404), then the precondition (428), then the body (400).
   - A refused save rolls back the version bump.
 - An `If-Match` that is not a version, such as `*`, answers 412.
 - The service runs `validateWorkout` from `shared/`. The save bumps the version with a compare on `If-Match`, then replaces the sets and supersets, all in one transaction.

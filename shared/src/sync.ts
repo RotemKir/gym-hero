@@ -33,12 +33,3 @@ export type SyncRunsResponse = z.infer<typeof syncRunsResponseSchema>;
 export const syncRunsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
-
-// Total calories include the resting burn, so the active part is the cleaner number to compare.
-export function activeCalories(calories: number | null, bmrCalories: number | null): number | null {
-  if (calories === null || bmrCalories === null) {
-    return null;
-  }
-  const active = calories - bmrCalories;
-  return active < 0 ? null : active;
-}

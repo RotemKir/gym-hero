@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  activeCalories,
   activityQuerySchema,
   activityTypeLabel,
   defaultDateRange,
   effectLabel,
   formatActivityDuration,
+  formatZoneTime,
   fromIsoDate,
   formatIsoDate,
   formatLocalDateTime,
@@ -44,12 +46,33 @@ describe('activityQuerySchema', () => {
 
   it.each([
     ['a malformed date', { from: '1/10/2026' }],
+    ['a month above 12', { from: '2026-13-01' }],
+    ['a day that does not exist', { to: '2026-02-30' }],
     ['a zero limit', { limit: '0' }],
     ['a limit above 200', { limit: '201' }],
     ['a negative offset', { offset: '-1' }],
     ['a fractional offset', { offset: '1.5' }],
   ])('rejects %s', (_label, query) => {
     expect(activityQuerySchema.safeParse(query).success).toBe(false);
+  });
+});
+
+describe('activeCalories', () => {
+  it('subtracts the resting calories from the total', () => {
+    expect(activeCalories(497, 83)).toBe(414);
+  });
+
+  it('is zero when the activity burned only resting calories', () => {
+    expect(activeCalories(83, 83)).toBe(0);
+  });
+
+  it.each([
+    ['total calories are missing', null, 83],
+    ['resting calories are missing', 497, null],
+    ['both are missing', null, null],
+    ['the result would be negative', 50, 83],
+  ])('is null when %s', (_label, calories, bmr) => {
+    expect(activeCalories(calories, bmr)).toBeNull();
   });
 });
 
@@ -105,6 +128,19 @@ describe('formatActivityDuration', () => {
     [36000, '10:00:00'],
   ])('formats %s seconds as %s', (seconds, text) => {
     expect(formatActivityDuration(seconds)).toBe(text);
+  });
+});
+
+describe('formatZoneTime', () => {
+  it.each([
+    [330, '5:30'],
+    [937, '15:37'],
+    [45, '0:45'],
+    [0, '0:00'],
+    [600, '10:00'],
+    [3734, '1:02:14'],
+  ])('formats %s seconds as %s', (seconds, text) => {
+    expect(formatZoneTime(seconds)).toBe(text);
   });
 });
 

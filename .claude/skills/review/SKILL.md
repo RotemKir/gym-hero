@@ -21,31 +21,23 @@ The report is built by `.claude/skills/review/build-report.mjs` so that every ru
 - Run `git rev-parse --show-toplevel` and confirm it is the gym-hero repo root.
 - Run `git check-ignore docs/local/reviews/x`. Stop if it is not ignored, because the report must never be staged.
 - Run `docker ps -a --filter "name=gh-review-" --format "{{.ID}} {{.Names}}"` and `docker volume ls --filter "name=gh-review-" --format "{{.Name}}"`. Keep the ids and names. They existed before the review and are not the reviewers' leftovers.
+- Delete any old files in `docs/local/reviews/inputs/` and create the folder, so a stale file is never read as a new reply.
+- Write `docs/local/reviews/inputs/meta.json` as `{ "preexisting": ["ids and names from the Docker commands above"] }`.
 
 ## 2. Launch the reviewers
 - Start all three agents in one message so they run in parallel.
-- Prompt for each: "Review the whole project in your area. Follow your instructions and `.claude/skills/review/findings-schema.md`. Return only the JSON object."
+- Prompt for each: "Review the whole project in your area. Follow your instructions and `.claude/skills/review/findings-schema.md`. Write the JSON object to your findings file as your instructions say, and reply with one line."
 - Do not pass extra scope or hints. Do not tell them about each other.
 
-## 3. Collect the replies
-- Parse each reply as JSON.
-- If a reply is not valid JSON, send that agent one follow-up asking for the corrected JSON only.
-- If it is still invalid, put the raw text under `failed` and continue with the others.
-- Write one input file to `docs/local/reviews/review-input.json`:
-
-```json
-{
-  "agents": { "architect": {}, "frontend": {}, "db": {} },
-  "failed": { "frontend": "raw text of an invalid reply" },
-  "preexisting": ["ids and names from step 1"]
-}
-```
-
-- Use the agents' JSON exactly as returned. Do not edit, merge or reword findings.
-- Use `null` for an agent that failed, and list it under `failed`.
+## 3. Collect the findings files
+- Each agent writes `docs/local/reviews/inputs/<agent>.json` (`architect`, `frontend`, `db`) and replies with one line.
+- Check that each file exists. If one is missing or does not parse, send that agent one follow-up asking it to write the file again.
+- If it still fails, continue without it. The script reports that reviewer as failed.
+- Never copy, retype, edit, merge or reword a finding. The files are used exactly as the agents wrote them.
+- If an agent's reply contains the JSON inline and no file exists, ask it to write the file. Do not retype the JSON yourself.
 
 ## 4. Build the report
-Run `node .claude/skills/review/build-report.mjs docs/local/reviews/review-input.json`.
+Run `node .claude/skills/review/build-report.mjs docs/local/reviews/inputs`.
 
 The script does all of this:
 - It checks every reply against the schema. A reply that fails the check is reported as a failed reviewer.
@@ -58,7 +50,7 @@ The script does all of this:
 
 If the script fails, report the error and stop. Fix the script or the input. Do not work around it by hand.
 
-Delete `docs/local/reviews/review-input.json` after a successful run.
+Keep `docs/local/reviews/inputs/` after a successful run so the raw findings can be checked. The next run clears it in step 1.
 
 ## 5. Publish the artifact
 - Publish the `html` path from the summary with the Artifact tool. Pass `icon: "review"`. It stays private.

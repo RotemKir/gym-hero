@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { nameKey, normalizeName } from './name.ts';
 
 export const USER_NAME_MAX = 60;
 
@@ -7,15 +8,9 @@ export const GARMIN_KEY_VISIBLE = 14;
 export const GARMIN_KEY_MASK_DOTS = 12;
 const MASK_DOT = '•';
 
-// The display name: trimmed, with inner runs of whitespace collapsed to one space.
-export function normalizeUserName(name: string): string {
-  return name.trim().replaceAll(/\s+/g, ' ');
-}
-
-// The key that makes names unique without regard to case.
-export function userNameKey(name: string): string {
-  return normalizeUserName(name).toLowerCase();
-}
+// Users and exercises share one rule for names, so a change to it is made in `name.ts` only.
+export const normalizeUserName = normalizeName;
+export const userNameKey = nameKey;
 
 // The first 14 characters and 12 bullets. A short key shows at most half of its characters, so the
 // mask never reveals a whole key. The bullets are the same for every key, so they hide the length.

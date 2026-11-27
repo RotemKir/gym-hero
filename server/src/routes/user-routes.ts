@@ -46,12 +46,12 @@ export function registerUserRoutes(app: FastifyInstance, users: UserService): vo
   });
 
   app.patch<{ Params: { id: string } }>('/api/users/:id', async (request, reply) => {
+    if (!isId(request.params.id)) {
+      return sendUserFailure(reply, 'user_not_found');
+    }
     const body = updateUserBodySchema.safeParse(request.body);
     if (!body.success) {
       return sendInvalidRequest(reply, UPDATE_MESSAGE, body.error);
-    }
-    if (!isId(request.params.id)) {
-      return sendUserFailure(reply, 'user_not_found');
     }
     const result = await users.update(request.params.id, body.data);
     return result.ok ? userSchema.parse(result.value) : sendUserFailure(reply, result.failure);

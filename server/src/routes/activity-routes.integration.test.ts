@@ -100,6 +100,12 @@ describe('GET /api/activities', () => {
     expect(response.json()).toMatchObject({ error: { code: 'invalid_request' } });
   });
 
+  it('answers 400 for a date that does not exist', async () => {
+    const response = await get('/api/activities?from=2026-02-30');
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ error: { code: 'invalid_request' } });
+  });
+
   it('answers 400 for a bad limit', async () => {
     expect((await get('/api/activities?limit=0')).statusCode).toBe(400);
   });
@@ -172,6 +178,12 @@ describe('GET /api/activities/metrics', () => {
 
   it('answers 400 when to is before from', async () => {
     const response = await get('/api/activities/metrics?from=2026-10-02&to=2026-10-01');
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ error: { code: 'invalid_request' } });
+  });
+
+  it('answers 400 for a month above 12', async () => {
+    const response = await get('/api/activities/metrics?to=2026-13-45');
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ error: { code: 'invalid_request' } });
   });

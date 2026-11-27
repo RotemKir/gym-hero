@@ -7,7 +7,7 @@ import { testDatabaseUrl } from '../../test/test-database.ts';
 import { createDatabase } from '../db/client.ts';
 import { activity, activitySet, exercise } from '../db/schema.ts';
 import { upsertActivities } from './activity-repository.ts';
-import { createWorkoutStore } from './workout-store.ts';
+import { createWorkoutStore } from './workout-db-store.ts';
 
 const connection = createDatabase(testDatabaseUrl());
 const { db } = connection;

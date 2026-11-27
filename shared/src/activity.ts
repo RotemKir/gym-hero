@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+// 2026-02-30 matches the pattern but is not a day, so the date must survive the round trip.
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((iso) => toIsoDate(fromIsoDate(iso)) === iso, { message: 'Not a real calendar date' });
 
 export const PAGE_SIZE = 10;
 
@@ -125,6 +129,20 @@ export function formatActivityDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   return `${hours}:${pad(minutes)}:${pad(seconds % 60)}`;
+}
+
+// m:ss for a time under an hour, for example 5:30, and h:mm:ss from an hour up.
+export function formatZoneTime(seconds: number): string {
+  return formatActivityDuration(seconds).replace(/^0:0?/, '');
+}
+
+// Total calories include the resting burn, so the active part is the cleaner number to compare.
+export function activeCalories(calories: number | null, bmrCalories: number | null): number | null {
+  if (calories === null || bmrCalories === null) {
+    return null;
+  }
+  const active = calories - bmrCalories;
+  return active < 0 ? null : active;
 }
 
 // 2026-10-29T19:00:59 becomes 29/10/2026 19:00.

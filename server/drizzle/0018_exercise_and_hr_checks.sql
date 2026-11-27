@@ -1,0 +1,3 @@
+ALTER TABLE "activity" ADD CONSTRAINT "activity_hr_positive" CHECK (coalesce("activity"."avg_hr", 1) > 0 and coalesce("activity"."max_hr", 1) > 0);--> statement-breakpoint
+ALTER TABLE "exercise" ADD CONSTRAINT "exercise_name_not_empty" CHECK (length(trim("exercise"."name")) > 0);--> statement-breakpoint
+ALTER TABLE "exercise" ADD CONSTRAINT "exercise_name_key_not_empty" CHECK (length("exercise"."name_key") > 0);

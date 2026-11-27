@@ -113,6 +113,27 @@
       "when": 1794936967747,
       "tag": "0015_per_user_data",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795790856311,
+      "tag": "0016_superset_activity_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795791249051,
+      "tag": "0017_activity_start_at_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795792357239,
+      "tag": "0018_exercise_and_hr_checks",
+      "breakpoints": true
     }
   ]
 }

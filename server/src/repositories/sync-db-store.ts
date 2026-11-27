@@ -1,5 +1,5 @@
 import type { Database } from '../db/client.ts';
-import type { SyncStore } from '../services/sync-service.ts';
+import type { SyncStore } from '../services/sync-store.ts';
 import { upsertActivities } from './activity-repository.ts';
 import { findUser } from './user-repository.ts';
 import { findLastSuccessfulSyncRun, insertSyncRun, listSyncRuns } from './sync-run-repository.ts';

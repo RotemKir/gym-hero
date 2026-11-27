@@ -6,7 +6,7 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
 1. Work on one plan task at a time (`docs/plan.md` is the source of truth).
 2. **Check the dependencies before starting a task.** Run `npm outdated` and show the user what can be updated, with the current, wanted and latest versions. Ask whether to update them. If the user agrees, update, then run `npm install`, the checks and `npm audit --audit-level=moderate` with dev dependencies included. Show the user the result. A finding in a dev dependency that has no fix is not fixed in the task. Record it in the PR, as in the pre-push checks below.
 3. Branch from `main`, never commit on `main`. Name: `<type>/<short-slug>`, where type is one of `feature`, `bug`, `doc`, `refactor`, `test`, `chore`. Plan tasks include the number: `feature/task-5-garmin-sync`.
-4. Commit in small logical steps using [Conventional Commits](https://www.conventionalcommits.org): `<type>(<optional scope>): <imperative summary>`, with types `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`. Body explains why when not obvious; mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Example: `feat(sync): add idempotent activity upsert`.
+4. Commit in small logical steps using [Conventional Commits](https://www.conventionalcommits.org): `<type>(<optional scope>): <imperative summary>`, with types `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci`, `perf`. Body explains why when not obvious; mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Example: `feat(sync): add idempotent activity upsert`. commitlint rejects a body line longer than 100 characters, so break the body into short lines before committing. Write the message with a heredoc and keep each line under 100 characters, including the trailer.
 5. **Pre-push checks** (the pre-push hook runs the first two with unit tests only, and CI runs all of them):
    - Lint and typecheck pass.
    - All tests pass: 100% success, no skipped or flaky tests left behind. The hook runs the unit tests. The integration tests (real Postgres) run in CI. Do not run the whole integration suite locally. Run only the integration tests you added or changed, to check that they work, for example `npm run test:integration -w server -- src/routes/foo.integration.test.ts`. CI runs the full suite.
@@ -42,12 +42,14 @@ A use case is done only when every DoD box is ticked and verified, the user has 
 ## Code
 - TypeScript `strict`, no `any` (use `unknown` and narrow); no `@ts-ignore` without a comment explaining why.
 - oxlint + oxfmt ([decision 0004](decisions/0004-oxlint-oxfmt.md)) enforced by an npm script and CI-style check; formatting is never debated in review.
-- Stylelint checks the CSS in `npm run lint`. Outside `palette.css` it rejects hex and named colours and color functions. It also rejects fonts and colour role tokens (`--*-color`) that are not a `var(--...)`, bold weights and class names that are not kebab-case. Raw colour values live only in `palette.css`. Role tokens in `tokens.css` point at it. Add a new palette colour to the palette list in `docs/design-brief.md` in the same change.
+- Stylelint checks the CSS in `npm run lint`. Outside `palette.css` it rejects hex and named colours and color functions. It also rejects fonts and colour role tokens (`--*-color`) that are not a `var(--...)`, bold weights and class names that are not kebab-case. Raw colour values live only in `palette.css`. Role tokens in `tokens.css` point at it. Outside `tokens.css` it also rejects the palette colours `var(--bad)`, `var(--good)` and `var(--muted)`, so a component uses a role token such as `--message-error-color` and adds a new role token to `tokens.css` when none fits. Add a new palette colour to the palette list in `docs/design-brief.md` in the same change.
 - Validate every external input (HTTP, env, Garmin payloads) with Zod at the boundary; trust types inside.
 - Respect the layering in `architecture/server.md`: no SQL outside repositories, no business logic in routes, no `server` imports in `web`.
 - Prefer small pure functions; put domain calculations in `shared/` with tests.
 - Names: files `kebab-case.ts`, React components `PascalCase.tsx`, DB columns `snake_case`, TS identifiers `camelCase`.
-- Comments explain why, not what. No dead code, no commented-out code, no TODOs without a plan item.
+- Comments explain why, not what. No dead code, no commented-out code, no TODOs without a plan item. That includes CSS: no rule or class name that no component uses. When a change removes the last use of a class, it removes the rule in the same change.
+- A repository read selects the columns its mapper uses. Never `select()` all columns of a table that holds a large column such as `raw_json`. Type the store result as a `Pick` of the row.
+- Do not decide uniqueness or foreign-key use with a read followed by a write. Fold case and compare in SQL with the same expression as the unique index. Catch the Postgres violation (`23505`, `23503`) by constraint name and map it to the documented 4xx result. The pre-check is only a shortcut for the common path.
 - Keep dependencies few; add one only when it clearly saves more than it costs, and say why in the PR.
 
 ## Testing
@@ -86,6 +88,9 @@ Rules that a tool can enforce are enforced by a tool, set up in task 2:
 - Schema changes only via generated, committed Drizzle migrations; never edit applied ones.
 - No destructive migration (drop/rename of populated columns) without a data-preserving step and a note in the PR.
 - Seed data (exercise library) is idempotent.
+- Index every column a repository filters, joins or sorts on, foreign keys included, with the column order the query uses. Write a keyset or neighbour comparison as a row comparison, such as `(start_at, id) > (x, y)`, so the index serves it as a range. Check a new query with `EXPLAIN` on realistic data.
+- An invariant the application enforces, such as a non-empty name or a value range, also gets a `CHECK` constraint in the schema in the same change. Before a migration adds a constraint, tell the user to run a SELECT for violations on the real data.
+- A conditional upsert compares every column it writes, not a proxy such as a hash or the raw payload. Otherwise a change to the mapping never reaches stored rows.
 
 ## Secrets and config
 - Secrets only in git-ignored `.env`; `.env.example` (committed, no values) documents every variable.
@@ -97,10 +102,11 @@ Rules that a tool can enforce are enforced by a tool, set up in task 2:
 - Mobile-first; every screen must work at phone width.
 - No Hebrew and no Pokemon terms or art in the UI.
 - Show loading and empty states for every data view. A failed request shows the error toast (UC-09), not an inline error line.
+- Do not poll layout in a `requestAnimationFrame` loop. Measure on open, then on `resize`, on `scroll` (capture) and with a `ResizeObserver`.
 
 ## Definition of done (per task)
 - [ ] Checklist items in `plan.md` ticked, and for a use case every DoD box in its file
 - [ ] Lint, typecheck, tests (100% pass) and coverage thresholds pass; `npm audit` clean; new logic has tests
 - [ ] App runs via `docker compose up` (and `npm run dev`) and the feature was exercised manually
-- [ ] Docs updated if behaviour, setup or decisions changed
+- [ ] Docs updated if behaviour, setup or decisions changed. A change to `schema.ts` updates the diagram in `docs/architecture/data-model.md`. A change to a UI size, token or class updates `docs/design-brief.md`.
 - [ ] PR merged to `main`

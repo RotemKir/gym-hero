@@ -30,8 +30,9 @@ export interface SaverState {
   isDirty: boolean;
   status: SaveStatus;
   conflict: Conflict | null;
-  // Set when the server refused a save for a broken rule, which is a bug.
-  error: string | null;
+  // Set when the server refused a save for a broken rule, which is a bug. The page raises the
+  // error toast from it, so the user never sees the request text.
+  error: Error | null;
 }
 
 export const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 16000, 30000];
@@ -229,12 +230,12 @@ export class WorkoutSaver {
     this.failures = 0;
     this.set({ isSaving: false, isDirty: false });
     const isConflict = error instanceof ApiError && error.status === 412;
-    void this.reload(isConflict, error instanceof Error ? error.message : String(error));
+    void this.reload(isConflict, error instanceof Error ? error : new Error(String(error)));
   }
 
   // Loads the server's workout after a 412 or a 422. A 412 keeps the draft for Restore or Discard.
   // A 422 is a bug, so the draft goes and the error shows. Page changes wait until this is done.
-  private async reload(isConflict: boolean, message: string): Promise<void> {
+  private async reload(isConflict: boolean, cause: Error): Promise<void> {
     const { activityId, drafts } = this.deps;
     this.isReloading = true;
     if (isConflict && !this.draftOnHold) {
@@ -252,14 +253,14 @@ export class WorkoutSaver {
         etag: server.etag,
         localWorkout: server.workout.items,
         conflict: isConflict && this.draftOnHold ? { changedAt: this.draftOnHold.changedAt } : null,
-        error: isConflict ? null : message,
+        error: isConflict ? null : cause,
         status: 'idle',
       });
     } catch {
       this.set({ status: 'retrying' });
       this.retryTimer = setTimeout(() => {
         this.retryTimer = undefined;
-        void this.reload(isConflict, message);
+        void this.reload(isConflict, cause);
       }, this.nextDelay());
     }
   }

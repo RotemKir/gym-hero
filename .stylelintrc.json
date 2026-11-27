@@ -18,9 +18,10 @@
       "/^--.+-color$/": ["/^var\\(--/"]
     },
     "declaration-property-value-disallowed-list": {
-      "font-weight": ["/bold/", "/^[6-9]00$/"],
-      "/^border/": ["/[0-9]+px/"],
-      "box-shadow": ["/[0-9]+px/"]
+      "font-weight": ["/bold/", "/^[6-9]00$/", "/var\\(--(bad|good|muted)\\)/"],
+      "/^border/": ["/[0-9]+px/", "/var\\(--(bad|good|muted)\\)/"],
+      "box-shadow": ["/[0-9]+px/", "/var\\(--(bad|good|muted)\\)/"],
+      "/.+/": ["/var\\(--(bad|good|muted)\\)/"]
     },
     "selector-class-pattern": [
       "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
@@ -35,6 +36,16 @@
       "rules": {
         "color-no-hex": null,
         "declaration-property-value-allowed-list": null
+      }
+    },
+    {
+      "files": ["**/tokens.css"],
+      "rules": {
+        "declaration-property-value-disallowed-list": {
+          "font-weight": ["/bold/", "/^[6-9]00$/"],
+          "/^border/": ["/[0-9]+px/"],
+          "box-shadow": ["/[0-9]+px/"]
+        }
       }
     }
   ]

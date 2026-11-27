@@ -3,13 +3,8 @@ import { activityRow } from '../../test/activity-fixtures.ts';
 import type { GarminActivityRow, NewSyncRunRow, SyncRunRow } from '../db/schema.ts';
 import type { ActivitySource } from '../garmin/garmin-client.ts';
 import { GarminError } from '../garmin/garmin-error.ts';
-import {
-  createSyncService,
-  SyncInProgressError,
-  SyncUserNotFoundError,
-  type SyncStore,
-  type UpsertResult,
-} from './sync-service.ts';
+import { createSyncService, SyncInProgressError, SyncUserNotFoundError } from './sync-service.ts';
+import type { SyncStore, UpsertResult } from './sync-store.ts';
 
 const USER = '00000000-0000-4000-8000-0000000000aa';
 const OTHER = '00000000-0000-4000-8000-0000000000bb';

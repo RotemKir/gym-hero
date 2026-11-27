@@ -11,6 +11,12 @@ erDiagram
     ACTIVITY_SUPERSET |o--o{ ACTIVITY_SET : groups
     EXERCISE ||--o{ ACTIVITY_SET : "performed as"
 
+    APP_USER {
+        uuid id PK
+        text name "UK on lower(name), not blank"
+        text garmin_key "not blank, never returned"
+        timestamptz created_at
+    }
     ACTIVITY {
         uuid id PK
         uuid user_id FK "UK with garmin_id"

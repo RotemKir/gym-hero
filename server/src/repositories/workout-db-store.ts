@@ -1,5 +1,5 @@
 import type { Database, Queryable } from '../db/client.ts';
-import type { WorkoutStore, WorkoutTransaction } from '../services/workout-service.ts';
+import type { WorkoutStore, WorkoutTransaction } from '../services/workout-store.ts';
 import { findActivity } from './activity-repository.ts';
 import {
   bumpWorkoutVersion,

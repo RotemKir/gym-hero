@@ -22,6 +22,7 @@ export function UserSyncPanels({ userId }: { userId: string }) {
     <>
       <Panel>
         <h2 className="visually-hidden">Sync status</h2>
+        {isPending && <p className="empty-state">Loading...</p>}
         {status && (
           <div className="status-bar">
             <div className="status-fields">

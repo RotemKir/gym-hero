@@ -80,7 +80,7 @@ A use case is done only when every DoD box is ticked and verified, the user has 
 ## Automated enforcement
 Rules that a tool can enforce are enforced by a tool, set up in task 2:
 - **Git hooks (husky + lint-staged):** pre-commit runs lint/format on staged files only. commit-msg runs commitlint (Conventional Commits). Hooks are never bypassed with `--no-verify`.
-- **GitHub Actions:** on every PR, lint, typecheck, tests with coverage thresholds (Postgres service container) and `npm audit`. The repo is public, so the ruleset "Protect main" applies. It requires a PR and a green `check` job, allows squash merges only, and blocks force-pushes and deletion of `main`. Merge a PR only when CI is green.
+- **GitHub Actions:** on every PR, lint, typecheck, tests with coverage thresholds (Postgres service container) and `npm audit`. The repo is public, so the ruleset "Protect main" applies. It requires a PR and a green `check` job, allows squash merges only, and blocks force-pushes and deletion of `main`. Merge a PR only when CI is green. Every action is pinned to a full commit SHA with the version in a comment, and the repo setting requires it. To upgrade an action, resolve the new tag to its commit with `gh api repos/<owner>/<action>/git/ref/tags/<tag>`.
 - **Secret scanning:** none for now (GitHub push protection is unavailable on a private free repo; a local scanner such as gitleaks was considered and deferred). Secrets stay safe by being only in the git-ignored `.env`.
 - **Pre-push hook:** runs `npm run check`: format check, lint, typecheck and the unit tests. It needs no database. CI runs the same steps and adds the integration tests and the coverage thresholds.
 

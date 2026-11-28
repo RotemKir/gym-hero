@@ -15,7 +15,7 @@
     "test:integration": "node --env-file-if-exists=../.env ../node_modules/vitest/vitest.mjs run --project integration"
   },
   "dependencies": {
-    "@fastify/static": "10.1.12",
+    "@fastify/static": "11.0.0",
     "@fastify/swagger": "9.9.5",
     "@fastify/swagger-ui": "6.1.5",
     "@gym-hero/shared": "*",
@@ -25,10 +25,10 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
-    "@vitest/coverage-v8": "5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "0.31.11",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }

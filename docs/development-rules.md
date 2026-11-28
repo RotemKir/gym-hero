@@ -75,7 +75,7 @@ A use case is done only when every DoD box is ticked and verified, the user has 
 - **Lockfile:** `package-lock.json` is always committed. Docker and CI install with `npm ci`; `npm install` is for local dependency changes only. Use exact versions for direct dependencies (`save-exact=true` in `.npmrc`) so upgrades are deliberate.
 - **Docker:** pin every image to an exact tag (e.g. `node:26.x.y-alpine`, `postgres:17.x`), never `latest` or a bare major. Upgrade deliberately by changing the tag in a PR.
 - **Docker build cache:** the install stages read the root `package.json` and lockfile from the `manifests` build context with the version fixed to `0.0.0`. `npm run compose` writes them to `node_modules/.cache/docker-manifests`. A version bump therefore does not rerun `npm ci`. Use `npm run compose` and not bare `docker compose` to build.
-- **Updates:** dependency and image upgrades are manual and deliberate; `npm audit` in CI flags vulnerable versions.
+- **Updates:** dependency and image upgrades are manual and deliberate; `npm audit` in CI flags vulnerable versions. The one exception is GitHub Actions. Dependabot opens a weekly PR that moves a pinned SHA to the new release (`.github/dependabot.yml`). Dependabot cannot bump the app version, so run `npm run version:bump -- --title "<PR title>"` on its branch before merging, or the version check in CI fails.
 
 ## Automated enforcement
 Rules that a tool can enforce are enforced by a tool, set up in task 2:

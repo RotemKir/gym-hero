@@ -4,7 +4,7 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
-Current version: `0.20.5` <!-- version -->
+Current version: `0.20.6` <!-- version -->
 
 ## Prerequisites
 - Node.js 26 (`nvm use` reads `.nvmrc`)
@@ -141,6 +141,7 @@ Every PR bumps the version, and the PR title decides how. `feat` is a minor bump
 - `scripts/` - Versioning and Docker helper scripts
 
 ## Docs
+- `docs/user-guide/` - how to use the app, with screenshots. Start at `docs/user-guide/README.md`.
 - `docs/plan.md` - requirements and task checklist. **Source of truth for progress**: tick items off as they are done.
 - `docs/design-brief.md` - visual theme (palette, fonts, components).
 - `docs/style-guide.html` - wordmark, favicon, panel borders and layout decisions. Open it in a browser after `npm ci`, because the fonts come from `node_modules`.

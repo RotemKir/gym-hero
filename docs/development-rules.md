@@ -34,7 +34,7 @@ Features are built from the use cases in `docs/use-cases/`. The order is the ind
 10. **Manual acceptance.** When development is done, give the user a short list of manual test steps with the expected result for each, covering every DoD item and the main edge cases. Include keyboard checks for any UI change: Tab order, a visible focus ring and Enter or Space activation. Confirm the locale for dates and numbers during design approval, not later. Say how to run the app, and use `npm run dev` for anything that writes data. The Docker instance holds the real data, so use it only for looking at the UI. The user runs the tests and reports the result. Fix any failure and repeat until the user approves. Do not complete the use case without that approval.
 11. **Cleanup.** Delete every temporary file and page created for the use case before the PR is opened. This includes the copied sketch `docs/use-cases/UC-NN-sketch.html`, scratch scripts, sample or debug data, throwaway branches and local test databases or containers. Check with `git status` that nothing untracked is left over. List what was deleted in the PR description.
 12. Tick the DoD boxes in the use case file. Set its status to `done` and tick it in the `docs/plan.md` index.
-13. Update docs if behaviour, setup or terms changed.
+13. Update docs if behaviour, setup or terms changed. When the use case adds or changes anything the user sees, update the matching page of `docs/user-guide/` and retake its screenshots (see User guide).
 14. Open the PR and merge it with the steps in Workflow. The `/ship` skill covers this.
 
 A use case is done only when every DoD box is ticked and verified, the user has approved the manual tests and the cleanup is finished. If implementation shows a use case is wrong or incomplete, update the use case file in the same PR and say so in the PR description.
@@ -104,9 +104,17 @@ Rules that a tool can enforce are enforced by a tool, set up in task 2:
 - Show loading and empty states for every data view. A failed request shows the error toast (UC-09), not an inline error line.
 - Do not poll layout in a `requestAnimationFrame` loop. Measure on open, then on `resize`, on `scroll` (capture) and with a `ResizeObserver`.
 
+## User guide
+- The guide lives in `docs/user-guide/`, one page per area, with images in `docs/user-guide/images/`. `README.md` there is the index.
+- Every new or changed feature that the user sees updates its page in the same PR. Add a page and an index entry for a new area. Retake every screenshot that no longer matches the UI.
+- Take screenshots from `npm run dev`, never from the Docker instance, because it holds the real data. Use a demo user with made-up data and never show a real name or Garmin key. Filter a list so that no other user shows.
+- Use a 1280px wide window. Crop out the yellow DEV banner and the version footer. Save PNG files named `<page>-NN-<slug>.png`, and keep the numbers in reading order.
+- Write like the rest of the docs: short sentences, no semicolons. Describe only what the app does. Say in the PR what you did not exercise.
+
 ## Definition of done (per task)
 - [ ] Checklist items in `plan.md` ticked, and for a use case every DoD box in its file
 - [ ] Lint, typecheck, tests (100% pass) and coverage thresholds pass; `npm audit` clean; new logic has tests
 - [ ] App runs via `docker compose up` (and `npm run dev`) and the feature was exercised manually
 - [ ] Docs updated if behaviour, setup or decisions changed. A change to `schema.ts` updates the diagram in `docs/architecture/data-model.md`. A change to a UI size, token or class updates `docs/design-brief.md`.
+- [ ] The user guide in `docs/user-guide/` and its screenshots match the change, for any new or changed feature the user sees
 - [ ] PR merged to `main`

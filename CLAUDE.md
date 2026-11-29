@@ -10,6 +10,7 @@ Single-user local fitness tracker (Garmin Venu 4 sync + manual strength logging)
 - `docs/architecture.md` - overview; links to `docs/architecture/` (server, data model, web) for the area you touch.
 - `docs/decisions/` - accepted decisions.
 - `docs/design-brief.md` - visual theme.
+- `docs/user-guide/` - user guide with screenshots. Update it when a feature the user sees is added or changed.
 
 ## Non-negotiable
 - Never commit on `main`; do not commit or push unless asked.

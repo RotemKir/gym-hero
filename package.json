@@ -37,14 +37,14 @@
     "check:ci": "concurrently --kill-others-on-fail -n format,lint,typecheck,test \"npm run format:check\" \"npm run lint\" \"npm run typecheck\" \"npm run test:coverage\""
   },
   "devDependencies": {
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "concurrently": "10.0.7",
     "husky": "9.1.7",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.6.3",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxlint-tsgolint": "7.0.2009",
     "stylelint": "18.1.0",
     "typescript": "7.0.2"
   },

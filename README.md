@@ -4,7 +4,7 @@ Local fitness tracker: syncs Garmin Venu 4 activities (Garmin Connect Developer 
 
 Single-user, runs locally, no auth.
 
-Current version: `0.20.7` <!-- version -->
+Current version: `0.20.8` <!-- version -->
 
 ## Prerequisites
 - Node.js 26 (`nvm use` reads `.nvmrc`)
@@ -127,7 +127,7 @@ Run from the repo root.
 Per workspace, e.g. `npm run dev -w web` or `npm run build -w server`.
 
 ## Versioning
-Every PR bumps the version, and the PR title decides how. `feat` is a minor bump, `!` or `BREAKING CHANGE` is a major bump (minor while on `0.x`), and every other type is a patch. A workflow tags the squash commit `vX.Y.Z` after the merge. The version shows in the page footer and in `/api/health`. See [decision 0005](docs/decisions/0005-per-pr-versioning.md).
+Every PR bumps the version, except PRs opened by Dependabot. The PR title decides how. `feat` is a minor bump, `!` or `BREAKING CHANGE` is a major bump (minor while on `0.x`), and every other type is a patch. A workflow tags the squash commit `vX.Y.Z` after the merge. The version shows in the page footer and in `/api/health`. See [decision 0005](docs/decisions/0005-per-pr-versioning.md) and [decision 0008](docs/decisions/0008-dependabot-prs-do-not-bump.md).
 
 ## Styling
 - Design tokens live in `web/src/ui/tokens.css` (colour roles, type scale, border step). The Sapphire palette is in `web/src/ui/palette.css`.

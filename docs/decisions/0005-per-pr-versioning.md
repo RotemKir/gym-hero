@@ -1,6 +1,6 @@
 # 0005 - Version every PR, bump inside the PR, tag after the merge
 
-Status: accepted (2026-11-03).
+Status: accepted (2026-11-03). Amended by [0008](0008-dependabot-prs-do-not-bump.md).
 
 ## Context
 `main` holds one squash commit per PR. The app needs a visible version so a running container can be matched to a commit. The repo is private on the free GitHub plan, so there are no badges, no branch protection and no paid release tooling.

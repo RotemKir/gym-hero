@@ -63,19 +63,19 @@ A use case is done only when every DoD box is ticked and verified, the user has 
 
 ## Versioning
 - [SemVer](https://semver.org), staying on `0.x` until the first stable release. The single source of truth is `version` in the root `package.json`. Workspace packages stay private and unversioned.
-- **Every PR bumps the version**, driven by the PR title (a Conventional Commit). `feat` is a minor bump, `!` or `BREAKING CHANGE` is a major bump (a minor bump while on `0.x`), and every other type is a patch.
+- **Every PR bumps the version**, except PRs opened by Dependabot. Those keep the version on `main` ([decision 0008](decisions/0008-dependabot-prs-do-not-bump.md)). The bump is driven by the PR title (a Conventional Commit). `feat` is a minor bump, `!` or `BREAKING CHANGE` is a major bump (a minor bump while on `0.x`), and every other type is a patch.
 - The bump is part of the PR's own diff, so `main` keeps one commit per PR and there are no bot commits.
 - Run `npm run version:bump -- --title "<PR title>"` before opening the PR. Run it again after a title change or a rebase. It is idempotent.
 - CI fails the PR when its version is not the version on `main` plus the bump the title implies.
 - A workflow tags the squash commit `vX.Y.Z` on `main` after the merge. Tags are never created by hand or on branches.
-- Details and rationale: [decision 0005](decisions/0005-per-pr-versioning.md).
+- Details and rationale: [decision 0005](decisions/0005-per-pr-versioning.md) and [decision 0008](decisions/0008-dependabot-prs-do-not-bump.md).
 
 ## Reproducible builds
 - **Node:** `.nvmrc` (`26`) and `engines.node` in `package.json`; the Dockerfile base image and CI use the same major version.
 - **Lockfile:** `package-lock.json` is always committed. Docker and CI install with `npm ci`; `npm install` is for local dependency changes only. Use exact versions for direct dependencies (`save-exact=true` in `.npmrc`) so upgrades are deliberate.
 - **Docker:** pin every image to an exact tag (e.g. `node:26.x.y-alpine`, `postgres:17.x`), never `latest` or a bare major. Upgrade deliberately by changing the tag in a PR.
 - **Docker build cache:** the install stages read the root `package.json` and lockfile from the `manifests` build context with the version fixed to `0.0.0`. `npm run compose` writes them to `node_modules/.cache/docker-manifests`. A version bump therefore does not rerun `npm ci`. Use `npm run compose` and not bare `docker compose` to build.
-- **Updates:** dependency and image upgrades are manual and deliberate; `npm audit` in CI flags vulnerable versions. The one exception is GitHub Actions. Dependabot opens a weekly PR that moves a pinned SHA to the new release (`.github/dependabot.yml`). Dependabot cannot bump the app version, so run `npm run version:bump -- --title "<PR title>"` on its branch before merging, or the version check in CI fails.
+- **Updates:** image upgrades are manual and deliberate, and `npm audit` in CI flags vulnerable versions. Dependabot opens a weekly PR for GitHub Actions, which moves a pinned SHA to the new release. It opens a weekly grouped PR for npm minor and patch updates (`.github/dependabot.yml`). Review each one and merge it only when CI is green. Dependabot PRs do not bump the app version and CI skips the Version step for them. The next PR from a person bumps it. To release a dependency fix on its own, open a small `chore` PR.
 
 ## Automated enforcement
 Rules that a tool can enforce are enforced by a tool, set up in task 2:

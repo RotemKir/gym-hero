@@ -249,11 +249,7 @@ describe('createGarminClient failures', () => {
         }),
     );
     const abort = new AbortController();
-    const pages = (async () => {
-      for await (const page of instance.activityPages(KEY, null, abort.signal)) {
-        void page;
-      }
-    })();
+    const pages = instance.activityPages(KEY, null, abort.signal)[Symbol.asyncIterator]().next();
     abort.abort();
     await expect(pages).rejects.toMatchObject({ code: 'unreachable' });
   });

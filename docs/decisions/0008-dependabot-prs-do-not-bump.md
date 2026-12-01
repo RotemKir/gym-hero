@@ -11,6 +11,7 @@ Decision 0005 makes every PR bump the version, and CI fails a PR with the wrong 
 - The tag workflow already exits when the tag exists. A Dependabot merge therefore gets no tag, and its changes ship in the next release.
 - To release a dependency fix on its own, open a small `chore` or `fix` PR. It bumps the version like any other PR.
 - `.github/dependabot.yml` covers GitHub Actions and npm. The npm updates are weekly and grouped, so minor and patch updates arrive as one PR.
+- Dependabot PRs are assigned to the owner, so GitHub sends a notification when one opens.
 
 ## Consequences
 - A Dependabot merge changes the code but not the version. A rebuilt Docker instance shows the same `version`. The `commit` in `/api/health` tells the builds apart.

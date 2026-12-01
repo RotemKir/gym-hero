@@ -1,6 +1,6 @@
 {
   "name": "gym-hero",
-  "version": "0.20.6",
+  "version": "0.20.7",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -52,7 +52,7 @@
     "@esbuild-kit/core-utils": {
       "esbuild": "0.28.2"
     },
-    "glob": "14.0.3",
-    "minimatch": "11.0.3"
+    "glob": "14.0.7",
+    "minimatch": "11.0.10"
   }
 }

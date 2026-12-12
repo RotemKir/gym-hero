@@ -7,7 +7,7 @@ description: Work through the open findings of a /review report one at a time. P
 
 Walks through the newest review under `docs/local/reviews/`. One finding at a time, the user decides, you act. Follow `CLAUDE.md` and `docs/development-rules.md` for every code change. Never commit on `main`. Never read or print `.env` values or Garmin tokens.
 
-Do not tick `docs/plan.md` or use case boxes here. Do not bump the version here. The `ship` skill does that.
+Do not tick `docs/plan.md` or use case boxes here. Do not bump the version here. The `release` skill does that.
 
 ## Approval rule
 - Every finding goes through steps 3 and 4 in full, every time. This includes the second, third and later findings in the same session.
@@ -119,8 +119,8 @@ After step 10:
 
 ## 12. Ship
 - If there are no commits at all (every finding was ignored and no guideline change was applied), say so and stop.
-- Otherwise run the `ship` skill. Suggest a title such as `fix: resolve review findings` and let the `ship` skill confirm it with the user.
-- Do not merge. The `ship` skill asks for approval before it merges.
+- Otherwise run the `release` skill. Suggest a title such as `fix: resolve review findings` and let the `release` skill confirm it with the user.
+- Do not merge. The `release` skill asks for approval before it merges.
 
 ## Writing style
 Do not join clauses with semicolons in commit messages, PR bodies or replies. Use short sentences or bullet lists.

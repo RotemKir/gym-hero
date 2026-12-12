@@ -1,10 +1,10 @@
 ---
-name: ship
+name: release
 description: Bump the version, commit, push, open a PR, and after approval squash-merge it, clean up the local branch and, for runtime changes only, rebuild the Docker instance.
 argument-hint: "[PR title as a Conventional Commit]"
 ---
 
-# Ship the current branch
+# Release the current branch
 
 Follow `docs/development-rules.md` (Workflow and Versioning). The optional argument is the PR title. Stop and report at the first failure. Never use `--no-verify`, never print `.env` values and never commit on `main`.
 

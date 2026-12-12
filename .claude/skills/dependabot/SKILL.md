@@ -51,7 +51,7 @@ Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 
 ## 5. Rebuild decision
 - Skip for PRs that changed only GitHub Actions (`ci` type). Say "No rebuild needed".
-- For `build` PRs, tell the user the merged dependency update changes what runs. Offer the Docker rebuild from `/ship` step 10. Do not rebuild without a yes.
+- For `build` PRs, tell the user the merged dependency update changes what runs. Offer the Docker rebuild from `/release` step 10. Do not rebuild without a yes.
 
 ## 6. Clean up and report
 - Run `git switch <original branch>`. If it was `main`, run `git pull --ff-only`. Delete the local Dependabot branches with `git branch -D`.

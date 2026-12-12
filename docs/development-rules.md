@@ -15,7 +15,7 @@ Status: draft for review. Architecture is in `architecture.md` and `architecture
    The pre-commit hook only formats and lints the staged files.
 6. **Rebase, then squash.** Run the version bump (see Versioning) before opening the PR and after every rebase. Keep the branch up to date by rebasing it onto `main` (`git fetch && git rebase origin/main`), never by merging `main` into it; after a rebase push with `git push --force-with-lease`, only ever on your own feature branch. Open a PR to `main` with `gh pr create`, summarising what changed and how it was verified; the task's checklist items are ticked in `plan.md` in the same branch. Merge with **squash** only (merge commits are disabled on the repo), and the squash commit title is the PR title, which must be a conventional commit. The result is a linear `main` with one conventional commit per PR. `main` always builds and passes tests.
 7. After the merge GitHub deletes the remote branch; delete the local one (`git switch main && git pull --ff-only && git branch -d <branch>`).
-   The `/ship` skill (`.claude/skills/ship/SKILL.md`) runs steps 4 to 7 for the current branch and asks before it merges. After the merge it rebuilds and restarts the Docker instance, but only when the change affects the running app. Docs, tests and CI changes do not trigger a rebuild. It does not tick checklist or DoD boxes, so tick them before running it.
+   The `/release` skill (`.claude/skills/release/SKILL.md`) runs steps 4 to 7 for the current branch and asks before it merges. After the merge it rebuilds and restarts the Docker instance, but only when the change affects the running app. Docs, tests and CI changes do not trigger a rebuild. It does not tick checklist or DoD boxes, so tick them before running it.
 8. Decisions that change architecture or the stack get a new numbered record in `docs/decisions/` (never rewrite old ones; supersede them).
 
 ## Use case implementation process
@@ -35,7 +35,7 @@ Features are built from the use cases in `docs/use-cases/`. The order is the ind
 11. **Cleanup.** Delete every temporary file and page created for the use case before the PR is opened. This includes the copied sketch `docs/use-cases/UC-NN-sketch.html`, scratch scripts, sample or debug data, throwaway branches and local test databases or containers. Check with `git status` that nothing untracked is left over. List what was deleted in the PR description.
 12. Tick the DoD boxes in the use case file. Set its status to `done` and tick it in the `docs/plan.md` index.
 13. Update docs if behaviour, setup or terms changed. When the use case adds or changes anything the user sees, update the matching page of `docs/user-guide/` and retake its screenshots (see User guide).
-14. Open the PR and merge it with the steps in Workflow. The `/ship` skill covers this.
+14. Open the PR and merge it with the steps in Workflow. The `/release` skill covers this.
 
 A use case is done only when every DoD box is ticked and verified, the user has approved the manual tests and the cleanup is finished. If implementation shows a use case is wrong or incomplete, update the use case file in the same PR and say so in the PR description.
 

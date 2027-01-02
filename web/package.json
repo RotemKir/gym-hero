@@ -10,7 +10,7 @@
     "test:coverage": "node ../node_modules/vitest/vitest.mjs run --coverage"
   },
   "dependencies": {
-    "@fontsource/jersey-25": "5.3.1",
+    "@fontsource/jersey-25": "6.0.0",
     "@gym-hero/shared": "*",
     "@tanstack/react-query": "5.108.9",
     "react": "19.3.1",

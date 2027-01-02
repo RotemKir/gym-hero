@@ -12,7 +12,7 @@
   "dependencies": {
     "@fontsource/jersey-25": "5.3.1",
     "@gym-hero/shared": "*",
-    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-query": "5.109.0",
     "react": "19.3.1",
     "react-day-picker": "10.0.3",
     "react-dom": "19.3.1",
@@ -24,7 +24,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
     "@vitest/coverage-v8": "5.1.2",
-    "vite": "8.4.5",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   }
 }
